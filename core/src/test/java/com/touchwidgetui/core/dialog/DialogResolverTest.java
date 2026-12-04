@@ -154,4 +154,29 @@ class DialogResolverTest {
         assertEquals("b", flags.getAsJsonArray("values").get(1).getAsString());
         assertEquals("Quote \" and <tag>", flags.get("text").getAsString());
     }
+
+    @Test
+    void writesRichTooltipNodeInPlaceOfTheProperty() {
+        JsonObject tip = items.getAsJsonObject("tipped").getAsJsonObject("fieldDescription");
+        assertEquals("Page title", tip.get("title").getAsString());
+        assertEquals("Shown as the H1.", tip.get("description").getAsString());
+        assertEquals("/apps/lib/help.png", tip.get("image").getAsString());
+        assertEquals("/apps/lib/help.png", tip.get("imageSrc").getAsString());
+        assertEquals("Where it shows", tip.get("imageAlt").getAsString());
+        assertEquals("Style guide", tip.get("ctaLabel").getAsString());
+        assertEquals("/content/site/guide#title", tip.get("ctaLink").getAsString());
+        assertEquals("_blank", tip.get("ctaTarget").getAsString());
+        assertTrue(tip.get("twu:tooltip").getAsBoolean());
+        assertFalse(tip.has("jcr:primaryType"));
+        assertFalse(tip.has("empty"));
+    }
+
+    @Test
+    void tooltipLinksToPagesGetHtml() {
+        context.create().resource("/content/site/guide");
+        assertEquals("/content/site/guide.html#t", RichTooltip.href(context.resourceResolver(), "/content/site/guide#t"));
+        assertEquals("/content/missing", RichTooltip.href(context.resourceResolver(), "/content/missing"));
+        assertEquals("https://x.org/a", RichTooltip.href(context.resourceResolver(), "https://x.org/a"));
+        assertEquals("/content/dam/a.pdf", RichTooltip.href(context.resourceResolver(), "/content/dam/a.pdf"));
+    }
 }

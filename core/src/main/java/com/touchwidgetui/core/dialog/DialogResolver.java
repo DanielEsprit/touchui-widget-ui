@@ -22,6 +22,8 @@ import org.apache.sling.api.resource.ValueMap;
  *   <li>datasources are run and their resources written as the field's "items"; the
  *       "datasource" node is dropped</li>
  *   <li>nodes with cq:hideOnEdit are left out, as in the edit dialog</li>
+ *   <li>a "fieldDescription" child node (a rich tooltip) is written in a normalised form and
+ *       replaces a fieldDescription property of the same field ({@link RichTooltip})</li>
  * </ul>
  * The top-level object also carries "twu:resolved": true.
  */
@@ -55,7 +57,7 @@ public final class DialogResolver {
     public void write(Resource dialog, Resource content, Writer out) throws IOException {
         JsonWriter w = new JsonWriter(out);
         w.beginObject();
-        writeProperties(w, dialog.getValueMap(), Collections.emptyMap(), IncludeScope.NONE);
+        writeProperties(w, dialog.getValueMap(), Collections.emptyMap(), IncludeScope.NONE, null);
         w.name("twu:resolved").value(true);
         for (Resource child : dialog.getChildren()) {
             if ("content".equals(child.getName())) {
@@ -106,11 +108,22 @@ public final class DialogResolver {
             items = evaluator.dataSource(datasource, node);
         }
 
+        Resource tooltip = node.getChild(RichTooltip.NAME);
+        boolean richTooltip = tooltip != null && RichTooltip.isTooltip(tooltip);
+
         w.name(key).beginObject();
-        writeProperties(w, props, overrides, scope);
+        writeProperties(w, props, overrides, scope, richTooltip ? RichTooltip.NAME : null);
         for (Resource child : node.getChildren()) {
             String name = child.getName();
             if (conditionDecided && condition.getName().equals(name)) {
+                continue;
+            }
+            if (richTooltip && RichTooltip.NAME.equals(name)) {
+                w.name(RichTooltip.NAME).beginObject();
+                for (Map.Entry<String, Object> e : RichTooltip.describe(child, scope).entrySet()) {
+                    w.name(e.getKey()).value(e.getValue());
+                }
+                w.endObject();
                 continue;
             }
             if (items != null && ("datasource".equals(name) || "items".equals(name))) {
@@ -139,17 +152,18 @@ public final class DialogResolver {
             return;
         }
         w.name(key).beginObject();
-        writeProperties(w, node.getValueMap(), Collections.emptyMap(), scope);
+        writeProperties(w, node.getValueMap(), Collections.emptyMap(), scope, null);
         for (Resource child : node.getChildren()) {
             writeRaw(w, child.getName(), child, depth + 1, scope);
         }
         w.endObject();
     }
 
+    /** @param skip a property left out (one a child node of the same name replaces), or null */
     private static void writeProperties(JsonWriter w, ValueMap props, Map<String, Object> overrides,
-                                        IncludeScope scope) throws IOException {
+                                        IncludeScope scope, String skip) throws IOException {
         for (Map.Entry<String, Object> e : props.entrySet()) {
-            if (!overrides.containsKey(e.getKey()) && JsonWriter.isWritable(e.getValue())) {
+            if (!overrides.containsKey(e.getKey()) && !e.getKey().equals(skip) && JsonWriter.isWritable(e.getValue())) {
                 w.name(e.getKey()).value(scope.apply(e.getKey(), e.getValue()));
             }
         }

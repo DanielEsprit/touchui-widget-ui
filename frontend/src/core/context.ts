@@ -6,6 +6,7 @@
  */
 import { config, log, normalizeType, warn, widgets } from "./namespace";
 import { util } from "./util";
+import { fieldHelp, fieldInfoHtml, type FieldHelp } from "./tooltip";
 import { renderOnServer } from "./fallback";
 import type { AttrMap, ContentData, DialogNode } from "./types";
 
@@ -182,7 +183,7 @@ export class Context {
     field(node: DialogNode, options?: FieldOptions): FieldParts {
         const opts = options || {};
         const label = util.t(node.fieldLabel);
-        const description = util.t(node.fieldDescription);
+        const description = fieldHelp(node);
         const required = util.bool(node.required);
         const wrapped = !!(label || description || node.wrapperClass || opts.forceWrap);
         const id = util.uid();
@@ -209,7 +210,7 @@ export class Context {
                 }
                 html += fieldHtml;
                 if (description) {
-                    html += fieldInfo(descId!, description, opts.tooltipPlacement || "left");
+                    html += fieldInfoHtml(descId!, description, opts.tooltipPlacement || "left");
                 }
                 return html + "</div>";
             }
@@ -252,13 +253,12 @@ export function renderHiddenAttrs(node: DialogNode): { "class"?: string; hidden?
     return isRenderHidden(node) ? { "class": RENDER_HIDDEN_CLASS, hidden: true } : {};
 }
 
-/** The info icon + tooltip Granite renders for fieldDescription. */
-export function fieldInfo(descId: string, description: string, placement?: string): string {
-    return "<coral-icon" + util.attrs({
-        "class": "coral-Form-fieldinfo", icon: "infoCircle", tabindex: "0",
-        "aria-labelledby": descId, "aria-describedby": descId, alt: "description"
-    }) + "></coral-icon><coral-tooltip" + util.attrs({ target: "_prev", placement: placement || "left", id: descId }) +
-        "><coral-tooltip-content>" + util.esc(description) + "</coral-tooltip-content></coral-tooltip>";
+/**
+ * The info icon + tooltip Granite renders for fieldDescription: plain text, or a rich tooltip
+ * (title, image, call to action) for a fieldDescription child node. See core/tooltip.ts.
+ */
+export function fieldInfo(descId: string, description: FieldHelp, placement?: string): string {
+    return fieldInfoHtml(descId, description, placement);
 }
 
 /** Hidden helper inputs (foundation-field-related) for Sling POST hints. */

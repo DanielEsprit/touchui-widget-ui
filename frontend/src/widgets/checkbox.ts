@@ -5,6 +5,7 @@
 import { register } from "../core/namespace";
 import { util } from "../core/util";
 import { hiddenHint, fieldInfo, type Context } from "../core/context";
+import { fieldHelp } from "../core/tooltip";
 import type { DialogNode } from "../core/types";
 
 register("granite/ui/components/coral/foundation/form/checkbox", function checkbox(node: DialogNode, ctx: Context) {
@@ -12,7 +13,7 @@ register("granite/ui/components/coral/foundation/form/checkbox", function checkb
     let checked = ctx.hasValue(node) ?
         util.toArray(util.getByName(ctx.data, node.name)).indexOf(value) >= 0 :
         util.bool(node.checked);
-    let description = util.t(node.fieldDescription);
+    let description = fieldHelp(node);
     let descId = description ? "description_" + util.uid() : undefined;
 
     let attrs = ctx.commonAttrs(node, Object.assign({

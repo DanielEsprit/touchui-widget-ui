@@ -23,6 +23,7 @@ import "./widgets";
 import { DialogSearch, attachSearch, installSearch } from "./features/search";
 import { DialogResize, attachResize, installResize } from "./features/resize";
 import { attachHeaderLayout, installHeaderLayout } from "./features/header";
+import { installTooltips, fieldHelp, richTooltipContent } from "./core/tooltip";
 import { installEditorHook, isEnabledFor, matchDialogRequest } from "./editor/hook";
 import { injectStyles } from "./styles/inject";
 import { DEFAULT_SETTINGS, applySettings, applyTheme, currentSettings, editorRules, loadSettings, themeCss, withDefaults } from "./core/settings";
@@ -35,6 +36,8 @@ const api = Object.assign(TWU, {
     evalCondition,
     isRendered,
     fieldInfo,
+    fieldHelp,
+    richTooltipContent,
     hiddenHint,
     foundationAutocomplete,
     tagTitle,
@@ -66,4 +69,5 @@ loadSettings();
 installSearch();
 installResize();
 installHeaderLayout();
+installTooltips();
 installEditorHook();

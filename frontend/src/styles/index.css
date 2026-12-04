@@ -37,6 +37,7 @@
 @import "./cards.css";
 @import "./search.css";
 @import "./resize.css";
+@import "./tooltip.css";
 
 /*
  * renderHidden: rendered (the value is still submitted) but never shown, whatever the theme

@@ -4,6 +4,7 @@
  */
 import { register, config } from "../core/namespace";
 import { util } from "../core/util";
+import { fieldHelp, helpText } from "../core/tooltip";
 import type { Context } from "../core/context";
 import type { DialogNode } from "../core/types";
 
@@ -13,7 +14,7 @@ register("cq/gui/components/authoring/dialog/richtext", function richtext(node: 
     let shared = {
         "data-useFixedInlineToolbar": node.useFixedInlineToolbar !== undefined ? String(util.bool(node.useFixedInlineToolbar)) : undefined,
         "data-fieldLabel": util.t(node.fieldLabel),
-        "data-fieldDescription": util.t(node.fieldDescription),
+        "data-fieldDescription": helpText(fieldHelp(node)) || undefined,
         name: node.name,
         value: value
     };

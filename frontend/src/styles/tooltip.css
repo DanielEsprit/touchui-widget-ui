@@ -1,0 +1,119 @@
+/*
+ * Rich field tooltips (a "fieldDescription" child node): a card with an image, a title, text and
+ * a call to action, in place of Coral's small dark text bubble.
+ *
+ * Not scoped to a theme: Coral moves an open tooltip to <body>, outside the dialog. The theme's
+ * colours still reach it because the theme is also written for .twu-Tooltip (THEME_SELECTOR).
+ */
+
+coral-tooltip.twu-Tooltip {
+    --twu-tip-bg: var(--twu-card, #ffffff);
+    --twu-tip-border: var(--twu-card-border, #e3e3e3);
+
+    width: min(320px, calc(100vw - 32px)) !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: 1px solid var(--twu-tip-border) !important;
+    border-radius: var(--twu-radius-card, 8px) !important;
+    background: var(--twu-tip-bg) !important;
+    color: var(--twu-text, #222222) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+    text-align: left;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+
+/* the arrow takes the card colour (Spectrum draws it as a bordered triangle) */
+coral-tooltip.twu-Tooltip ._coral-Tooltip-tip {
+    border-top-color: var(--twu-tip-bg) !important;
+    filter: drop-shadow(0 1px 0 var(--twu-tip-border));
+}
+
+coral-tooltip.twu-Tooltip > coral-tooltip-content,
+coral-tooltip.twu-Tooltip ._coral-Tooltip-label {
+    display: block;
+    max-width: none;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: inherit;
+}
+
+.twu-Tooltip-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+/* the image sits under the description */
+.twu-Tooltip-media {
+    margin-top: 4px;
+    overflow: hidden;
+    border: 1px solid var(--twu-divider, #e6e6e6);
+    border-radius: var(--twu-radius-control, 6px);
+    background: var(--twu-surface, #f3f3f3);
+}
+
+.twu-Tooltip-image {
+    display: block;
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+}
+
+.twu-Tooltip-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px 14px;
+}
+
+.twu-Tooltip-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--twu-text, #222222);
+}
+
+.twu-Tooltip-text {
+    color: var(--twu-text-muted, #505050);
+}
+
+.twu-Tooltip-cta {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 5px 12px;
+    border-radius: var(--twu-radius-control, 6px);
+    background: var(--twu-accent, #1473e6);
+    color: #ffffff !important;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.twu-Tooltip-cta:hover {
+    filter: brightness(1.08);
+}
+
+.twu-Tooltip-cta:focus-visible {
+    outline: 2px solid var(--twu-accent, #1473e6);
+    outline-offset: 2px;
+}
+
+.twu-Tooltip-cta coral-icon {
+    color: inherit;
+}
+
+/* the info icon of a rich tooltip: a hint that there is more than a line of text */
+.coral-Form-fieldinfo.twu-Tooltip-trigger {
+    cursor: pointer;
+}
+
+.coral-Form-fieldinfo.twu-Tooltip-trigger[aria-expanded="true"] {
+    color: var(--twu-accent, #1473e6);
+}

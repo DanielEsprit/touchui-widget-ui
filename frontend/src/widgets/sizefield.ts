@@ -4,6 +4,7 @@
  */
 import { register } from "../core/namespace";
 import { util } from "../core/util";
+import { fieldHelp, helpText } from "../core/tooltip";
 import type { Context } from "../core/context";
 import type { DialogNode } from "../core/types";
 
@@ -23,7 +24,7 @@ register("cq/gui/components/authoring/dialog/sizefield", function sizefield(node
     let label = util.t(node.fieldLabel);
     let html = "<div" + util.attrs(ctx.commonAttrs(node, {
         "class": ["coral-Form-field", "cq-Sizefield", "coral-Form-field"],
-        "data-fieldDescription": util.t(node.fieldDescription)
+        "data-fieldDescription": helpText(fieldHelp(node)) || undefined
     })) + ">" + part(node.width, "cq-Sizefield-width") + part(node.height, "cq-Sizefield-height") + "</div>";
     return "<div class=\"coral-Form-fieldwrapper\">" +
         (label ? "<label class=\"coral-Form-fieldlabel\">" + util.esc(label) + "</label>" : "") + html + "</div>";

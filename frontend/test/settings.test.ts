@@ -24,7 +24,7 @@ describe("central settings", () => {
 
     it("writes the theme as --twu-* properties", () => {
         const css = themeCss({ accent: "#ff0000", cardPadding: 32 });
-        expect(css).toContain(":root .twu-theme-cards {");
+        expect(css).toContain(":root .twu-theme-cards, :root .twu-Tooltip {");
         expect(css).toContain("--twu-accent: #ff0000;");
         expect(css).toContain("--twu-card-padding: 32px;");
         expect(css).toContain("--twu-accent-tint: color-mix(in srgb, #ff0000 10%, transparent);");

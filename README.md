@@ -209,6 +209,8 @@ which provides `cqDesign` and handles `granite:hide`. Then it writes JSON shaped
   Field names starting with `./` move under its `namespace`, and nested includes stack namespaces and inherit
   parameters. The browser does the same when it has to load includes from `.infinity.json`.
 - `cq:hideOnEdit` nodes are left out.
+- A `fieldDescription` child node (a rich tooltip, see below) is written in a normalised form: aliases are
+  resolved, `imageSrc` and `ctaHref` are added, and it is marked `"twu:tooltip": true`.
 
 Anything it can't evaluate is left in place. The browser then falls back to the server: the whole dialog
 for an unresolved condition, or just that field for a datasource.
@@ -238,6 +240,72 @@ gets the `hidden` attribute and the `twu-renderHidden` class, which the bundled 
 Property search skips it. When the first tab is hidden and no tab is marked active, the first visible tab opens.
 Only the client renderer knows this property: a dialog that falls back to the server render shows these
 nodes as usual.
+
+**Rich tooltips.** A field's help is usually the `fieldDescription` property, which Coral shows as a small
+line of text. Make `fieldDescription` a child node of the field instead and the tooltip becomes a card with a
+title, a description, an image and a call to action (in that order):
+
+```xml
+<title
+    jcr:primaryType="nt:unstructured"
+    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+    fieldLabel="Title"
+    name="./jcr:title">
+    <fieldDescription
+        jcr:primaryType="nt:unstructured"
+        title="Page title"
+        description="Shown as the H1 of the page.&#xa;Keep it under 60 characters."
+        image="/content/dam/site/help/title.png"
+        imageAlt="Where the title appears"
+        ctaLabel="Read the style guide"
+        ctaLink="/content/site/en/style-guide"
+        ctaTarget="_blank"
+        placement="left"/>
+</title>
+```
+
+| Property | Also accepted | Notes |
+| --- | --- | --- |
+| `title` | `jcr:title` | Bold heading of the card |
+| `description` | `text`, `jcr:description` | Plain text, line breaks kept |
+| `image` | `fileReference` | Shown under the description. A DAM asset uses its `cq5dam.web.1280.1280.jpeg` rendition when it has one; any other path or URL is used as given |
+| `imageAlt` | | Alt text of the image |
+| `ctaLabel` | `ctaText` | The button is shown only with both a label and a link |
+| `ctaLink` | `ctaHref` | A page path (`/content/...`, not DAM) gets `.html`; `javascript:` and `data:` links are dropped |
+| `ctaTarget` | | `_blank` opens a new tab (with `rel="noopener noreferrer"`) |
+| `placement` | | `left` (default), `right`, `top`, `bottom` |
+
+Texts go through the Granite i18n dictionary like any other dialog text. The dialog JSON (`.twu.json`) carries
+the node in the shape the table shows, and the browser normalises a node read from `.infinity.json` the same way,
+so other front ends can rely on it:
+
+```json
+"fieldDescription": {
+  "title": "Page title",
+  "description": "Shown as the H1 of the page.
+Keep it under 60 characters.",
+  "image": "/content/dam/site/help/title.png",
+  "imageSrc": "/content/dam/site/help/title.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
+  "imageAlt": "Where the title appears",
+  "ctaLabel": "Read the style guide",
+  "ctaLink": "/content/site/en/style-guide",
+  "ctaHref": "/content/site/en/style-guide.html",
+  "ctaTarget": "_blank",
+  "placement": "left",
+  "twu:tooltip": true
+}
+```
+
+The card opens after the info icon has been hovered for half a second (`OPEN_DELAY`, so passing over it does
+nothing) or at once when it is focused. It stays open while the pointer is over it, so the
+link can be clicked. Clicking the icon (or Enter or Space on it) pins the card open. Escape or a click elsewhere closes it,
+and Escape closes only the card, not the dialog. While open, the card is moved to `<body>` and positioned
+absolutely above the dialog, so the dialog's panels never clip it. It goes back beside its icon when it closes.
+It is styled by `styles/tooltip.css` and follows the theme
+colours. Property search matches its title and text. `TouchWidgetUI.fieldHelp(node)` returns a field's help
+(text, rich object or `null`), and `TouchWidgetUI.richTooltipContent(tip)` returns the card markup.
+The server-rendered dialog (fallback, or with touch-widget-ui switched off) only knows the property, so a field
+with the node shows no tooltip there.
 
 **Property search.** Every word of the query must match a field's label, its property name (`./title`), its
 description, or the labels and names inside a multifield's items. Matches appear on a **Search (n)** tab.

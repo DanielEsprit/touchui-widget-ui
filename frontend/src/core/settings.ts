@@ -142,8 +142,11 @@ export function withDefaults(stored: Partial<Settings> | undefined): Settings {
     return out;
 }
 
+/** Where the theme applies: the cards theme, and rich tooltips (Coral moves them to <body> when open). */
+export const THEME_SELECTOR = ":root .twu-theme-cards, :root .twu-Tooltip";
+
 /** The theme as CSS custom properties, scoped to the cards theme. */
-export function themeCss(settings: Partial<Settings>, selector = ":root .twu-theme-cards"): string {
+export function themeCss(settings: Partial<Settings>, selector = THEME_SELECTOR): string {
     const s = withDefaults(settings);
     const decls = (Object.keys(THEME_PROPERTIES) as (keyof ThemeSettings)[]).map((key) => {
         const value = s[key];

@@ -13,6 +13,22 @@
         "sling:resourceType": "granite/ui/components/coral/foundation/container",
         "items": {
           "jcr:primaryType": "nt:unstructured",
+          "tipped": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+            "name": "./tipped",
+            "fieldDescription": {
+              "jcr:primaryType": "nt:unstructured",
+              "jcr:title": "Page title",
+              "text": "Shown as the H1.",
+              "image": "/apps/lib/help.png",
+              "imageAlt": "Where it shows",
+              "ctaText": "Style guide",
+              "ctaLink": "/content/site/guide#title",
+              "ctaTarget": "_blank",
+              "empty": ""
+            }
+          },
           "shown": {
             "jcr:primaryType": "nt:unstructured",
             "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",

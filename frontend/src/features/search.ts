@@ -69,7 +69,14 @@ export function fieldLabel(wrapper: Element): string {
 }
 
 function fieldDescription(wrapper: Element): string {
-    return text(wrapper.querySelector(":scope > coral-tooltip, :scope > .coral-Form-fieldDescription"));
+    const own = wrapper.querySelector(":scope > coral-tooltip, :scope > .coral-Form-fieldDescription");
+    if (own) {
+        return text(own);
+    }
+    // an opened tooltip has moved to <body>; its icon still points at it
+    const icon = wrapper.querySelector(":scope > .coral-Form-fieldinfo[aria-describedby]");
+    const id = icon && icon.getAttribute("aria-describedby");
+    return text(id ? wrapper.ownerDocument.getElementById(id) : null);
 }
 
 /**
