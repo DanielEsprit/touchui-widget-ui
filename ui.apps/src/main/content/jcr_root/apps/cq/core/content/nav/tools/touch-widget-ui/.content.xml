@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tools navigation (/aem/start.html > Tools): a "Touch X Widget - UI" category, overlaying /libs/cq/core/content/nav/tools. -->
+<jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0"
+    jcr:primaryType="nt:unstructured"
+    jcr:title="Touch X Widget - UI"
+    id="touch-widget-ui">
+    <settings
+        jcr:primaryType="nt:unstructured"
+        jcr:title="Dialog Settings"
+        jcr:description="Theme, features and components for the Touch X Widget - UI component dialogs"
+        id="touch-widget-ui-settings"
+        icon="brush"
+        href="/apps/touch-widget-ui/content/config.html"/>
+</jcr:root>

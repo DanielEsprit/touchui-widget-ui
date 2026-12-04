@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Tools > Touch X Widget - UI: /apps/touch-widget-ui/content/config.html
+
+    A Granite shell page. The console itself is built in the browser by the
+    "touch-widget-ui.config" clientlib into #twu-config-app, and saves through
+    /bin/touch-widget-ui/config.json (core bundle). cq.authoring.dialog.all gives the preview
+    the same field styles and behaviour as the page editor's dialogs.
+-->
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:granite="http://www.adobe.com/jcr/granite/1.0"
+    xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="nt:unstructured"
+    jcr:title="Touch X Widget - UI"
+    sling:resourceType="granite/ui/components/shell/page"
+    consoleId="touch-widget-ui-config">
+    <head jcr:primaryType="nt:unstructured">
+        <clientlibs
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="granite/ui/components/coral/foundation/includeclientlibs"
+            categories="[coralui3,granite.ui.coral.foundation,cq.authoring.dialog.all,touch-widget-ui.config]"/>
+    </head>
+    <!-- the title bar (and with it the actions) is only rendered when there is a title -->
+    <title
+        jcr:primaryType="nt:unstructured"
+        sling:resourceType="granite/ui/components/shell/title"
+        jcr:title="Touch X Widget - UI"/>
+    <actions jcr:primaryType="nt:unstructured">
+        <primary jcr:primaryType="nt:unstructured">
+            <save
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="granite/ui/components/coral/foundation/button"
+                granite:id="twu-config-save"
+                icon="check"
+                text="Save"
+                variant="actionBar"/>
+        </primary>
+        <secondary jcr:primaryType="nt:unstructured">
+            <reset
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="granite/ui/components/coral/foundation/button"
+                granite:id="twu-config-reset"
+                icon="revert"
+                text="Reset to defaults"
+                variant="actionBar"/>
+        </secondary>
+    </actions>
+    <content
+        jcr:primaryType="nt:unstructured"
+        sling:resourceType="granite/ui/components/coral/foundation/container"
+        granite:id="twu-config-app"/>
+</jcr:root>

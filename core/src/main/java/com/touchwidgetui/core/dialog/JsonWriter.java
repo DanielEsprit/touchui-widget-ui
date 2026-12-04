@@ -14,28 +14,29 @@ import java.util.Date;
  * Dates are written as ISO 8601 (the browser accepts both that and Sling's own date format).
  * Binary values are skipped by {@link #isWritable(Object)}.
  */
-final class JsonWriter {
+public final class JsonWriter {
 
     private final Writer out;
     private boolean needComma;
 
-    JsonWriter(Writer out) {
+    public JsonWriter(Writer out) {
         this.out = out;
     }
 
-    JsonWriter beginObject() throws IOException {
+    public JsonWriter beginObject() throws IOException {
+        comma();
         out.write('{');
         needComma = false;
         return this;
     }
 
-    JsonWriter endObject() throws IOException {
+    public JsonWriter endObject() throws IOException {
         out.write('}');
         needComma = true;
         return this;
     }
 
-    JsonWriter name(String name) throws IOException {
+    public JsonWriter name(String name) throws IOException {
         if (needComma) {
             out.write(',');
         }
@@ -45,10 +46,32 @@ final class JsonWriter {
         return this;
     }
 
-    JsonWriter value(Object value) throws IOException {
+    public JsonWriter beginArray() throws IOException {
+        comma();
+        out.write('[');
+        needComma = false;
+        return this;
+    }
+
+    public JsonWriter endArray() throws IOException {
+        out.write(']');
+        needComma = true;
+        return this;
+    }
+
+    public JsonWriter value(Object value) throws IOException {
+        comma();
         raw(value);
         needComma = true;
         return this;
+    }
+
+    /** Separates array elements (after name() no comma is pending). */
+    private void comma() throws IOException {
+        if (needComma) {
+            out.write(',');
+            needComma = false;
+        }
     }
 
     /** False for values a JSON document cannot carry (binary streams). */

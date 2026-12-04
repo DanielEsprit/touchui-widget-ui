@@ -25,6 +25,7 @@ import { DialogResize, attachResize, installResize } from "./features/resize";
 import { attachHeaderLayout, installHeaderLayout } from "./features/header";
 import { installEditorHook, isEnabledFor, matchDialogRequest } from "./editor/hook";
 import { injectStyles } from "./styles/inject";
+import { DEFAULT_SETTINGS, applySettings, applyTheme, currentSettings, editorRules, loadSettings, themeCss, withDefaults } from "./core/settings";
 
 const api = Object.assign(TWU, {
     util,
@@ -49,7 +50,9 @@ const api = Object.assign(TWU, {
     attachHeaderLayout,
     isEnabledFor,
     matchDialogRequest,
-    installEditorHook
+    installEditorHook,
+    settings: { defaults: DEFAULT_SETTINGS, load: loadSettings, apply: applySettings, current: currentSettings,
+        applyTheme, themeCss, withDefaults, editorRules }
 });
 
 export type TouchWidgetUIApi = typeof api;
@@ -59,6 +62,7 @@ export type TouchWidgetUIApi = typeof api;
 if (config.injectStyles) {
     injectStyles();
 }
+loadSettings();
 installSearch();
 installResize();
 installHeaderLayout();

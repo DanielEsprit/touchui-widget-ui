@@ -7,6 +7,8 @@ a nicer dialog to the page editor:
 - property search with breadcrumbs that lead back to each field
 - resizable dialogs that remember their size per component
 - a header that lays out Cancel/Done, the icons and the search box the same way in floating and fullscreen mode
+- a settings console under **Tools > Touch X Widget - UI**: theme colours and spacing, the features, an on/off switch,
+  and which components (by resource type or component group) get the new dialog, with a live preview
 
 It works for any component. The markup it builds is what Granite renders on the server, so the editor's
 own dialog code (validation, submit, multifield, RTE, pickers, show/hide) runs unchanged.
@@ -17,9 +19,9 @@ Targets AEM 6.5 (Adobe Managed Services / on-prem). Java 11.
 
 | Module      | Artifact                     | What it is |
 |-------------|------------------------------|------------|
-| `frontend`  | `touch-widget-ui.frontend`   | TypeScript + Vite + Tailwind v4 source. Builds one file, `dist/touch-widget-ui.js` (JS and CSS together). |
-| `core`      | `touch-widget-ui.core`       | OSGi bundle with the dialog resolver servlet (`.twu.json`). |
-| `ui.apps`   | `touch-widget-ui.ui.apps`    | Content package: the clientlibs under `/apps/touch-widget-ui`. |
+| `frontend`  | `touch-widget-ui.frontend`   | TypeScript + Vite + Tailwind v4 source. Builds `dist/touch-widget-ui.js` (the library, JS and CSS together) and `dist/touch-widget-ui-config.js` (the settings console). |
+| `core`      | `touch-widget-ui.core`       | OSGi bundle: the dialog resolver servlet (`.twu.json`) and the settings servlet (`/bin/touch-widget-ui/*`). |
+| `ui.apps`   | `touch-widget-ui.ui.apps`    | Content package: the clientlibs and the settings console page under `/apps/touch-widget-ui`, and the Tools navigation entry. |
 | `all`       | `touch-widget-ui.all`        | Container package with the two above. **This is what projects depend on.** |
 
 ```
@@ -29,12 +31,20 @@ frontend/src/
   widgets/            one renderer per sling:resourceType (37), registered on import
   features/           search.ts, resize.ts, header.ts
   editor/hook.ts      jQuery transport that answers the editor's dialog request with client-rendered HTML
+  core/settings.ts    central settings: defaults, loading, theme CSS, component rules
+  config/             the Tools settings console (app.ts, its stylesheet and the preview's sample dialog)
   styles/             index.css (Tailwind setup + tokens), cards.css (Coral overrides), search.css, resize.css
-frontend/test/        vitest (jsdom): util, render conditions, data loading, editor hook, search, a full render of a real dialog
+frontend/test/        vitest (jsdom): util, render conditions, data loading, editor hook, settings, search, a full render of a real dialog
 core/src/main/java/com/touchwidgetui/core/
   servlets/DialogModelServlet.java   GET <dialog>.twu.json<content>
+  servlets/SettingsServlet.java      GET/POST /bin/touch-widget-ui/config.json, GET /bin/touch-widget-ui/components.json
+  settings/                          the settings (validation, storage) and the component index
   dialog/DialogResolver.java         writes the resolved dialog JSON
   dialog/DispatchingEvaluator.java   runs render conditions and datasources the way Granite does
+ui.apps/src/main/content/jcr_root/apps/
+  touch-widget-ui/clientlibs/        touch-widget-ui (library), editor-hook, config (console)
+  touch-widget-ui/content/config     the console page (Granite shell page)
+  cq/core/content/nav/tools/touch-widget-ui   the Tools navigation entry
 ```
 
 ## Build
@@ -54,8 +64,9 @@ cd frontend
 npm install
 npm test            # vitest
 npm run typecheck   # tsc --noEmit
-npm run build       # dist/touch-widget-ui.js
-npm run dev         # rebuild on change
+npm run build       # dist/touch-widget-ui.js and dist/touch-widget-ui-config.js
+npm run dev         # rebuild the library on change
+npm run dev:config  # rebuild the settings console on change
 ```
 
 ## Use it in an AEM project
@@ -95,7 +106,44 @@ proprietary code and can't be redistributed. Every author instance already ships
 to be upgraded by the editor's own copy of Coral. The page editor already loads them, so the clientlib only adds
 `cq.ui.coral.common.tagfield`, which the editor doesn't load.
 
-## Configuration
+## Settings console (Tools > Touch X Widget - UI)
+
+`/aem/start.html` > **Tools** > **Touch X Widget - UI** > **Dialog Settings** opens
+`/apps/touch-widget-ui/content/config.html`. It edits one set of settings for the whole instance, stored at
+`/conf/touch-widget-ui/settings`:
+
+| Section           | Settings |
+|-------------------|----------|
+| General           | **Use Touch X Widget - UI dialogs** (the on/off switch; off means AEM's standard dialogs everywhere), tabs as a side navigation, property search, resizable dialogs |
+| Colours           | accent, text, labels, secondary text, dialog background, cards, card border, dividers, field border |
+| Spacing and size  | dialog width and height, tab list widths, card padding, space between cards, minimum field width, corner radii (px) |
+| Components        | include and exclude rules, each by resource type (exact, or a prefix ending in `/`) and by component group |
+
+Component groups come from the `componentGroup` of the components under `/apps`. With no include rule every
+component is included; an exclude rule always wins. The console lists each component with the dialog it will get.
+
+The right half is a **live preview**: the dialog is rendered by the same bundle the page editor uses, and every
+change shows immediately. It shows a sample dialog, or the real dialog of any component picked from the list.
+Nothing is stored until **Save**; **Reset to defaults** deletes the stored settings. Only values that differ
+from the defaults are stored.
+
+The page editor loads the settings once, when it opens (`GET /bin/touch-widget-ui/config.json`; the server
+turns group rules into resource types). A dialog opened before they have arrived waits for them. Authors need
+read access to `/conf/touch-widget-ui`; saving needs write access there. Without read access, or without the core
+bundle, the built-in defaults apply.
+
+The settings servlet:
+
+```
+GET  /bin/touch-widget-ui/config.json      {"settings": {...stored values}, "editor": {"enabledResourceTypes": [...], "disabledResourceTypes": [...]}}
+POST /bin/touch-widget-ui/config.json      one form parameter per setting (empty: back to the default); reset=true deletes all
+GET  /bin/touch-widget-ui/components.json  {"components": [{resourceType, title, group, hasDialog}], "groups": [...]}
+```
+
+Colours must be hex, `rgb()`/`rgba()` or `hsl()`/`hsla()`, and sizes whole pixels from 0 to 4000. Anything else is
+rejected, because the values end up in a stylesheet.
+
+## Configuration in code
 
 Set it before the bundle loads, e.g. in a project clientlib that is a dependency of `touch-widget-ui`:
 
@@ -119,6 +167,8 @@ or afterwards, by changing `TouchWidgetUI.config` / `TouchWidgetUI.editorConfig`
 | `search`               | `true`     | Property search box. |
 | `resizable`            | `true`     | Resize grip. |
 | `injectStyles`         | `true`     | Add the bundled stylesheet to the page. Turn it off to ship your own. |
+| `settingsUrl`          | `"/bin/touch-widget-ui/config.json"` | Where the central settings are loaded from. `""` keeps everything in code. Once loaded they replace `editorConfig`, `navTabs`, `search`, `resizable` and the theme. |
+| `preloadedClientlibs`  | editor + base categories | Categories a dialog's `extraClientlibs`, and their dependencies, never load again. |
 | `debug`                | `false`    | Log timings and fallbacks. |
 
 | `editorConfig`          | default  | |
@@ -128,7 +178,8 @@ or afterwards, by changing `TouchWidgetUI.config` / `TouchWidgetUI.editorConfig`
 | `fallbackToServer`      | `true`   | If client rendering fails, use the server-rendered dialog. |
 | `enabled`               | `true`   | Turn the editor hook off entirely. |
 
-Theme colours and sizes are CSS custom properties:
+Theme colours and sizes are CSS custom properties (the settings console writes them into
+`<style id="touch-widget-ui-theme">`):
 
 ```css
 .twu-theme-cards { --twu-accent: #0f62fe; --twu-dialog-width: 960px; }
@@ -173,7 +224,8 @@ TouchWidgetUI.register("myproject/components/form/colorswatch", async (node, ctx
 });
 ```
 
-Other entry points: `renderDialog({ dialogPath, contentPath, resourceType })`,
+Other entry points: `settings` (`load`, `apply`, `current`, `applyTheme`, `themeCss`, `withDefaults`, `editorRules`, `defaults`),
+`renderDialog({ dialogPath, contentPath, resourceType })`,
 `renderDialogFromJson(dialogJson, contentJson, opts)`, `data.clearCache()`, and the `DialogSearch` and
 `DialogResize` classes (`form.twuSearch` and `form.twuResize` on each dialog).
 

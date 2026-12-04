@@ -1,0 +1,354 @@
+/*
+ * Tools > Touch X Widget - UI console: the settings form on the left, the live preview on the right.
+ * The preview dialog itself is styled by the main bundle's theme, exactly as in the page editor.
+ */
+
+#twu-config-app {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.twu-Config {
+    display: grid;
+    grid-template-columns: minmax(400px, 480px) minmax(0, 1fr);
+    height: 100%;
+    box-sizing: border-box;
+    color: #2c2c2c;
+}
+
+.twu-Config-loading {
+    position: relative;
+    height: 100%;
+}
+
+/* ------------------------------------------------------------------ form */
+
+.twu-Config-form {
+    overflow-y: auto;
+    padding: 16px 20px 40px;
+    background: #fafafa;
+    border-right: 1px solid #e1e1e1;
+}
+
+.twu-Config-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 24px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #6e6e6e;
+}
+
+.twu-Config-dirty {
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #fff1d6;
+    color: #7a4b00;
+    font-weight: 600;
+}
+
+.twu-Config-path {
+    margin-left: auto;
+}
+
+.twu-Config-section {
+    margin-bottom: 16px;
+    padding: 16px 20px 20px;
+    background: #ffffff;
+    border: 1px solid #e1e1e1;
+    border-radius: 8px;
+}
+
+.twu-Config-heading {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.twu-Config-subheading {
+    margin: 16px 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #6e6e6e;
+}
+
+.twu-Config-intro,
+.twu-Config-help {
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #6e6e6e;
+}
+
+.twu-Config-help {
+    margin: 2px 0 0;
+}
+
+.twu-Config-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b4b4b;
+}
+
+.twu-Config-switch {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid #f0f0f0;
+}
+
+.twu-Config-switch:first-of-type {
+    border-top: 0;
+}
+
+.twu-Config-switch coral-switch {
+    flex: 0 0 auto;
+    margin-top: 2px;
+}
+
+.twu-Config-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.twu-Config-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.twu-Config-field--wide {
+    margin-bottom: 12px;
+}
+
+.twu-Config-field coral-autocomplete,
+.twu-Config-field coral-autocomplete ._coral-Autocomplete-inputGroup {
+    width: 100%;
+}
+
+.twu-Config-color,
+.twu-Config-size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.twu-Config-color input[type="color"] {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #cacaca;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+}
+
+.twu-Config-color input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 2px;
+}
+
+.twu-Config-color input[type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: 2px;
+}
+
+.twu-Config-color .twu-Config-colorText,
+.twu-Config-size input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+}
+
+.twu-Config-size span {
+    font-size: 12px;
+    color: #6e6e6e;
+}
+
+.twu-Config-form input.is-invalid {
+    border-color: #d7373f;
+    box-shadow: 0 0 0 1px #d7373f;
+}
+
+/* ------------------------------------------------------------------ component matches */
+
+.twu-Config-matches {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.twu-Config-matchSummary {
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.twu-Config-matchFilter {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.twu-Config-matchList {
+    max-height: 340px;
+    overflow-y: auto;
+    border: 1px solid #e1e1e1;
+    border-radius: 6px;
+}
+
+.twu-Config-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.twu-Config-table th {
+    position: sticky;
+    top: 0;
+    padding: 6px 10px;
+    background: #f5f5f5;
+    text-align: left;
+    font-weight: 600;
+    color: #6e6e6e;
+}
+
+.twu-Config-table td {
+    padding: 6px 10px;
+    border-top: 1px solid #f0f0f0;
+    vertical-align: top;
+}
+
+.twu-Config-compTitle {
+    font-weight: 600;
+}
+
+.twu-Config-compType {
+    color: #6e6e6e;
+    word-break: break-all;
+}
+
+.twu-Config-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #eeeeee;
+    color: #505050;
+    white-space: nowrap;
+}
+
+.twu-Config-badge.is-on {
+    background: #e3f2e9;
+    color: #12805c;
+}
+
+/* ------------------------------------------------------------------ preview */
+
+.twu-Config-preview {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.twu-Config-previewBar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e1e1e1;
+}
+
+.twu-Config-previewTitle {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.twu-Config-previewSelect {
+    width: 340px;
+    max-width: 100%;
+}
+
+.twu-Config-previewState {
+    font-size: 12px;
+    color: #6e6e6e;
+}
+
+.twu-Config-previewState::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #b3b3b3;
+}
+
+.twu-Config-previewState.is-on::before {
+    background: #2d9d78;
+}
+
+.twu-Config-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 24px;
+    background-color: #e9e9e9;
+    background-image: radial-gradient(#d3d3d3 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+
+.twu-Config-stage.is-loading {
+    opacity: 0.6;
+}
+
+.twu-Config-previewMessage {
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 16px 20px;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Coral's dialog wrapper is a fixed, full-window overlay; in the preview it is a plain box in the stage. */
+.twu-Config-stage > .twu-Config-dialog._coral-Dialog-wrapper {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    justify-content: center;
+    align-items: flex-start;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0;
+    visibility: visible !important;
+    z-index: auto !important;
+    pointer-events: auto !important;
+}
+
+.twu-Config-stage > .twu-Config-dialog form.cq-dialog._coral-Dialog {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto;
+    max-width: none !important;
+    margin: 0 auto;
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* the editor's header is a drag handle; here it is not */
+.twu-Config-stage ._coral-Dialog-header {
+    cursor: default !important;
+}

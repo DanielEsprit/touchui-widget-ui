@@ -1,6 +1,6 @@
 describe("bundle entry", () => {
     it("publishes window.TouchWidgetUI, keeps preset config and injects the stylesheet once", async () => {
-        (window as any).TouchWidgetUI = { config: { debug: true }, editorConfig: { disabledResourceTypes: ["x/"] } };
+        (window as any).TouchWidgetUI = { config: { debug: true, settingsUrl: "" }, editorConfig: { disabledResourceTypes: ["x/"] } };
         await import("../src/index");
         const api = (window as any).TouchWidgetUI;
 

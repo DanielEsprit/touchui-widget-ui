@@ -25,6 +25,7 @@
     <properties>
         <jcrRoot>${project.build.directory}/jcr_root</jcrRoot>
         <clientlibJs>${jcrRoot}/apps/touch-widget-ui/clientlibs/touch-widget-ui/js</clientlibJs>
+        <configClientlibJs>${jcrRoot}/apps/touch-widget-ui/clientlibs/config/js</configClientlibJs>
     </properties>
 
     <build>
@@ -66,6 +67,24 @@
                             </resources>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>copy-frontend-config</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${configClientlibJs}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>../frontend/dist</directory>
+                                    <includes>
+                                        <include>touch-widget-ui-config.js</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -76,6 +95,14 @@
                     <name>touch-widget-ui.ui.apps</name>
                     <packageType>application</packageType>
                     <jcrRootSourceDirectory>${jcrRoot}</jcrRootSourceDirectory>
+                    <validatorsSettings>
+                        <jackrabbit-filter>
+                            <options>
+                                <!-- parents of the Tools navigation overlay (they exist in every AEM through /libs) -->
+                                <validRoots>/apps,/apps/cq,/apps/cq/core,/apps/cq/core/content,/apps/cq/core/content/nav,/apps/cq/core/content/nav/tools</validRoots>
+                            </options>
+                        </jackrabbit-filter>
+                    </validatorsSettings>
                     <properties>
                         <cloudManagerTarget>none</cloudManagerTarget>
                     </properties>

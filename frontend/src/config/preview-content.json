@@ -1,0 +1,16 @@
+{
+    "jcr:title": "Spring collection",
+    "pretitle": "New arrivals",
+    "jcr:description": "Light layers and bright colours for the new season.",
+    "titleType": "h2",
+    "linkURL": "/content/site/en/spring",
+    "linkTarget": "_self",
+    "buttonStyle": "primary",
+    "actionText": "Shop now",
+    "spaceTop": 24,
+    "spaceBottom": 32,
+    "links": {
+        "item0": { "text": "Women", "url": "/content/site/en/women" },
+        "item1": { "text": "Men", "url": "/content/site/en/men" }
+    }
+}

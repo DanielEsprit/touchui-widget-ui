@@ -1,0 +1,205 @@
+{
+    "jcr:primaryType": "nt:unstructured",
+    "jcr:title": "Teaser (preview)",
+    "sling:resourceType": "cq/gui/components/authoring/dialog",
+    "helpPath": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/introduction",
+    "content": {
+        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+        "items": {
+            "tabs": {
+                "sling:resourceType": "granite/ui/components/coral/foundation/tabs",
+                "maximized": true,
+                "items": {
+                    "text": {
+                        "jcr:title": "Text",
+                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                        "margin": true,
+                        "items": {
+                            "columns": {
+                                "sling:resourceType": "granite/ui/components/coral/foundation/fixedcolumns",
+                                "margin": true,
+                                "items": {
+                                    "column": {
+                                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                                        "items": {
+                                            "title": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+                                                "fieldLabel": "Title",
+                                                "fieldDescription": "Shown as the teaser heading.",
+                                                "name": "./jcr:title",
+                                                "required": true
+                                            },
+                                            "pretitle": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+                                                "fieldLabel": "Pre-title",
+                                                "name": "./pretitle"
+                                            },
+                                            "description": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/textarea",
+                                                "fieldLabel": "Description",
+                                                "name": "./jcr:description",
+                                                "rows": 4
+                                            },
+                                            "titleType": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/select",
+                                                "fieldLabel": "Heading level",
+                                                "name": "./titleType",
+                                                "items": {
+                                                    "h2": { "text": "H2", "value": "h2" },
+                                                    "h3": { "text": "H3", "value": "h3" },
+                                                    "h4": { "text": "H4", "value": "h4" }
+                                                }
+                                            },
+                                            "hideTitle": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/checkbox",
+                                                "text": "Hide the title",
+                                                "name": "./hideTitle",
+                                                "value": "true",
+                                                "uncheckedValue": "false"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "link": {
+                        "jcr:title": "Link",
+                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                        "margin": true,
+                        "items": {
+                            "columns": {
+                                "sling:resourceType": "granite/ui/components/coral/foundation/fixedcolumns",
+                                "margin": true,
+                                "items": {
+                                    "column": {
+                                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                                        "items": {
+                                            "linkURL": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+                                                "fieldLabel": "Link",
+                                                "fieldDescription": "A page path or a URL.",
+                                                "name": "./linkURL"
+                                            },
+                                            "newTab": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/switch",
+                                                "fieldLabel": "Open in a new tab",
+                                                "name": "./linkTarget",
+                                                "onText": "Yes",
+                                                "offText": "No",
+                                                "value": "_blank",
+                                                "uncheckedValue": "_self"
+                                            },
+                                            "style": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/radiogroup",
+                                                "fieldLabel": "Button style",
+                                                "name": "./buttonStyle",
+                                                "items": {
+                                                    "primary": { "text": "Primary", "value": "primary", "checked": true },
+                                                    "secondary": { "text": "Secondary", "value": "secondary" },
+                                                    "quiet": { "text": "Quiet", "value": "quiet" }
+                                                }
+                                            },
+                                            "label": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+                                                "fieldLabel": "Button label",
+                                                "name": "./actionText"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "layout": {
+                        "jcr:title": "Layout",
+                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                        "margin": true,
+                        "items": {
+                            "accordion": {
+                                "sling:resourceType": "granite/ui/components/coral/foundation/accordion",
+                                "variant": "quiet",
+                                "items": {
+                                    "spacing": {
+                                        "jcr:title": "Spacing",
+                                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                                        "parentConfig": { "active": true },
+                                        "items": {
+                                            "top": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/numberfield",
+                                                "fieldLabel": "Space above (px)",
+                                                "name": "./spaceTop",
+                                                "min": 0
+                                            },
+                                            "bottom": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/numberfield",
+                                                "fieldLabel": "Space below (px)",
+                                                "name": "./spaceBottom",
+                                                "min": 0
+                                            }
+                                        }
+                                    },
+                                    "background": {
+                                        "jcr:title": "Background",
+                                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                                        "items": {
+                                            "theme": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/select",
+                                                "fieldLabel": "Background",
+                                                "name": "./background",
+                                                "items": {
+                                                    "none": { "text": "None", "value": "" },
+                                                    "light": { "text": "Light", "value": "light" },
+                                                    "dark": { "text": "Dark", "value": "dark" }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "items": {
+                        "jcr:title": "Items",
+                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                        "margin": true,
+                        "items": {
+                            "columns": {
+                                "sling:resourceType": "granite/ui/components/coral/foundation/fixedcolumns",
+                                "margin": true,
+                                "items": {
+                                    "column": {
+                                        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                                        "items": {
+                                            "links": {
+                                                "sling:resourceType": "granite/ui/components/coral/foundation/form/multifield",
+                                                "fieldLabel": "Links",
+                                                "composite": true,
+                                                "field": {
+                                                    "sling:resourceType": "granite/ui/components/coral/foundation/container",
+                                                    "name": "./links",
+                                                    "items": {
+                                                        "text": {
+                                                            "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+                                                            "fieldLabel": "Text",
+                                                            "name": "./text"
+                                                        },
+                                                        "url": {
+                                                            "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+                                                            "fieldLabel": "URL",
+                                                            "name": "./url"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

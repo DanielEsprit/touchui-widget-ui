@@ -40,7 +40,10 @@ export interface Config {
      *   "render" - assume it passes and render the field anyway (fast, may show hidden fields)
      */
     unresolvedConditions: "server" | "render";
-    /** Clientlib categories the page editor already loads, so extraClientlibs need not include them. */
+    /**
+     * Clientlib categories the page editor already loads: extraClientlibs and their dependencies
+     * skip them. (A folder whose script is already on the page is skipped as well.)
+     */
     preloadedClientlibs: string[];
     /** Log render timing and fallbacks to the console. */
     debug: boolean;
@@ -54,6 +57,11 @@ export interface Config {
     resizable: boolean;
     /** Inject the bundled stylesheet into the page (turn off to ship your own). */
     injectStyles: boolean;
+    /**
+     * Central settings (Tools > Touch X Widget - UI), loaded when the bundle starts. They set
+     * editorConfig, navTabs/search/resizable and the theme. "" keeps the built-in defaults.
+     */
+    settingsUrl: string;
 }
 
 export interface EditorConfig {
@@ -83,13 +91,17 @@ export const config: Config = Object.assign({
     resolver: "server",
     unsupported: "server",
     unresolvedConditions: "server",
-    preloadedClientlibs: ["cq.authoring.dialog", "cq.authoring.dialog.all", "cq.ui.coral.common.tagfield"],
+    preloadedClientlibs: ["cq.authoring.dialog", "cq.authoring.dialog.all", "cq.ui.coral.common.tagfield",
+        // base libraries every author page has; a dialog clientlib's dependencies often name them
+        "coralui3", "granite.ui.coral.foundation", "granite.ui.foundation", "granite.jquery", "granite.utils",
+        "granite.shared", "jquery", "cq.jquery", "underscore", "cq.shared", "cq.authoring.editor.core"],
     debug: false,
     theme: "cards",
     navTabs: true,
     search: true,
     resizable: true,
-    injectStyles: true
+    injectStyles: true,
+    settingsUrl: "/bin/touch-widget-ui/config.json"
 } as Config, preset.config || {});
 
 export const editorConfig: EditorConfig = Object.assign({

@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch --mode development",
-    "build": "vite build",
+    "dev:config": "vite build --watch --mode config-development",
+    "build": "vite build && vite build --mode config",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
