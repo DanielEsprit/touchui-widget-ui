@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Container package: the core bundle and the ui.apps package, installed under
+    /apps/touch-widget-ui-packages. This is the artifact AEM projects depend on and embed
+    (com.touchwidgetui:touch-widget-ui.all, type zip), or install on its own.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.touchwidgetui</groupId>
+        <artifactId>touch-widget-ui</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>touch-widget-ui.all</artifactId>
+    <packaging>content-package</packaging>
+    <name>touch-widget-ui - All</name>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.jackrabbit</groupId>
+                <artifactId>filevault-package-maven-plugin</artifactId>
+                <configuration>
+                    <group>touch-widget-ui</group>
+                    <name>touch-widget-ui.all</name>
+                    <packageType>container</packageType>
+                    <properties>
+                        <cloudManagerTarget>none</cloudManagerTarget>
+                    </properties>
+                    <embeddeds>
+                        <embedded>
+                            <groupId>com.touchwidgetui</groupId>
+                            <artifactId>touch-widget-ui.ui.apps</artifactId>
+                            <type>zip</type>
+                            <target>/apps/touch-widget-ui-packages/application/install</target>
+                        </embedded>
+                        <embedded>
+                            <groupId>com.touchwidgetui</groupId>
+                            <artifactId>touch-widget-ui.core</artifactId>
+                            <target>/apps/touch-widget-ui-packages/application/install</target>
+                        </embedded>
+                    </embeddeds>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>com.day.jcr.vault</groupId>
+                <artifactId>content-package-maven-plugin</artifactId>
+                <extensions>true</extensions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.touchwidgetui</groupId>
+            <artifactId>touch-widget-ui.ui.apps</artifactId>
+            <type>zip</type>
+        </dependency>
+        <dependency>
+            <groupId>com.touchwidgetui</groupId>
+            <artifactId>touch-widget-ui.core</artifactId>
+        </dependency>
+    </dependencies>
+</project>

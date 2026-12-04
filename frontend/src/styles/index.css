@@ -1,0 +1,39 @@
+/*
+ * touch-widget-ui stylesheet, compiled by Tailwind v4 and injected by the bundle at runtime.
+ *
+ * Only Tailwind's theme and utilities are used, with the "twu" prefix (twu:flex,
+ * --twu-color-accent). Preflight is left out: it would reset the whole page editor.
+ */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(twu);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* class names used in the TypeScript sources (markup the widgets build) */
+@source "../";
+
+/*
+ * Design tokens. "inline" makes utilities use these values directly, so they follow the
+ * --twu-* properties set on .twu-theme-cards (and any override of them) instead of a
+ * value fixed on :root. "reference" keeps them off :root (they would clash with the
+ * --twu-radius-* properties of the same name).
+ */
+@theme inline reference {
+    --color-accent: var(--twu-accent, #1473e6);
+    --color-accent-tint: var(--twu-accent-tint, rgba(20, 115, 230, 0.1));
+    --color-ink: var(--twu-text, #222222);
+    --color-muted: var(--twu-text-muted, #505050);
+    --color-subtle: var(--twu-text-subtle, #6a6a6a);
+    --color-surface: var(--twu-surface, #f3f3f3);
+    --color-card: var(--twu-card, #ffffff);
+    --color-card-border: var(--twu-card-border, #e3e3e3);
+    --color-divider: var(--twu-divider, #e6e6e6);
+    --color-divider-soft: var(--twu-divider-soft, #eeeeee);
+    --color-input-border: var(--twu-input-border, #cacaca);
+    --radius-dialog: var(--twu-radius-dialog, 10px);
+    --radius-card: var(--twu-radius-card, 8px);
+    --radius-control: var(--twu-radius-control, 6px);
+}
+
+@import "./cards.css";
+@import "./search.css";
+@import "./resize.css";

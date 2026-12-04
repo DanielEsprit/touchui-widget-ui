@@ -1,0 +1,45 @@
+/*
+ * Resizable dialog (features/resize.ts): grip in the bottom-right corner, three diagonal lines.
+ */
+
+.twu-ResizeHandle {
+    @apply twu:absolute twu:right-0 twu:bottom-0 twu:z-3 twu:size-[18px] twu:cursor-nwse-resize twu:touch-none
+        twu:rounded-br-dialog twu:opacity-80 twu:transition-opacity twu:duration-[120ms];
+    --twu-grip: #9a9a9a;
+    background:
+        linear-gradient(135deg,
+            transparent 0 45%, var(--twu-grip) 45% 50%,
+            transparent 50% 62%, var(--twu-grip) 62% 67%,
+            transparent 67% 79%, var(--twu-grip) 79% 84%,
+            transparent 84%);
+    background-size: 14px 14px;
+    background-position: 1px 1px;
+    background-repeat: no-repeat;
+}
+
+.twu-ResizeHandle:hover,
+.twu-ResizeHandle:focus-visible,
+.twu-is-resizing .twu-ResizeHandle {
+    @apply twu:opacity-100;
+    --twu-grip: var(--twu-accent, #1473e6);
+}
+
+.twu-ResizeHandle:focus-visible {
+    @apply twu:outline-2 twu:outline-solid twu:outline-accent twu:-outline-offset-2;
+}
+
+/* only floating dialogs resize */
+coral-dialog:not(.cq-dialog-floating) .twu-ResizeHandle {
+    display: none;
+}
+
+/* while dragging: no text selection, no animations fighting the pointer */
+.twu-is-resizing,
+.twu-is-resizing * {
+    user-select: none !important;
+    transition: none !important;
+}
+
+.twu-is-resizing form.cq-dialog {
+    cursor: nwse-resize;
+}

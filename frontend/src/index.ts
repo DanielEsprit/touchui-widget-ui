@@ -1,0 +1,65 @@
+/*
+ * touch-widget-ui bundle entry: dist/touch-widget-ui.js
+ *
+ * Loading this one file (clientlib category "touch-widget-ui", pulled into the page editor by
+ * "cq.authoring.editor.hook") gives you:
+ *   - client-side rendering of component dialogs (all registered Granite UI widgets)
+ *   - the page editor hook that serves CONFIGURE dialogs from that renderer
+ *   - property search, resizable dialogs and the header layout
+ *   - the cards theme stylesheet, injected into the page
+ *
+ * Everything is published as window.TouchWidgetUI.
+ */
+import { TWU, config } from "./core/namespace";
+import { util, FetchError } from "./core/util";
+import { Context, UnresolvedConditionError, evalCondition, fieldInfo, hiddenHint, isRendered } from "./core/context";
+import { applyValues, renderOnServer } from "./core/fallback";
+import { data } from "./core/data";
+import { clientlibs } from "./core/clientlibs";
+import { foundationAutocomplete } from "./core/picker";
+import { renderDialog, renderDialogFromJson } from "./core/dialog";
+import { tagTitle } from "./widgets/tagfield";
+import "./widgets";
+import { DialogSearch, attachSearch, installSearch } from "./features/search";
+import { DialogResize, attachResize, installResize } from "./features/resize";
+import { attachHeaderLayout, installHeaderLayout } from "./features/header";
+import { installEditorHook, isEnabledFor, matchDialogRequest } from "./editor/hook";
+import { injectStyles } from "./styles/inject";
+
+const api = Object.assign(TWU, {
+    util,
+    FetchError,
+    Context,
+    UnresolvedConditionError,
+    evalCondition,
+    isRendered,
+    fieldInfo,
+    hiddenHint,
+    foundationAutocomplete,
+    tagTitle,
+    fallback: { render: renderOnServer, applyValues },
+    data,
+    clientlibs,
+    renderDialog,
+    renderDialogFromJson,
+    DialogSearch,
+    DialogResize,
+    attachSearch,
+    attachResize,
+    attachHeaderLayout,
+    isEnabledFor,
+    matchDialogRequest,
+    installEditorHook
+});
+
+export type TouchWidgetUIApi = typeof api;
+
+(window as any).TouchWidgetUI = api;
+
+if (config.injectStyles) {
+    injectStyles();
+}
+installSearch();
+installResize();
+installHeaderLayout();
+installEditorHook();

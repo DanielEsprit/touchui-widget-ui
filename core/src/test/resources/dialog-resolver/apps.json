@@ -1,0 +1,173 @@
+{
+  "x": {
+    "cq:dialog": {
+      "jcr:primaryType": "nt:unstructured",
+      "jcr:title": "Teaser",
+      "sling:resourceType": "cq/gui/components/authoring/dialog",
+      "extraClientlibs": [
+        "a",
+        "b"
+      ],
+      "content": {
+        "jcr:primaryType": "nt:unstructured",
+        "sling:resourceType": "granite/ui/components/coral/foundation/container",
+        "items": {
+          "jcr:primaryType": "nt:unstructured",
+          "shown": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+            "name": "./shown",
+            "granite:rendercondition": {
+              "jcr:primaryType": "nt:unstructured",
+              "sling:resourceType": "granite/ui/components/coral/foundation/renderconditions/simple",
+              "expression": "true"
+            }
+          },
+          "hidden": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+            "name": "./hidden",
+            "rendercondition": {
+              "jcr:primaryType": "nt:unstructured",
+              "sling:resourceType": "granite/ui/components/coral/foundation/renderconditions/simple",
+              "expression": "false"
+            }
+          },
+          "undecided": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+            "name": "./undecided",
+            "granite:rendercondition": {
+              "jcr:primaryType": "nt:unstructured",
+              "sling:resourceType": "my/custom/condition"
+            }
+          },
+          "editOnly": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+            "name": "./editOnly",
+            "cq:hideOnEdit": true
+          },
+          "shared": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/include",
+            "path": "/apps/lib/shared",
+            "resourceType": "granite/ui/components/coral/foundation/well"
+          },
+          "missing": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "/libs/granite/ui/components/coral/foundation/include",
+            "path": "/apps/lib/nothing-here"
+          },
+          "language": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/select",
+            "name": "./language",
+            "datasource": {
+              "jcr:primaryType": "nt:unstructured",
+              "sling:resourceType": "test/datasource/languages"
+            }
+          },
+          "broken": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/select",
+            "name": "./broken",
+            "datasource": {
+              "jcr:primaryType": "nt:unstructured",
+              "sling:resourceType": "test/datasource/broken"
+            }
+          },
+          "flags": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/checkbox",
+            "name": "./flags",
+            "checked": true,
+            "max": 5,
+            "values": [
+              "a",
+              "b"
+            ],
+            "text": "Quote \" and <tag>"
+          },
+          "legacy": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/foundation/include",
+            "path": "/apps/lib/shared"
+          },
+          "cta": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "acs-commons/granite/ui/components/include",
+            "path": "/apps/lib/param",
+            "namespace": "cta",
+            "parameters": {
+              "jcr:primaryType": "nt:unstructured",
+              "label": "Button",
+              "required": "true",
+              "fields": "/apps/lib/param-inner"
+            }
+          },
+          "cta2": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "acs-commons/components/authoring/include",
+            "path": "/apps/lib/param"
+          }
+        }
+      }
+    }
+  },
+  "lib": {
+    "jcr:primaryType": "nt:unstructured",
+    "shared": {
+      "jcr:primaryType": "nt:unstructured",
+      "sling:resourceType": "granite/ui/components/coral/foundation/container",
+      "items": {
+        "jcr:primaryType": "nt:unstructured",
+        "inner": {
+          "jcr:primaryType": "nt:unstructured",
+          "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+          "name": "./inner"
+        }
+      }
+    },
+    "languages": {
+      "jcr:primaryType": "nt:unstructured",
+      "en": {
+        "jcr:primaryType": "nt:unstructured",
+        "value": "en",
+        "text": "English"
+      },
+      "fr": {
+        "jcr:primaryType": "nt:unstructured",
+        "value": "fr",
+        "text": "French"
+      }
+    },
+    "param": {
+      "jcr:primaryType": "nt:unstructured",
+      "sling:resourceType": "granite/ui/components/coral/foundation/container",
+      "items": {
+        "jcr:primaryType": "nt:unstructured",
+        "text": {
+          "jcr:primaryType": "nt:unstructured",
+          "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+          "name": "./text",
+          "fieldLabel": "${{label:Link}} text",
+          "required": "${{(Boolean)required:false}}",
+          "emptyText": "${{missing:Fallback}}"
+        },
+        "nested": {
+          "jcr:primaryType": "nt:unstructured",
+          "sling:resourceType": "acs-commons/granite/ui/components/include",
+          "path": "${{fields:/apps/lib/param-inner}}",
+          "namespace": "inner"
+        }
+      }
+    },
+    "param-inner": {
+      "jcr:primaryType": "nt:unstructured",
+      "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",
+      "name": "./url",
+      "fieldLabel": "${{label:URL}}"
+    }
+  }
+}

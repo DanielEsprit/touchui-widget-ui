@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    touch-widget-ui: the whole library in one file (rendering, widgets, editor hook, search,
+    resize, theme CSS), built by the frontend module. Expects the page editor's jQuery, Coral
+    and Granite, which every AEM author instance provides.
+
+    Already minified, so the clientlib processor is off.
+-->
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
+    jcr:primaryType="cq:ClientLibraryFolder"
+    allowProxy="{Boolean}true"
+    jsProcessor="[default:none,min:none]"
+    categories="[touch-widget-ui]"/>

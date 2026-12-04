@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Content package with the clientlibs under /apps/touch-widget-ui:
+
+      clientlibs/touch-widget-ui   category "touch-widget-ui": the single bundle built by ../frontend
+      clientlibs/editor-hook       category "cq.authoring.editor.hook": loads the bundle in the page editor
+
+    The bundle is not kept in src: it is copied from ../frontend/dist at build time, next to the
+    files in src/main/content/jcr_root, into target/jcr_root, which is what gets packaged.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.touchwidgetui</groupId>
+        <artifactId>touch-widget-ui</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>touch-widget-ui.ui.apps</artifactId>
+    <packaging>content-package</packaging>
+    <name>touch-widget-ui - UI apps</name>
+
+    <properties>
+        <jcrRoot>${project.build.directory}/jcr_root</jcrRoot>
+        <clientlibJs>${jcrRoot}/apps/touch-widget-ui/clientlibs/touch-widget-ui/js</clientlibJs>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-content</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${jcrRoot}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>src/main/content/jcr_root</directory>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>copy-frontend-bundle</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${clientlibJs}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>../frontend/dist</directory>
+                                    <includes>
+                                        <include>touch-widget-ui.js</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.jackrabbit</groupId>
+                <artifactId>filevault-package-maven-plugin</artifactId>
+                <configuration>
+                    <group>touch-widget-ui</group>
+                    <name>touch-widget-ui.ui.apps</name>
+                    <packageType>application</packageType>
+                    <jcrRootSourceDirectory>${jcrRoot}</jcrRootSourceDirectory>
+                    <properties>
+                        <cloudManagerTarget>none</cloudManagerTarget>
+                    </properties>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>com.day.jcr.vault</groupId>
+                <artifactId>content-package-maven-plugin</artifactId>
+                <extensions>true</extensions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+        <!-- build order only: the frontend module produces the bundle this package ships -->
+        <dependency>
+            <groupId>com.touchwidgetui</groupId>
+            <artifactId>touch-widget-ui.frontend</artifactId>
+            <type>pom</type>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>

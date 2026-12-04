@@ -1,0 +1,736 @@
+/*
+ * touch-widget-ui - "cards" theme
+ *
+ * Sectioned cards on a grey surface, the dialog's top-level tabs as a vertical
+ * navigation list, and an 800px floating dialog. Restyles the markup Granite/Coral
+ * already produce; no dialog XML changes are needed.
+ *
+ * Scope: <coral-dialog class="twu-Dialog twu-theme-cards [twu-Dialog--navTabs]">,
+ * added by touch-widget-ui's dialog renderer. Server-rendered dialogs are untouched.
+ *
+ * Tune the look with the custom properties below, e.g.
+ *   .twu-theme-cards { --twu-accent: #0f62fe; }
+ * The same properties back the Tailwind theme (see index.css), so twu:bg-accent etc. follow them.
+ *
+ * These rules restyle Coral's own elements, so they are deliberately not in a cascade layer:
+ * Coral's stylesheets are unlayered and would beat anything layered.
+ */
+
+.twu-theme-cards {
+    --twu-accent: #1473e6;
+    --twu-accent-tint: rgba(20, 115, 230, 0.1);
+    --twu-text: #222222;
+    --twu-text-muted: #505050;
+    --twu-text-subtle: #6a6a6a;
+    --twu-surface: #f3f3f3;
+    --twu-card: #ffffff;
+    --twu-card-border: #e3e3e3;
+    --twu-divider: #e6e6e6;
+    --twu-divider-soft: #eeeeee;
+    --twu-input-border: #cacaca;
+    --twu-radius-dialog: 10px;
+    --twu-radius-card: 8px;
+    --twu-radius-control: 6px;
+    --twu-card-padding: 20px;
+    --twu-gap: 16px;
+    --twu-nav-width: 184px;
+    --twu-subnav-width: 148px;
+    --twu-dialog-width: 800px;
+    --twu-dialog-height: 820px;
+    --twu-field-min: 200px;
+    --twu-search-width: 220px;
+}
+
+/* ------------------------------------------------------------------ dialog frame */
+
+.twu-theme-cards.cq-Dialog.cq-dialog-floating form.cq-dialog._coral-Dialog {
+    width: var(--twu-dialog-width) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 32px) !important;
+    height: min(var(--twu-dialog-height), calc(100vh - var(--twu-dialog-gutter, 80px))) !important;
+    max-height: calc(100vh - 32px) !important;
+    /* features/resize.ts keeps the top-left corner fixed while the centred dialog grows */
+    translate: var(--twu-dialog-dx, 0px) var(--twu-dialog-dy, 0px);
+    border-radius: var(--twu-radius-dialog);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+}
+
+.twu-theme-cards form.cq-dialog {
+    color: var(--twu-text);
+}
+
+/* ------------------------------------------------------------------ header */
+
+/* Spectrum pads the whole dialog by 40px and tints header/footer; the cards theme runs edge to edge */
+.twu-theme-cards form.cq-dialog._coral-Dialog {
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    background: var(--twu-card);
+}
+
+.twu-theme-cards form.cq-dialog > ._coral-Dialog-header {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    background: var(--twu-card);
+    border-bottom: 1px solid var(--twu-divider);
+}
+
+.twu-theme-cards form.cq-dialog > coral-dialog-content._coral-Dialog-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+}
+
+/* Spectrum's floating line under the header */
+.twu-theme-cards ._coral-Dialog-header::after,
+.coral--light .twu-theme-cards ._coral-Dialog-header::after {
+    background: none;
+    box-shadow: none;
+}
+
+/*
+ * The editor moves Cancel and Done into <coral-dialog-footer>. Lift the footer into the header bar,
+ * to the right of the help/fullscreen icons, so every action sits on one line at the top.
+ */
+.twu-theme-cards form.cq-dialog > coral-dialog-footer._coral-Dialog-footer {
+    position: absolute;
+    top: 1px;
+    right: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.twu-theme-cards coral-dialog-footer .cq-dialog-header-action {
+    align-self: center;
+    box-sizing: border-box;
+    width: auto;
+    height: 36px;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 16px;
+    top: 0;
+    border-radius: var(--twu-radius-control);
+}
+
+.twu-theme-cards coral-dialog-header.cq-dialog-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 56px;
+    margin: 0;
+    padding: 6px 16px 6px 24px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 22px;
+    border: 0;
+}
+
+.twu-theme-cards .twu-Dialog-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* the header adapts when the dialog is resized narrower */
+.twu-theme-cards form.cq-dialog {
+    /* unnamed on purpose: the AEM CSS minifier breaks "@container name (...)" */
+    container-type: inline-size;
+}
+
+.twu-theme-cards .twu-Dialog-subtitle {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var(--twu-text-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.twu-theme-cards .cq-dialog-header .cq-dialog-actions {
+    position: absolute;
+    top: 50%;
+    /* left of the lifted footer buttons; features/header.ts measures them (0 in fullscreen) */
+    right: calc(16px + var(--twu-footer-space, 172px));
+    /* Coral renders this as a zero-height box; give it the buttons' height so it centres */
+    height: 36px;
+    align-items: center;
+    /* Coral pulls this up 4px; the +1px matches the footer buttons, which sit below the dialog border */
+    margin: 0 !important;
+    transform: translateY(calc(-50% + 1px)) !important;
+    display: flex;
+    gap: 4px;
+}
+
+/* icon buttons (help, fullscreen) are square */
+.twu-theme-cards .cq-dialog-header .cq-dialog-header-action:not(.cq-dialog-cancel):not(.cq-dialog-submit) {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    margin: 0;
+    border-radius: var(--twu-radius-control);
+    color: var(--twu-text-muted);
+}
+
+.twu-theme-cards .cq-dialog-header .cq-dialog-header-action:not(.cq-dialog-cancel):not(.cq-dialog-submit):hover {
+    background: rgba(0, 0, 0, 0.06);
+}
+
+/* in fullscreen AEM puts Cancel/Done in the header's action group: they size to their text */
+.twu-theme-cards .cq-dialog-header :is(.cq-dialog-cancel, .cq-dialog-submit) {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    height: 36px;
+    /* with the group's 4px gap: 12px after the icons, 8px between Cancel and Done (as when floating) */
+    margin: 0 0 0 4px !important;
+    padding: 0 16px;
+    border-radius: var(--twu-radius-control);
+}
+
+.twu-theme-cards .cq-dialog-header .cq-dialog-cancel {
+    margin-left: 8px !important;
+}
+
+.twu-theme-cards .cq-dialog-header .cq-dialog-submit,
+.twu-theme-cards .cq-dialog-header .cq-dialog-submit:hover {
+    background: var(--twu-accent);
+    color: #ffffff;
+}
+
+.twu-theme-cards .cq-dialog-header .cq-dialog-submit:hover {
+    filter: brightness(0.92);
+}
+
+.twu-theme-cards .cq-dialog-header .cq-dialog-submit coral-icon {
+    color: #ffffff;
+}
+
+/* the header is relative so the action buttons can be centred */
+.twu-theme-cards coral-dialog-header.cq-dialog-header {
+    position: relative;
+    padding-right: var(--twu-actions-space, 290px) !important;
+}
+
+/* room for the search box as well (see "property search" below) */
+.twu-theme-cards coral-dialog-header.cq-dialog-header:has(> .twu-Search) {
+    /* the search box is centred in the dialog: the title stops short of its left edge */
+    /* --twu-actions-space: width of everything on the right of the header (features/header.ts) */
+    --twu-search-width: clamp(160px, 100% - 2 * var(--twu-actions-space, 292px) - 16px, 360px);
+    padding-right: calc(50% + var(--twu-search-width) / 2 + 16px) !important;
+}
+
+/* ------------------------------------------------------------------ content surface */
+
+.twu-theme-cards coral-dialog-content._coral-Dialog-content {
+    background: var(--twu-surface);
+    padding: 0;
+}
+
+.twu-theme-cards .cq-dialog-content {
+    font-size: 14px;
+}
+
+/* dialogs without top-level tabs: the content itself gets the surface padding */
+.twu-theme-cards .cq-dialog-content:not(:has(> coral-tabview)) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--twu-gap);
+    padding: 20px;
+}
+
+/* ------------------------------------------------------------------ level 1 tabs: left navigation */
+
+/* the nav and the panels scroll separately, so the nav stays in view */
+.twu-Dialog--navTabs coral-dialog-content._coral-Dialog-content:has(> .cq-dialog-content > coral-tabview) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.twu-Dialog--navTabs coral-dialog-content > .cq-dialog-content:has(> coral-tabview) {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 0;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist {
+    flex: 0 0 var(--twu-nav-width);
+    width: var(--twu-nav-width);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    height: auto;
+    margin: 0;
+    padding: 16px 12px;
+    border: 0;
+    border-right: 1px solid var(--twu-divider);
+    background: var(--twu-card);
+    overflow-y: auto;
+}
+
+/* fullscreen centres the tab list vertically; the nav always starts at the top */
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist {
+    justify-content: flex-start !important;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist::before,
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist::after {
+    display: none;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist > ._coral-Tabs-selectionIndicator {
+    display: none;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist > coral-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: auto;
+    min-height: 38px;
+    margin: 0 !important;
+    padding: 9px 12px;
+    box-sizing: border-box;
+    border-radius: var(--twu-radius-control);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--twu-text-muted);
+    text-align: left;
+    white-space: normal;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist > coral-tab::before {
+    /* Spectrum focus ring: hug the pill instead of the old tab box */
+    left: 0;
+    right: 0;
+    border-radius: var(--twu-radius-control);
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist > coral-tab coral-tab-label {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+    white-space: normal;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist > coral-tab:hover {
+    background: rgba(0, 0, 0, 0.04);
+    color: var(--twu-text);
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist > coral-tab.is-selected {
+    background: var(--twu-accent-tint);
+    color: var(--twu-accent);
+    font-weight: 600;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-tablist > coral-tab.is-invalid {
+    color: #c9252d;
+}
+
+.twu-Dialog--navTabs .cq-dialog-content > coral-tabview > coral-panelstack {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+}
+
+/* without navTabs the tabs stay on top; still put the panels on the surface */
+.twu-theme-cards .cq-dialog-content > coral-tabview > coral-tablist {
+    background: var(--twu-card);
+}
+
+.twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack {
+    box-sizing: border-box;
+    padding: 0;
+    background: transparent;
+}
+
+/* Coral scrolls the panel content, so the surface padding goes there (scrollbar stays at the edge) */
+.twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content {
+    box-sizing: border-box;
+    padding: 20px;
+}
+
+/* ------------------------------------------------------------------ level 1 panel: a column of cards */
+
+.twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > * {
+    /* grid, not flex: a flex column sizes auto-fill grids at their one-column height */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--twu-gap);
+    margin: 0;
+}
+
+.twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > * > * {
+    margin: 0 !important;
+}
+
+/* fixed columns: stack the columns, each becomes a card */
+.twu-theme-cards .coral-FixedColumn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--twu-gap);
+    margin: 0;
+    padding: 0;
+}
+
+.twu-theme-cards .coral-FixedColumn > .coral-FixedColumn-column {
+    float: none;
+    width: auto !important;
+    max-width: none;
+    margin: 0 !important;
+}
+
+/* ------------------------------------------------------------------ cards */
+
+.twu-theme-cards .coral-FixedColumn > .coral-FixedColumn-column,
+.twu-theme-cards .coral-Form-fieldset,
+.twu-theme-cards .coral-Well,
+.twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > *:has(> .coral-Form-fieldwrapper),
+.twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > * > .foundation-layout-util-vmargin:has(> .coral-Form-fieldwrapper) {
+    box-sizing: border-box;
+    padding: var(--twu-card-padding);
+    background: var(--twu-card);
+    border: 1px solid var(--twu-card-border);
+    border-radius: var(--twu-radius-card);
+}
+
+/* a card nested in a card loses the outer chrome weight */
+.twu-theme-cards :is(.coral-FixedColumn-column, .coral-Form-fieldset, .coral-Well, coral-accordion, coral-tabview) :is(.coral-Form-fieldset, .coral-Well) {
+    background: #fafafa;
+    border-color: var(--twu-divider-soft);
+}
+
+.twu-theme-cards .coral-Form-fieldset {
+    min-width: 0;
+}
+
+.twu-theme-cards .coral-Form-fieldset > .coral-Form-fieldset-legend {
+    float: none;
+    width: auto;
+    margin: 0 0 4px;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 20px;
+    color: var(--twu-text);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------------ field grid inside cards */
+
+.twu-theme-cards :is(.coral-FixedColumn-column, .coral-Form-fieldset, .coral-Well, .foundation-layout-util-vmargin, coral-accordion-item-content > div):has(> .coral-Form-fieldwrapper) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--twu-field-min), 1fr));
+    gap: var(--twu-gap);
+    align-items: start;
+    align-content: start;
+    height: auto !important;
+    min-height: 0;
+}
+
+/* anything that is not a single field takes the whole row */
+.twu-theme-cards :is(.coral-FixedColumn-column, .coral-Form-fieldset, .coral-Well, .foundation-layout-util-vmargin, coral-accordion-item-content > div):has(> .coral-Form-fieldwrapper) > :not(.coral-Form-fieldwrapper) {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.twu-theme-cards :is(.coral-FixedColumn-column, .coral-Form-fieldset, .coral-Well, .foundation-layout-util-vmargin, coral-accordion-item-content > div) > .coral-Form-fieldwrapper {
+    margin: 0;
+    min-width: 0;
+}
+
+/* wide fields */
+.twu-theme-cards .coral-Form-fieldwrapper:has(> textarea, > coral-multifield, > .cq-RichText, .coral-RichText-editable, > coral-fileupload, .cq-FileUpload, > .foundation-nestedcheckboxlist, > coral-radio + coral-radio, > .coral-RadioGroup, > coral-buttongroup, > .coral-Form-fieldwrapper) {
+    grid-column: 1 / -1;
+}
+
+/* ------------------------------------------------------------------ fields */
+
+.twu-theme-cards .coral-Form-fieldwrapper {
+    position: relative;
+}
+
+.twu-theme-cards .coral-Form-fieldlabel {
+    display: block;
+    padding: 0 28px 6px 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    color: var(--twu-text);
+}
+
+.twu-theme-cards .coral-Form-fieldinfo {
+    top: 0;
+}
+
+/* plain text inputs */
+.twu-theme-cards .coral-Form-fieldwrapper > input._coral-Textfield,
+.twu-theme-cards .coral-Form-fieldwrapper > input.coral-Form-field[type="text"],
+.twu-theme-cards .coral-Form-fieldwrapper > input.coral-Form-field[type="password"] {
+    height: 36px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-radius: var(--twu-radius-control);
+    border-color: var(--twu-input-border);
+}
+
+.twu-theme-cards .coral-Form-fieldwrapper > textarea._coral-Textfield {
+    padding: 8px 12px;
+    border-radius: var(--twu-radius-control);
+    border-color: var(--twu-input-border);
+}
+
+/* selects */
+.twu-theme-cards .coral-Form-fieldwrapper > coral-select > button._coral-FieldButton {
+    height: 36px;
+    border-radius: var(--twu-radius-control);
+    border-color: var(--twu-input-border);
+}
+
+/* grouped inputs (date, colour, number, path): round the outer corners only */
+.twu-theme-cards .coral-Form-fieldwrapper ._coral-InputGroup,
+.twu-theme-cards .coral-Form-fieldwrapper ._coral-Stepper {
+    border-radius: var(--twu-radius-control);
+}
+
+.twu-theme-cards .coral-Form-fieldwrapper :is(._coral-InputGroup, ._coral-Stepper) > :first-child,
+.twu-theme-cards .coral-Form-fieldwrapper :is(._coral-InputGroup, ._coral-Stepper) > ._coral-InputGroup-input {
+    border-top-left-radius: var(--twu-radius-control);
+    border-bottom-left-radius: var(--twu-radius-control);
+}
+
+.twu-theme-cards .coral-Form-fieldwrapper :is(._coral-InputGroup, ._coral-Stepper) > :last-child {
+    border-top-right-radius: var(--twu-radius-control);
+    border-bottom-right-radius: var(--twu-radius-control);
+}
+
+/* fill the grid cell */
+.twu-theme-cards .coral-Form-fieldwrapper > :is(coral-select, coral-datepicker, coral-colorinput, coral-numberinput, foundation-autocomplete, coral-autocomplete, .coral-Form-field) {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+}
+
+/* checkbox / switch rows */
+.twu-theme-cards .coral-Form-fieldwrapper--singleline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+}
+
+/* multifield items: every nesting level gets the same accent bar, so depth reads from the indent */
+.twu-theme-cards coral-multifield-item {
+    padding: 12px 88px 12px 16px;
+    margin-bottom: 8px;
+    background: var(--twu-card);
+    border: 1px solid #d5d5d5;
+    border-left: 4px solid var(--twu-accent);
+    border-radius: var(--twu-radius-control);
+}
+
+/* the last item sits flush with the Add button */
+.twu-theme-cards coral-multifield-item:last-of-type {
+    margin-bottom: 12px;
+}
+
+/* ------------------------------------------------------------------ accordion: card with divided rows */
+
+.twu-theme-cards coral-accordion._coral-Accordion {
+    display: block;
+    background: var(--twu-card);
+    border: 1px solid var(--twu-card-border);
+    border-radius: var(--twu-radius-card);
+    /* clip only the corners' painting, so a located field's outline is never cut off */
+    overflow: clip;
+    overflow-clip-margin: 12px;
+}
+
+.twu-theme-cards coral-accordion > coral-accordion-item._coral-Accordion-item {
+    border-top: 1px solid var(--twu-divider-soft);
+    border-bottom: 0;
+}
+
+.twu-theme-cards coral-accordion > coral-accordion-item._coral-Accordion-item:first-of-type {
+    border-top: 0;
+}
+
+.twu-theme-cards coral-accordion ._coral-Accordion-itemHeader {
+    min-height: 48px;
+    padding: 14px 20px 14px 44px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--twu-text);
+}
+
+.twu-theme-cards coral-accordion ._coral-Accordion-itemIndicator {
+    left: 20px;
+}
+
+.twu-theme-cards coral-accordion ._coral-Accordion-itemContent {
+    padding: 4px 20px 18px;
+}
+
+.twu-theme-cards coral-accordion-item-content > div > * {
+    margin: 0;
+}
+
+/* ------------------------------------------------------------------ level 2 tabs: horizontal */
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView:not(._coral-TabView--vertical) {
+    display: block;
+    background: var(--twu-card);
+    border: 1px solid var(--twu-card-border);
+    border-radius: var(--twu-radius-card);
+    overflow: hidden;
+}
+
+.twu-theme-cards coral-tabview coral-tabview:not(._coral-TabView--vertical) > coral-tablist {
+    gap: 24px;
+    margin: 0;
+    padding: 0 20px;
+    background: var(--twu-card);
+    border-bottom: 1px solid var(--twu-divider);
+}
+
+.twu-theme-cards coral-tabview coral-tabview:not(._coral-TabView--vertical) > coral-tablist > coral-tab {
+    margin: 0 !important;
+    height: 44px;
+    font-size: 14px;
+    color: var(--twu-text-muted);
+}
+
+.twu-theme-cards coral-tabview coral-tabview:not(._coral-TabView--vertical) > coral-tablist > coral-tab coral-tab-label {
+    font-size: inherit;
+    color: inherit;
+}
+
+.twu-theme-cards coral-tabview coral-tabview:not(._coral-TabView--vertical) > coral-tablist > coral-tab.is-selected {
+    color: var(--twu-text);
+    font-weight: 600;
+}
+
+.twu-theme-cards coral-tabview coral-tabview:not(._coral-TabView--vertical) > coral-tablist > ._coral-Tabs-selectionIndicator {
+    height: 2px;
+    background-color: var(--twu-accent);
+}
+
+.twu-theme-cards coral-tabview coral-tabview:not(._coral-TabView--vertical) > coral-panelstack {
+    padding: 16px 20px 20px;
+}
+
+/* ------------------------------------------------------------------ level 2 tabs: vertical */
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView--vertical {
+    display: flex;
+    background: var(--twu-card);
+    border: 1px solid var(--twu-card-border);
+    border-radius: var(--twu-radius-card);
+    overflow: hidden;
+}
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView--vertical > coral-tablist {
+    flex: 0 0 var(--twu-subnav-width);
+    width: var(--twu-subnav-width);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 8px;
+    background: #fafafa;
+    border: 0;
+    border-right: 1px solid var(--twu-divider-soft);
+}
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView--vertical > coral-tablist::before {
+    display: none;
+}
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView--vertical > coral-tablist > ._coral-Tabs-selectionIndicator {
+    display: none;
+}
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView--vertical > coral-tablist > coral-tab {
+    height: auto;
+    min-height: 36px;
+    margin: 0 !important;
+    padding: 8px 12px 8px 10px;
+    box-sizing: border-box;
+    border-left: 2px solid transparent;
+    border-radius: 0 var(--twu-radius-control) var(--twu-radius-control) 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--twu-text-muted);
+    white-space: normal;
+}
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView--vertical > coral-tablist > coral-tab coral-tab-label {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+}
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView--vertical > coral-tablist > coral-tab.is-selected {
+    background: var(--twu-card);
+    border-left-color: var(--twu-accent);
+    color: var(--twu-text);
+    font-weight: 600;
+}
+
+.twu-theme-cards coral-tabview coral-tabview._coral-TabView--vertical > coral-panelstack {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 16px 20px 20px;
+}
+
+/* nested panel content: no extra card chrome around a panel's own container */
+.twu-theme-cards coral-tabview coral-tabview coral-panel-content > .foundation-layout-util-vmargin > * {
+    margin: 0;
+}
+
+/* ------------------------------------------------------------------ alerts, headings, text in the panel column */
+
+.twu-theme-cards .cq-dialog-content coral-alert._coral-Alert {
+    border-radius: var(--twu-radius-card);
+}
+
+.twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > * > .coral-Heading {
+    margin: 4px 0 -8px !important;
+    font-size: 15px;
+    font-weight: 700;
+}
+
