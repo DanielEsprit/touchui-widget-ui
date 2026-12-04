@@ -222,12 +222,15 @@ export class DialogSearch {
         this.lastTab = tabList.selectedItem;
     }
 
-    /** Every field the search can list: top-level field wrappers, not inside a multifield item or hidden by show/hide. */
+    /**
+     * Every field the search can list: top-level field wrappers, not inside a multifield item,
+     * hidden by show/hide or by renderHidden.
+     */
     candidates(): HTMLElement[] {
         return Array.from(this.content.querySelectorAll<HTMLElement>(".coral-Form-fieldwrapper")).filter((wrapper) =>
             !this.list.contains(wrapper) &&
             !(wrapper.parentElement && wrapper.parentElement.closest(".coral-Form-fieldwrapper")) &&
-            !wrapper.closest("coral-multifield-item, .hide, .foundation-layout-util-hidden"));
+            !wrapper.closest("coral-multifield-item, .hide, .foundation-layout-util-hidden, .twu-renderHidden"));
     }
 
     /** Put every listed field back where it came from. */

@@ -92,7 +92,8 @@ export class Context {
                 // Untyped nodes (granite:data, parentConfig, ...) are configuration, not markup.
                 return Promise.resolve("");
             }
-            return renderOnServer(node, this, usesDatasource ? "datasource" : "unsupported");
+            const served = renderOnServer(node, this, usesDatasource ? "datasource" : "unsupported");
+            return isRenderHidden(node) ? served.then(hideMarkup) : served;
         }
         const recover = (err: unknown): Promise<string> => {
             if (err instanceof UnresolvedConditionError) {
@@ -101,11 +102,13 @@ export class Context {
             warn("Renderer failed for", type, node.__path, err);
             return renderOnServer(node, this, "error");
         };
+        let html: Promise<string>;
         try {
-            return Promise.resolve(fn(node, this)).catch(recover);
+            html = Promise.resolve(fn(node, this)).catch(recover);
         } catch (err) {
-            return Promise.resolve().then(() => recover(err));
+            html = Promise.resolve().then(() => recover(err));
         }
+        return isRenderHidden(node) ? html.then(hideMarkup) : html;
     }
 
     /** Render every child of node.items (or of node[childName]), in order. */
@@ -140,6 +143,10 @@ export class Context {
         let classes = ([] as any[]).concat(out["class"] || []);
         if (node["granite:class"]) {
             classes = classes.concat(String(node["granite:class"]).split(/\s+/));
+        }
+        if (isRenderHidden(node)) {
+            classes.push(RENDER_HIDDEN_CLASS);
+            out.hidden = true;
         }
         out["class"] = classes.length ? classes : undefined;
         if (node["granite:id"]) { out.id = node["granite:id"]; }
@@ -208,6 +215,41 @@ export class Context {
             }
         };
     }
+}
+
+/** Class on everything rendered for a node with renderHidden (the stylesheet hides it). */
+export const RENDER_HIDDEN_CLASS = "twu-renderHidden";
+
+/**
+ * renderHidden: the node is rendered (so its value is still loaded and submitted with the
+ * form) but not shown. The dialog root itself is never hidden.
+ */
+export function isRenderHidden(node: DialogNode | undefined): boolean {
+    return !!node && util.bool(node.renderHidden) &&
+        normalizeType(node["sling:resourceType"]) !== "cq/gui/components/authoring/dialog";
+}
+
+/** Mark every top-level element of rendered markup as hidden. */
+export function hideMarkup(html: string): string {
+    if (!html || typeof document === "undefined") {
+        return html;
+    }
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    const elements = Array.from(tpl.content.children);
+    if (!elements.length) {
+        return html;
+    }
+    elements.forEach((el) => {
+        el.classList.add(RENDER_HIDDEN_CLASS);
+        el.setAttribute("hidden", "");
+    });
+    return tpl.innerHTML;
+}
+
+/** Attributes that hide an element built for a renderHidden node (for wrappers a widget builds itself). */
+export function renderHiddenAttrs(node: DialogNode): { "class"?: string; hidden?: boolean } {
+    return isRenderHidden(node) ? { "class": RENDER_HIDDEN_CLASS, hidden: true } : {};
 }
 
 /** The info icon + tooltip Granite renders for fieldDescription. */

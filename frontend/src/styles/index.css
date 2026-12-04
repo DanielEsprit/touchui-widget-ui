@@ -37,3 +37,12 @@
 @import "./cards.css";
 @import "./search.css";
 @import "./resize.css";
+
+/*
+ * renderHidden: rendered (the value is still submitted) but never shown, whatever the theme
+ * or Coral says about display. Applies with every theme, including "none".
+ */
+.twu-renderHidden,
+.twu-renderHidden[hidden] {
+    display: none !important;
+}

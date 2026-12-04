@@ -179,6 +179,14 @@ Other entry points: `renderDialog({ dialogPath, contentPath, resourceType })`,
 
 ## Features
 
+**`renderHidden`.** Set `renderHidden="{Boolean}true"` (or `"true"`) on any dialog node: a field, a container,
+a tab, an accordion item, a fixed column, or an option of a select, radio group or button group. The node is
+still rendered, so a field keeps its stored value and is submitted with the form, but it is never shown. It
+gets the `hidden` attribute and the `twu-renderHidden` class, which the bundled CSS sets to `display: none !important`.
+Property search skips it. When the first tab is hidden and no tab is marked active, the first visible tab opens.
+Only the client renderer knows this property: a dialog that falls back to the server render shows these
+nodes as usual.
+
 **Property search.** Every word of the query must match a field's label, its property name (`./title`), its
 description, or the labels and names inside a multifield's items. Matches appear on a **Search (n)** tab.
 They are the real fields, moved there, so you can edit them in the list. Each result has a breadcrumb. Clicking

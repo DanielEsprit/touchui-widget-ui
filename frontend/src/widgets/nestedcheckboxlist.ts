@@ -4,7 +4,7 @@
  */
 import { register } from "../core/namespace";
 import { util } from "../core/util";
-import { isRendered, type Context } from "../core/context";
+import { isRendered, renderHiddenAttrs, type Context } from "../core/context";
 import type { DialogNode } from "../core/types";
 
 register("granite/ui/components/coral/foundation/form/nestedcheckboxlist", async function nestedcheckboxlist(node: DialogNode, ctx: Context) {
@@ -13,7 +13,11 @@ register("granite/ui/components/coral/foundation/form/nestedcheckboxlist", async
             return "";
         }
         let sub = util.isNode(item.sublist) ? await ctx.render(item.sublist) : "";
-        return "<li" + util.attrs({ "class": "foundation-nestedcheckboxlist-item", role: sub ? "group" : undefined }) + ">" +
+        return "<li" + util.attrs({
+            "class": ["foundation-nestedcheckboxlist-item", renderHiddenAttrs(item)["class"]],
+            hidden: renderHiddenAttrs(item).hidden,
+            role: sub ? "group" : undefined
+        }) + ">" +
             await ctx.render(item) + sub + "</li>";
     }));
     let attrs = ctx.commonAttrs(node, {
