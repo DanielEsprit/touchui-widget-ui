@@ -31,17 +31,37 @@ public final class Settings {
     /** Every setting, in the order they are written out. */
     static final Map<String, Kind> KEYS = new LinkedHashMap<>();
 
+    private static final List<String> SECTION_COLORS = Arrays.asList("accent", "text", "textMuted", "textSubtle", "surface",
+            "card", "cardBorder", "divider", "inputBorder");
+
+    private static String capitalize(String key) {
+        return Character.toUpperCase(key.charAt(0)) + key.substring(1);
+    }
+
     static {
         for (String key : Arrays.asList("enabled", "navTabs", "search", "resizable")) {
             KEYS.put(key, Kind.BOOLEAN);
         }
-        for (String key : Arrays.asList("accent", "text", "textMuted", "textSubtle", "surface", "card",
-                "cardBorder", "divider", "inputBorder")) {
+        for (String key : SECTION_COLORS) {
             KEYS.put(key, Kind.COLOR);
         }
         for (String key : Arrays.asList("radiusDialog", "radiusCard", "radiusControl", "cardPadding", "gap",
                 "navWidth", "subnavWidth", "fieldMin", "dialogWidth", "dialogHeight")) {
             KEYS.put(key, Kind.SIZE);
+        }
+        // per-section colours and spacing (headerAccent, sidebarPaddingY, ...): empty follows the whole dialog
+        Map<String, List<String>> sectionSizes = new LinkedHashMap<>();
+        sectionSizes.put("header", Arrays.asList("paddingY", "paddingX", "gap", "radius"));
+        sectionSizes.put("sidebar", Arrays.asList("paddingY", "paddingX", "gap", "radius"));
+        sectionSizes.put("cards", Arrays.asList("paddingY", "paddingX", "gap", "radius", "radiusControl"));
+        sectionSizes.put("multifield", Arrays.asList("paddingY", "paddingX", "gap", "radius", "radiusControl"));
+        for (Map.Entry<String, List<String>> section : sectionSizes.entrySet()) {
+            for (String color : SECTION_COLORS) {
+                KEYS.put(section.getKey() + capitalize(color), Kind.COLOR);
+            }
+            for (String size : section.getValue()) {
+                KEYS.put(section.getKey() + capitalize(size), Kind.SIZE);
+            }
         }
         KEYS.put("includeTypes", Kind.TYPES);
         KEYS.put("excludeTypes", Kind.TYPES);

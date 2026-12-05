@@ -98,12 +98,12 @@
 .twu-theme-cards form.cq-dialog > coral-dialog-footer._coral-Dialog-footer {
     position: absolute;
     top: 1px;
-    right: 16px;
+    right: var(--twu-header-padding-x, 16px);
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 56px;
+    gap: calc(var(--twu-header-gap, 4px) + 4px);
+    height: calc(44px + 2 * var(--twu-header-padding-y, 6px));
     margin: 0;
     padding: 0;
     background: transparent;
@@ -122,18 +122,35 @@
     border-radius: var(--twu-radius-control);
 }
 
+/* Cancel and Done follow the top section's colours */
+.twu-theme-cards coral-dialog-footer .cq-dialog-cancel {
+    border-color: color-mix(in srgb, var(--twu-text) 55%, transparent);
+    color: var(--twu-text);
+}
+
+.twu-theme-cards coral-dialog-footer .cq-dialog-submit {
+    border-color: var(--twu-accent);
+    background: var(--twu-accent);
+    color: #ffffff;
+}
+
+.twu-theme-cards coral-dialog-footer .cq-dialog-submit:hover {
+    filter: brightness(0.92);
+}
+
 .twu-theme-cards coral-dialog-header.cq-dialog-header {
     display: flex;
     flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
     width: 100%;
-    min-height: 56px;
+    min-height: calc(44px + 2 * var(--twu-header-padding-y, 6px));
     margin: 0;
-    padding: 6px 16px 6px 24px;
+    padding: var(--twu-header-padding-y, 6px) 16px var(--twu-header-padding-y, 6px) var(--twu-header-padding-x, 24px);
     font-size: 18px;
     font-weight: 700;
     line-height: 22px;
+    color: var(--twu-text);
     border: 0;
 }
 
@@ -165,7 +182,7 @@
     position: absolute;
     top: 50%;
     /* left of the lifted footer buttons; features/header.ts measures them (0 in fullscreen) */
-    right: calc(16px + var(--twu-footer-space, 172px));
+    right: calc(var(--twu-header-padding-x, 16px) + var(--twu-footer-space, 172px));
     /* Coral renders this as a zero-height box; give it the buttons' height so it centres */
     height: 36px;
     align-items: center;
@@ -173,7 +190,7 @@
     margin: 0 !important;
     transform: translateY(calc(-50% + 1px)) !important;
     display: flex;
-    gap: 4px;
+    gap: var(--twu-header-gap, 4px);
 }
 
 /* icon buttons (help, fullscreen) are square */
@@ -226,14 +243,6 @@
     padding-right: var(--twu-actions-space, 290px) !important;
 }
 
-/* room for the search box as well (see "property search" below) */
-.twu-theme-cards coral-dialog-header.cq-dialog-header:has(> .twu-Search) {
-    /* the search box is centred in the dialog: the title stops short of its left edge */
-    /* --twu-actions-space: width of everything on the right of the header (features/header.ts) */
-    --twu-search-width: clamp(160px, 100% - 2 * var(--twu-actions-space, 292px) - 16px, 360px);
-    padding-right: calc(50% + var(--twu-search-width) / 2 + 16px) !important;
-}
-
 /* ------------------------------------------------------------------ content surface */
 
 .twu-theme-cards coral-dialog-content._coral-Dialog-content {
@@ -251,6 +260,8 @@
     flex-direction: column;
     gap: var(--twu-gap);
     padding: 20px;
+    background: var(--twu-surface);
+    color: var(--twu-text);
 }
 
 /* ------------------------------------------------------------------ level 1 tabs: left navigation */
@@ -284,10 +295,10 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
+    gap: var(--twu-sidebar-gap, 2px);
     height: auto;
     margin: 0;
-    padding: 16px 12px;
+    padding: var(--twu-sidebar-padding-y, 16px) var(--twu-sidebar-padding-x, 12px);
     border: 0;
     border-right: 1px solid var(--twu-divider);
     background: var(--twu-card);
@@ -369,7 +380,9 @@
 .twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack {
     box-sizing: border-box;
     padding: 0;
-    background: transparent;
+    /* the same surface as the content behind it; here so the cards section can recolour it */
+    background: var(--twu-surface);
+    color: var(--twu-text);
 }
 
 /* Coral scrolls the panel content, so the surface padding goes there (scrollbar stays at the edge) */
@@ -417,7 +430,7 @@
 .twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > *:has(> .coral-Form-fieldwrapper),
 .twu-theme-cards .cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > * > .foundation-layout-util-vmargin:has(> .coral-Form-fieldwrapper) {
     box-sizing: border-box;
-    padding: var(--twu-card-padding);
+    padding: var(--twu-cards-padding-y, var(--twu-card-padding)) var(--twu-cards-padding-x, var(--twu-card-padding));
     background: var(--twu-card);
     border: 1px solid var(--twu-card-border);
     border-radius: var(--twu-radius-card);
@@ -551,17 +564,18 @@
 
 /* multifield items: every nesting level gets the same accent bar, so depth reads from the indent */
 .twu-theme-cards coral-multifield-item {
-    padding: 12px 88px 12px 16px;
-    margin-bottom: 8px;
+    padding: var(--twu-multifield-padding-y, 12px) 88px var(--twu-multifield-padding-y, 12px) var(--twu-multifield-padding-x, 16px);
+    margin-bottom: var(--twu-multifield-gap, 8px);
     background: var(--twu-card);
-    border: 1px solid #d5d5d5;
+    border: 1px solid var(--twu-multifield-border, #d5d5d5);
     border-left: 4px solid var(--twu-accent);
-    border-radius: var(--twu-radius-control);
+    border-radius: var(--twu-multifield-radius, var(--twu-radius-control));
+    color: var(--twu-text);
 }
 
 /* the last item sits flush with the Add button */
 .twu-theme-cards coral-multifield-item:last-of-type {
-    margin-bottom: 12px;
+    margin-bottom: calc(var(--twu-multifield-gap, 8px) + 4px);
 }
 
 /* ------------------------------------------------------------------ accordion: card with divided rows */

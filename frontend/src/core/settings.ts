@@ -33,7 +33,117 @@ export interface ThemeSettings {
     dialogHeight: number;
 }
 
-export interface Settings extends ThemeSettings {
+/**
+ * Parts of the dialog that can be themed on their own. Each has its own colours (the nine theme
+ * colours, re-declared on the part so everything inside it picks them up) and its own spacing.
+ * A value left empty falls back to the whole-dialog value; a multifield inside a card falls back
+ * to the cards' values first.
+ */
+export type SectionId = "header" | "sidebar" | "cards" | "multifield";
+export type SectionColor = "accent" | "text" | "textMuted" | "textSubtle" | "surface" | "card" | "cardBorder" | "divider" | "inputBorder";
+export type SectionSize = "paddingY" | "paddingX" | "gap" | "radius" | "radiusControl";
+export type SectionKey = `${SectionId}${Capitalize<SectionColor | SectionSize>}`;
+
+export const SECTION_IDS: SectionId[] = ["header", "sidebar", "cards", "multifield"];
+export const SECTION_COLORS: SectionColor[] = ["accent", "text", "textMuted", "textSubtle", "surface", "card", "cardBorder",
+    "divider", "inputBorder"];
+
+/** What each section part is, in the dialog (relative to the cards theme). */
+export const SECTION_SCOPES: Record<SectionId, string[]> = {
+    header: ["form.cq-dialog > ._coral-Dialog-header", "form.cq-dialog > coral-dialog-footer"],
+    sidebar: [".cq-dialog-content > coral-tabview > coral-tablist"],
+    cards: [".cq-dialog-content > coral-tabview > coral-panelstack", ".cq-dialog-content:not(:has(> coral-tabview))"],
+    multifield: ["coral-multifield"]
+};
+
+/**
+ * The spacing of each section: the custom property a value sets, and what it is when left empty
+ * (a number of pixels, or the whole-dialog setting it follows). Order is the order in the console.
+ */
+export const SECTION_SIZES: Record<SectionId, Partial<Record<SectionSize, { prop: string; fallback: number | keyof ThemeSettings }>>> = {
+    header: {
+        paddingY: { prop: "--twu-header-padding-y", fallback: 6 },
+        paddingX: { prop: "--twu-header-padding-x", fallback: 24 },
+        gap: { prop: "--twu-header-gap", fallback: 4 },
+        radius: { prop: "--twu-radius-control", fallback: "radiusControl" }
+    },
+    sidebar: {
+        paddingY: { prop: "--twu-sidebar-padding-y", fallback: 16 },
+        paddingX: { prop: "--twu-sidebar-padding-x", fallback: 12 },
+        gap: { prop: "--twu-sidebar-gap", fallback: 2 },
+        radius: { prop: "--twu-radius-control", fallback: "radiusControl" }
+    },
+    cards: {
+        paddingY: { prop: "--twu-cards-padding-y", fallback: "cardPadding" },
+        paddingX: { prop: "--twu-cards-padding-x", fallback: "cardPadding" },
+        gap: { prop: "--twu-gap", fallback: "gap" },
+        radius: { prop: "--twu-radius-card", fallback: "radiusCard" },
+        radiusControl: { prop: "--twu-radius-control", fallback: "radiusControl" }
+    },
+    multifield: {
+        paddingY: { prop: "--twu-multifield-padding-y", fallback: 12 },
+        paddingX: { prop: "--twu-multifield-padding-x", fallback: 16 },
+        gap: { prop: "--twu-multifield-gap", fallback: 8 },
+        radius: { prop: "--twu-multifield-radius", fallback: "radiusControl" },
+        radiusControl: { prop: "--twu-radius-control", fallback: "radiusControl" }
+    }
+};
+
+/** Colours a section also maps to a property of its own (where the stylesheet has no theme colour). */
+const SECTION_COLOR_EXTRAS: Partial<Record<SectionId, Partial<Record<SectionColor, string>>>> = {
+    multifield: { cardBorder: "--twu-multifield-border" }
+};
+
+/** "header" + "cardBorder" -> "headerCardBorder" */
+export function sectionKey(section: SectionId, key: SectionColor | SectionSize): SectionKey {
+    return (section + key.charAt(0).toUpperCase() + key.slice(1)) as SectionKey;
+}
+
+/** Every per-section setting, with its kind. */
+export const SECTION_KEYS: Record<string, "color" | "size"> = (() => {
+    const out: Record<string, "color" | "size"> = {};
+    SECTION_IDS.forEach((id) => {
+        SECTION_COLORS.forEach((c) => { out[sectionKey(id, c)] = "color"; });
+        (Object.keys(SECTION_SIZES[id]) as SectionSize[]).forEach((k) => { out[sectionKey(id, k)] = "size"; });
+    });
+    return out;
+})();
+
+export type SectionSettings = Record<SectionKey, string | number>;
+
+/** What a setting is: decides how a typed value is checked. */
+export function kindOf(key: string): "boolean" | "color" | "size" | "list" | undefined {
+    if (SECTION_KEYS[key]) {
+        return SECTION_KEYS[key];
+    }
+    const def = (DEFAULT_SETTINGS as any)[key];
+    return typeof def === "boolean" ? "boolean" : typeof def === "number" ? "size" : Array.isArray(def) ? "list"
+        : typeof def === "string" ? "color" : undefined;
+}
+
+/** The section a section's colours fall back to before the whole dialog (multifields sit in cards). */
+const SECTION_PARENT: Partial<Record<SectionId, SectionId>> = { multifield: "cards" };
+
+/**
+ * The value a section shows while its own is empty: the enclosing section's, else the
+ * whole-dialog setting (colours) or the section's default (spacing).
+ */
+export function inheritedValue(s: Settings, section: SectionId, key: SectionColor | SectionSize): string | number {
+    const size = SECTION_SIZES[section][key as SectionSize];
+    if (size) {
+        return typeof size.fallback === "number" ? size.fallback : s[size.fallback];
+    }
+    const parent = SECTION_PARENT[section];
+    if (parent) {
+        const own = s[sectionKey(parent, key)];
+        if (own !== "" && own !== undefined) {
+            return own;
+        }
+    }
+    return s[key as SectionColor];
+}
+
+export interface Settings extends ThemeSettings, SectionSettings {
     /** Render component dialogs client-side at all. */
     enabled: boolean;
     navTabs: boolean;
@@ -82,7 +192,12 @@ export const DEFAULT_SETTINGS: Settings = {
     includeTypes: [],
     excludeTypes: [],
     includeGroups: [],
-    excludeGroups: []
+    excludeGroups: [],
+    // per-section values: empty means "as the whole dialog"
+    ...(Object.keys(SECTION_KEYS).reduce((all, key) => {
+        all[key] = "";
+        return all;
+    }, {} as Record<string, string>) as SectionSettings)
 };
 
 /** Theme setting -> the custom property it sets (see styles/cards.css). */
@@ -126,6 +241,17 @@ export function withDefaults(stored: Partial<Settings> | undefined): Settings {
         if (value === undefined || value === null) {
             return;
         }
+        const sectionKind = SECTION_KEYS[key];
+        if (sectionKind) {
+            const v = String(value).trim();
+            const n = Number(v.replace(/px$/, ""));
+            if (sectionKind === "size" && v !== "" && isFinite(n) && n >= 0) {
+                (out as any)[key] = Math.round(n);
+            } else if (sectionKind === "color" && isColor(v)) {
+                (out as any)[key] = v;
+            }
+            return;
+        }
         if (typeof def === "boolean") {
             (out as any)[key] = value === true || value === "true";
         } else if (typeof def === "number") {
@@ -153,8 +279,48 @@ export function themeCss(settings: Partial<Settings>, selector = THEME_SELECTOR)
         return THEME_PROPERTIES[key] + ": " + (typeof value === "number" ? value + "px" : value) + ";";
     });
     // the selection tint follows the accent colour
-    decls.push("--twu-accent-tint: color-mix(in srgb, " + s.accent + " 10%, transparent);");
-    return selector + " {\n    " + decls.join("\n    ") + "\n}\n";
+    decls.push("--twu-accent-tint: " + tint(s.accent) + ";");
+    let css = selector + " {\n    " + decls.join("\n    ") + "\n}\n";
+    // each section re-declares what it sets, so it applies to everything inside that part
+    const roots = selector.split(",").map((r) => r.trim()).filter((r) => r.indexOf("twu-theme-cards") >= 0);
+    SECTION_IDS.forEach((id) => {
+        const own = sectionCss(s, id);
+        if (own.length && roots.length) {
+            const scoped = roots.reduce((all, root) => all.concat(SECTION_SCOPES[id].map((part) => root + " " + part)), [] as string[]);
+            css += scoped.join(",\n") + " {\n    " + own.join("\n    ") + "\n}\n";
+        }
+    });
+    return css;
+}
+
+function tint(accent: string): string {
+    return "color-mix(in srgb, " + accent + " 10%, transparent)";
+}
+
+/** The declarations of one section (only the values it sets). */
+export function sectionCss(s: Settings, id: SectionId): string[] {
+    const decls: string[] = [];
+    SECTION_COLORS.forEach((c) => {
+        const value = s[sectionKey(id, c)];
+        if (value === "" || value === undefined) {
+            return;
+        }
+        decls.push(THEME_PROPERTIES[c] + ": " + value + ";");
+        if (c === "accent") {
+            decls.push("--twu-accent-tint: " + tint(String(value)) + ";");
+        }
+        const extra = SECTION_COLOR_EXTRAS[id] && SECTION_COLOR_EXTRAS[id]![c];
+        if (extra) {
+            decls.push(extra + ": " + value + ";");
+        }
+    });
+    (Object.keys(SECTION_SIZES[id]) as SectionSize[]).forEach((k) => {
+        const value = s[sectionKey(id, k)];
+        if (typeof value === "number") {
+            decls.push(SECTION_SIZES[id][k]!.prop + ": " + value + "px;");
+        }
+    });
+    return decls;
 }
 
 /** Write the theme into the page (replacing the previous one). */

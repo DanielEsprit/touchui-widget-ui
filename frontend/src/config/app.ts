@@ -59,6 +59,73 @@ const SIZES: [keyof ThemeSettings, string][] = [
     ["radiusControl", "Field corner radius"]
 ];
 
+type SectionId = "header" | "sidebar" | "cards" | "multifield";
+/** A part of the preview: a section, or the whole dialog. */
+type Part = SectionId | "dialog";
+
+interface SectionInfo {
+    title: string;
+    /** What the overlay on the preview calls it. */
+    short: string;
+    intro: string;
+    colors?: Record<string, string>;
+    sizes: Record<string, string>;
+}
+
+/** The themable parts, in the order of the accordions. Labels say what a value changes in that part. */
+const SECTIONS: Record<SectionId, SectionInfo> = {
+    header: {
+        title: "Top section",
+        short: "Top section",
+        intro: "The title bar: the dialog title, search, help, fullscreen, Cancel and Done.",
+        colors: { card: "Background", divider: "Bottom border", accent: "Done button", textMuted: "Icons" },
+        sizes: { paddingY: "Top and bottom padding", paddingX: "Side padding", gap: "Space between buttons",
+            radius: "Button corner radius" }
+    },
+    sidebar: {
+        title: "Sidebar",
+        short: "Sidebar",
+        intro: "The list of tabs on the left (on top when side navigation is off).",
+        colors: { card: "Background", divider: "Side border", accent: "Selected tab", textMuted: "Tab text", text: "Tab text on hover" },
+        sizes: { paddingY: "Top and bottom padding", paddingX: "Side padding", gap: "Space between tabs",
+            radius: "Tab corner radius" }
+    },
+    cards: {
+        title: "Cards",
+        short: "Card",
+        intro: "The panels of fields, and the area behind them.",
+        colors: { surface: "Background behind cards", card: "Card background", cardBorder: "Card border" },
+        sizes: { paddingY: "Card padding, top and bottom", paddingX: "Card padding, sides", gap: "Space between cards and fields",
+            radius: "Card corner radius", radiusControl: "Field corner radius" }
+    },
+    multifield: {
+        title: "Multifields",
+        short: "Multifield",
+        intro: "The items of every multifield. Empty values follow the cards, then the whole dialog.",
+        colors: { card: "Item background", cardBorder: "Item border", accent: "Item bar and accent" },
+        sizes: { paddingY: "Item padding, top and bottom", paddingX: "Item padding, left", gap: "Space between items",
+            radius: "Item corner radius", radiusControl: "Field corner radius" }
+    }
+};
+
+/** Whole-dialog settings that belong to one part of the preview (the rest pulse the whole dialog). */
+const KEY_PARTS: Record<string, Part> = {
+    navWidth: "sidebar",
+    cardPadding: "cards",
+    gap: "cards",
+    radiusCard: "cards",
+    fieldMin: "cards"
+};
+
+/** A card in the preview (styles/cards.css). */
+const CARD_SELECTOR = [
+    ".coral-FixedColumn > .coral-FixedColumn-column",
+    ".coral-Form-fieldset",
+    ".coral-Well",
+    ".cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > *:has(> .coral-Form-fieldwrapper)",
+    ".cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > * > .foundation-layout-util-vmargin:has(> .coral-Form-fieldwrapper)"
+].join(", ");
+
 const FEATURES: [keyof Settings, string, string][] = [
     ["navTabs", "Tabs as a side navigation", "The dialog's top-level tabs become a list on the left."],
     ["search", "Property search", "A search box in the dialog header that finds fields by label, name or description."],
@@ -121,6 +188,9 @@ class ConfigApp {
     private preview = SAMPLE;
     private renderToken = 0;
     private stage!: HTMLElement;
+    private overlays!: HTMLElement;
+    /** The part of the preview under the pointer. */
+    private hovered: { part: Part; el: Element } | null = null;
     private path = "/conf/touch-widget-ui/settings";
 
     constructor(private readonly root: HTMLElement) {}
@@ -177,17 +247,52 @@ class ConfigApp {
                 "When off, the page editor shows AEM's standard dialogs for every component.") +
             FEATURES.map(([key, label, help]) => this.switchRow(key, label, help)).join("");
 
-        const colors = "<div class='twu-Config-grid'>" + COLORS.map(([key, label]) =>
+        const S = api().settings;
+        const colorField = (key: string, label: string, value: unknown, placeholder: unknown) =>
             "<label class='twu-Config-field'><span class='twu-Config-label'>" + esc(label) + "</span>" +
-            "<span class='twu-Config-color'><input type='color' data-color='" + key + "' value='" + esc(this.hex(s[key] as string)) + "'>" +
-            "<input is='coral-textfield' class='twu-Config-colorText' data-key='" + key + "' value='" + esc(s[key]) + "'" +
-            " placeholder='" + esc(api().settings.defaults[key]) + "' aria-label='" + esc(label) + "'></span></label>").join("") + "</div>";
-
-        const sizes = "<div class='twu-Config-grid'>" + SIZES.map(([key, label]) =>
+            "<span class='twu-Config-color'><input type='color' data-color='" + key + "' value='" +
+            esc(this.hex(String(value === "" ? placeholder : value))) + "' aria-label='" + esc(label) + " picker'>" +
+            "<input is='coral-textfield' class='twu-Config-colorText' data-key='" + key + "' value='" + esc(value) + "'" +
+            " placeholder='" + esc(placeholder) + "' aria-label='" + esc(label) + "'></span></label>";
+        const sizeField = (key: string, label: string, value: unknown, placeholder: unknown) =>
             "<label class='twu-Config-field'><span class='twu-Config-label'>" + esc(label) + "</span>" +
             "<span class='twu-Config-size'><input is='coral-textfield' type='number' min='0' max='4000' step='1' data-key='" + key + "'" +
-            " value='" + esc(s[key]) + "' placeholder='" + esc(api().settings.defaults[key]) + "'><span>px</span></span></label>").join("") +
-            "</div>";
+            " value='" + esc(value) + "' placeholder='" + esc(placeholder) + "' aria-label='" + esc(label) + "'><span>px</span></span></label>";
+        const grid = (fields: string[]) => "<div class='twu-Config-grid'>" + fields.join("") + "</div>";
+
+        const accordion = (part: Part, title: string, intro: string, body: string, open: boolean) =>
+            "<div class='twu-Config-acc" + (open ? " is-open" : "") + "' data-part='" + part + "'>" +
+            "<button type='button' class='twu-Config-accHead' aria-expanded='" + open + "' aria-controls='twu-config-acc-" + part + "'>" +
+            "<span class='twu-Config-accTitle'>" + esc(title) + "</span><span class='twu-Config-accCount'></span>" +
+            "<coral-icon icon='chevronDown' size='XS' class='twu-Config-accChevron'></coral-icon></button>" +
+            "<div class='twu-Config-accBody' id='twu-config-acc-" + part + "'" + (open ? "" : " hidden") + ">" +
+            "<p class='twu-Config-intro'>" + esc(intro) + "</p>" + body + "</div></div>";
+
+        const whole = accordion("dialog", "Whole dialog",
+            "The defaults every section starts from. Leave a field empty for the built-in default.",
+            "<h3 class='twu-Config-subheading'>Colours</h3>" +
+            grid(COLORS.map(([key, label]) => colorField(key, label, s[key], S.defaults[key]))) +
+            "<h3 class='twu-Config-subheading'>Spacing and size</h3>" +
+            grid(SIZES.map(([key, label]) => sizeField(key, label, s[key], S.defaults[key]))), true);
+
+        const sections = (Object.keys(SECTIONS) as SectionId[]).map((id) => {
+            const info = SECTIONS[id];
+            const colorLabels = Object.assign({}, ...COLORS.map(([k, l]) => ({ [k]: l })), info.colors);
+            const colorFields = S.sections.colors.map((c) => {
+                const key = S.sections.key(id, c);
+                return colorField(key, colorLabels[c], s[key], S.sections.inherited(s, id, c));
+            });
+            const sizeFields = Object.keys(S.sections.sizes[id]).map((k) => {
+                const key = S.sections.key(id, k as any);
+                return sizeField(key, info.sizes[k], s[key], S.sections.inherited(s, id, k as any));
+            });
+            return accordion(id, info.title, info.intro + " Empty fields show the value they follow.",
+                "<div class='twu-Config-accTools'><button is='coral-button' variant='quiet' size='S' icon='revert' type='button'" +
+                " class='twu-Config-clear' data-clear='" + id + "'>Clear this section</button></div>" +
+                "<h3 class='twu-Config-subheading'>Colours</h3>" + grid(colorFields) +
+                "<h3 class='twu-Config-subheading'>Spacing</h3>" + grid(sizeFields), false);
+        }).join("");
+        const appearance = "<div class='twu-Config-accordions'>" + whole + sections + "</div>";
 
         const groupNames = Object.keys(this.groups).sort();
         const list = ([key, label, help]: [ListKey, string, string]) => {
@@ -227,8 +332,8 @@ class ConfigApp {
             "<div class='twu-Config-status'><span class='twu-Config-dirty' hidden>Unsaved changes</span>" +
             "<span class='twu-Config-path'>Stored in " + esc(this.path) + "</span></div>" +
             section("general", "General", "", general) +
-            section("colors", "Colours", "Colours of the dialog theme. Leave a field empty for the default.", colors) +
-            section("spacing", "Spacing and size", "In pixels. Leave a field empty for the default.", sizes) +
+            section("appearance", "Colours and spacing", "Each part of the dialog has its own colours and spacing. " +
+                "Hover the preview to see the parts; right-click one to open its settings.", appearance) +
             section("components", "Components", "Which component dialogs the page editor renders with Touch X Widget - UI. " +
                 "Groups come from each component's componentGroup.", rules) +
             "</div>" +
@@ -236,12 +341,18 @@ class ConfigApp {
             "<div class='twu-Config-previewBar'><span class='twu-Config-previewTitle'>Live preview</span>" +
             "<coral-select class='twu-Config-previewSelect' placeholder='Preview dialog'>" + previewOptions + "</coral-select>" +
             "<span class='twu-Config-previewState'></span></div>" +
-            "<div class='twu-Config-stage'></div>" +
+            "<div class='twu-Config-stageWrap'><div class='twu-Config-stage'></div>" +
+            "<div class='twu-Config-overlays' aria-hidden='true'><div class='twu-Config-hover' hidden>" +
+            "<span class='twu-Config-hoverLabel'></span></div></div></div>" +
             "</div></div>";
 
         this.stage = this.root.querySelector(".twu-Config-stage") as HTMLElement;
+        this.overlays = this.root.querySelector(".twu-Config-overlays") as HTMLElement;
         this.bindForm();
+        this.bindSections();
         this.guardPreview();
+        this.bindPreviewParts();
+        this.refreshSections();
         api().settings.applyTheme(this.settings);
         this.updateMatches();
         this.renderPreview();
@@ -293,7 +404,7 @@ class ConfigApp {
                 const key = input.getAttribute("data-key") as keyof ThemeSettings;
                 this.setValue(key, input.value, input);
                 const picker = root.querySelector<HTMLInputElement>("input[data-color='" + key + "']");
-                if (picker && api().settings.withDefaults({ [key]: input.value } as any)[key] === input.value.trim()) {
+                if (picker && input.value.trim() && api().settings.withDefaults({ [key]: input.value } as any)[key] === input.value.trim()) {
                     picker.value = this.hex(input.value);
                 }
             });
@@ -316,11 +427,13 @@ class ConfigApp {
     }
 
     /** A colour or size typed in: empty means the default, an invalid value is marked and not applied. */
-    private setValue(key: keyof ThemeSettings, raw: string, input: HTMLInputElement): void {
+    private setValue(key: keyof Settings, raw: string, input: HTMLInputElement): void {
         const value = raw.trim();
-        const def = api().settings.defaults[key];
-        const parsed = api().settings.withDefaults({ [key]: typeof def === "number" ? Number(value) : value } as any)[key];
-        const valid = value === "" || (typeof def === "number" ? /^\d+(\.\d+)?$/.test(value) : parsed === value);
+        const S = api().settings;
+        const def = (S.defaults as any)[key];
+        const size = S.kindOf(key) === "size";
+        const parsed = (S.withDefaults({ [key]: value } as any) as any)[key];
+        const valid = value === "" || (size ? /^\d+(\.\d+)?$/.test(value) : parsed === value);
         input.classList.toggle("is-invalid", !valid);
         if (!valid) {
             return;
@@ -331,6 +444,7 @@ class ConfigApp {
 
     private changed(what: "theme" | "features" | "rules"): void {
         api().settings.applyTheme(this.settings);
+        this.refreshSections();
         if (what === "features") {
             this.renderPreview();
         } else if (what === "rules") {
@@ -351,6 +465,286 @@ class ConfigApp {
         if (flag) {
             flag.hidden = !this.dirty();
         }
+    }
+
+    // ------------------------------------------------------------------ sections (accordions)
+
+    private lastPulsed: Element | null = null;
+
+    private bindSections(): void {
+        this.root.querySelectorAll<HTMLElement>(".twu-Config-acc").forEach((acc) => {
+            acc.querySelector(".twu-Config-accHead")!.addEventListener("click", () =>
+                this.toggleSection(acc, !acc.classList.contains("is-open")));
+            // a field in a section shows where that section is in the preview
+            acc.addEventListener("focusin", (e) => {
+                const field = (e.target as Element).closest(".twu-Config-field");
+                if (field && field !== this.lastPulsed) {
+                    this.lastPulsed = field;
+                    const key = field.querySelector("[data-key]")?.getAttribute("data-key") || "";
+                    this.pulse(this.partOf(acc, key));
+                }
+            });
+            acc.addEventListener("focusout", (e) => {
+                if (!acc.contains(e.relatedTarget as Node)) {
+                    this.lastPulsed = null;
+                }
+            });
+        });
+        this.root.querySelectorAll<HTMLElement>("[data-clear]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const id = btn.getAttribute("data-clear") as SectionId;
+                this.sectionKeys(id).forEach((key) => {
+                    (this.settings as any)[key] = "";
+                    const input = this.root.querySelector<HTMLInputElement>("input[data-key='" + key + "']");
+                    if (input) {
+                        input.value = "";
+                        input.classList.remove("is-invalid");
+                    }
+                });
+                this.changed("theme");
+                this.pulse(id);
+            });
+        });
+    }
+
+    private sectionKeys(id: SectionId): string[] {
+        const S = api().settings;
+        return S.sections.colors.map((c) => S.sections.key(id, c) as string)
+            .concat(Object.keys(S.sections.sizes[id]).map((k) => S.sections.key(id, k as any) as string));
+    }
+
+    /** The part of the preview a field controls. */
+    private partOf(acc: Element, key: string): Part {
+        const part = acc.getAttribute("data-part") as Part;
+        return part === "dialog" ? KEY_PARTS[key] || "dialog" : part;
+    }
+
+    private toggleSection(acc: Element, open: boolean): void {
+        acc.classList.toggle("is-open", open);
+        acc.querySelector(".twu-Config-accHead")!.setAttribute("aria-expanded", String(open));
+        (acc.querySelector(".twu-Config-accBody") as HTMLElement).hidden = !open;
+    }
+
+    /** Open a section's settings, bring them into view and flash them. */
+    private revealSection(part: Part): void {
+        const acc = this.root.querySelector<HTMLElement>(".twu-Config-acc[data-part='" + part + "']");
+        if (!acc) {
+            return;
+        }
+        this.toggleSection(acc, true);
+        acc.scrollIntoView({ behavior: "smooth", block: "start" });
+        acc.classList.remove("is-flash");
+        void acc.offsetWidth; // restart the animation
+        acc.classList.add("is-flash");
+        window.setTimeout(() => acc.classList.remove("is-flash"), 2200);
+    }
+
+    /** Empty section fields show (and pick) the value they follow; each header counts the values set. */
+    private refreshSections(): void {
+        const S = api().settings;
+        const s = this.settings;
+        (Object.keys(SECTIONS) as SectionId[]).forEach((id) => {
+            let set = 0;
+            this.sectionKeys(id).forEach((key) => {
+                const name = key.charAt(id.length).toLowerCase() + key.slice(id.length + 1);
+                const own = (s as any)[key];
+                if (own !== "") {
+                    set++;
+                }
+                const inherited = S.sections.inherited(s, id, name as any);
+                const input = this.root.querySelector<HTMLInputElement>("input[data-key='" + key + "']");
+                if (input) {
+                    input.placeholder = String(inherited);
+                }
+                const picker = this.root.querySelector<HTMLInputElement>("input[data-color='" + key + "']");
+                if (picker && own === "") {
+                    picker.value = this.hex(String(inherited));
+                }
+            });
+            const count = this.root.querySelector(".twu-Config-acc[data-part='" + id + "'] .twu-Config-accCount");
+            if (count) {
+                count.textContent = set ? set + " set" : "";
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ preview parts: hover, right-click, pulse
+
+    private previewForm(): HTMLElement | null {
+        return this.stage.querySelector<HTMLElement>("form.cq-dialog");
+    }
+
+    /** The part of the preview an element belongs to, and the element that outlines it. */
+    private partAt(target: Element | null): { part: Part; el: Element } | null {
+        const form = this.previewForm();
+        if (!target || !form || !form.contains(target)) {
+            return null;
+        }
+        const scopes = api().settings.sections.scopes;
+        const within = (id: SectionId) => target.closest(scopes[id].map((sel) => "form.cq-dialog " + sel).join(", "));
+        const multifield = target.closest("coral-multifield");
+        if (multifield) {
+            return { part: "multifield", el: multifield };
+        }
+        if (within("header")) {
+            return { part: "header", el: form.querySelector(":scope > ._coral-Dialog-header") || form };
+        }
+        const sidebar = within("sidebar");
+        if (sidebar) {
+            return { part: "sidebar", el: sidebar };
+        }
+        const card = target.closest(CARD_SELECTOR);
+        if (card && form.contains(card)) {
+            return { part: "cards", el: card };
+        }
+        const cards = within("cards");
+        if (cards) {
+            return { part: "cards", el: cards };
+        }
+        return { part: "dialog", el: form };
+    }
+
+    private bindPreviewParts(): void {
+        let frame = 0;
+        let lastTarget: Element | null = null;
+        const update = () => {
+            frame = 0;
+            this.hovered = this.partAt(lastTarget);
+            this.drawHover();
+        };
+        this.stage.addEventListener("mousemove", (e) => {
+            lastTarget = e.target as Element;
+            if (!frame) {
+                frame = requestAnimationFrame(update);
+            }
+        });
+        this.stage.addEventListener("mouseleave", () => {
+            lastTarget = null;
+            this.hovered = null;
+            this.drawHover();
+        });
+        // the dialog's panels scroll on their own: keep the outline on its element
+        this.stage.addEventListener("scroll", () => this.drawHover(), true);
+        this.stage.addEventListener("contextmenu", (e) => {
+            const hit = this.partAt(e.target as Element);
+            if (!hit) {
+                return;
+            }
+            e.preventDefault();
+            this.revealSection(hit.part);
+        });
+    }
+
+    /** A box over an element of the preview, in the overlay layer's coordinates (null when out of view). */
+    private boxOf(el: Element): { left: number; top: number; width: number; height: number } | null {
+        const r = el.getBoundingClientRect();
+        const layer = this.overlays.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom < layer.top || r.top > layer.bottom || r.right < layer.left || r.left > layer.right) {
+            return null;
+        }
+        return { left: r.left - layer.left, top: r.top - layer.top, width: r.width, height: r.height };
+    }
+
+    private place(node: HTMLElement, box: { left: number; top: number; width: number; height: number }): void {
+        node.style.left = box.left + "px";
+        node.style.top = box.top + "px";
+        node.style.width = box.width + "px";
+        node.style.height = box.height + "px";
+    }
+
+    private drawHover(): void {
+        const hover = this.overlays.querySelector<HTMLElement>(".twu-Config-hover")!;
+        const hit = this.hovered;
+        const box = hit && hit.el.isConnected ? this.boxOf(hit.el) : null;
+        if (!hit || !box) {
+            hover.hidden = true;
+            return;
+        }
+        hover.hidden = false;
+        hover.setAttribute("data-part", hit.part);
+        hover.querySelector(".twu-Config-hoverLabel")!.textContent =
+            (hit.part === "dialog" ? "Whole dialog" : SECTIONS[hit.part].short) + " · right-click to edit";
+        this.place(hover, box);
+    }
+
+    /** The elements of a part in the preview. */
+    private targetsOf(part: Part): Element[] {
+        const form = this.previewForm();
+        if (!form) {
+            return [];
+        }
+        const scopes = api().settings.sections.scopes;
+        const all = (sel: string) => Array.from(form.querySelectorAll(sel));
+        if (part === "dialog") {
+            return [form];
+        }
+        if (part === "header") {
+            return all(":scope > ._coral-Dialog-header").slice(0, 1);
+        }
+        if (part === "cards") {
+            const cards = all(CARD_SELECTOR);
+            return cards.length ? cards : all(scopes.cards.join(", "));
+        }
+        if (part === "multifield") {
+            // outermost ones: a nested multifield is inside its parent's ring already
+            return all("coral-multifield").filter((m) => !m.parentElement || !m.parentElement.closest("coral-multifield"));
+        }
+        return all(scopes[part].join(", "));
+    }
+
+    private isShown(el: Element): boolean {
+        return el.getClientRects().length > 0;
+    }
+
+    /**
+     * Pulse a part of the preview once, so it can be found: a ring that grows and fades around
+     * it without covering it. A part that is only on another tab (a multifield, say) brings that
+     * tab up first.
+     */
+    private pulse(part: Part, switchTabs = true): void {
+        const targets = this.targetsOf(part);
+        const shown = targets.filter((el) => this.isShown(el));
+        if (!shown.length) {
+            if (switchTabs && targets.length && this.showPanelOf(targets[0])) {
+                window.setTimeout(() => this.pulse(part, false), 80);
+            }
+            return;
+        }
+        let inView = shown.filter((el) => this.boxOf(el));
+        if (!inView.length) {
+            shown[0].scrollIntoView({ block: "nearest" });
+            inView = shown.filter((el) => this.boxOf(el));
+        }
+        inView.slice(0, 12).forEach((el) => {
+            const box = this.boxOf(el)!;
+            const ring = document.createElement("div");
+            ring.className = "twu-Config-pulse";
+            ring.setAttribute("data-part", part);
+            this.place(ring, box);
+            ring.addEventListener("animationend", () => ring.remove());
+            this.overlays.appendChild(ring);
+            window.setTimeout(() => ring.remove(), 2000);
+        });
+    }
+
+    /** Select the tabs (outer ones too) that show an element's panel. True when a tab was switched. */
+    private showPanelOf(el: Element): boolean {
+        let switched = false;
+        let panel = el.closest("coral-panel");
+        while (panel) {
+            const stack = panel.parentElement;
+            const tabview = stack && stack.parentElement && stack.parentElement.tagName === "CORAL-TABVIEW" ? stack.parentElement : null;
+            if (tabview && stack) {
+                const index = Array.from(stack.children).filter((c) => c.tagName === "CORAL-PANEL").indexOf(panel);
+                const tab = tabview.querySelectorAll(":scope > coral-tablist > coral-tab")[index] as any;
+                if (tab && !tab.selected) {
+                    tab.selected = true;
+                    switched = true;
+                }
+            }
+            panel = (tabview || panel).parentElement ? (tabview || panel).parentElement!.closest("coral-panel") : null;
+        }
+        return switched;
     }
 
     // ------------------------------------------------------------------ component rules
@@ -502,7 +896,9 @@ class ConfigApp {
             "<button is='coral-button' type='button' variant='default' class='cq-dialog-header-action cq-dialog-cancel' title='Cancel'>Cancel</button>" +
             "<button is='coral-button' type='button' variant='primary' class='cq-dialog-header-action cq-dialog-submit' title='Done'>Done</button>" +
             "</coral-dialog-footer>");
-        wrapper.appendChild(document.adoptNode(form));
+        // parsed again in this document: is="coral-button" / is="coral-textfield" elements are only
+        // upgraded when they are created here, not when adopted from the DOMParser document
+        wrapper.innerHTML = form.outerHTML;
 
         try {
             localStorage.removeItem(RESIZE_STORAGE_KEY + "." + PREVIEW_TYPE);

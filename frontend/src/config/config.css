@@ -297,6 +297,14 @@
     background: #2d9d78;
 }
 
+.twu-Config-stageWrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
 .twu-Config-stage {
     position: relative;
     flex: 1 1 auto;
@@ -351,4 +359,179 @@
 /* the editor's header is a drag handle; here it is not */
 .twu-Config-stage ._coral-Dialog-header {
     cursor: default !important;
+}
+
+/* ------------------------------------------------------------------ section accordions */
+
+.twu-Config-accordions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.twu-Config-acc {
+    border: 1px solid #e1e1e1;
+    border-radius: 6px;
+    background: #ffffff;
+    scroll-margin-top: 12px;
+}
+
+.twu-Config-acc.is-open {
+    border-color: #cfcfcf;
+}
+
+.twu-Config-accHead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.twu-Config-accHead:hover {
+    background: #f5f5f5;
+}
+
+.twu-Config-accHead:focus-visible {
+    outline: 2px solid #1473e6;
+    outline-offset: -2px;
+}
+
+.twu-Config-accTitle {
+    flex: 1 1 auto;
+}
+
+.twu-Config-accCount {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6e49cb;
+}
+
+.twu-Config-accChevron {
+    transition: transform 0.15s ease;
+}
+
+.twu-Config-acc.is-open .twu-Config-accChevron {
+    transform: rotate(180deg);
+}
+
+.twu-Config-accBody {
+    padding: 0 12px 14px;
+}
+
+.twu-Config-accBody .twu-Config-subheading:first-of-type {
+    margin-top: 8px;
+}
+
+.twu-Config-accTools {
+    display: flex;
+    justify-content: flex-end;
+    margin: -4px 0 -4px;
+}
+
+/* a section opened from the preview (right-click) */
+.twu-Config-acc.is-flash {
+    animation: twu-config-flash 2s ease-out;
+}
+
+@keyframes twu-config-flash {
+    0%, 30% {
+        border-color: #6e49cb;
+        box-shadow: 0 0 0 3px rgba(110, 73, 203, 0.35);
+        background: #f6f2ff;
+    }
+    100% {
+        box-shadow: 0 0 0 3px rgba(110, 73, 203, 0);
+        background: #ffffff;
+    }
+}
+
+/* ------------------------------------------------------------------ preview overlays */
+
+/* over the stage; never takes the pointer, so the preview stays usable */
+.twu-Config-overlays {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.twu-Config-hover,
+.twu-Config-pulse {
+    position: absolute;
+    box-sizing: border-box;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.twu-Config-hover {
+    border: 2px dashed #6e49cb;
+    background: rgba(110, 73, 203, 0.05);
+}
+
+.twu-Config-hover[hidden] {
+    display: none;
+}
+
+.twu-Config-hoverLabel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 2px 8px;
+    border-radius: 0 0 4px 0;
+    background: #6e49cb;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+/* the ring is drawn outside the element, so its content stays readable */
+.twu-Config-pulse {
+    animation: twu-config-pulse 1.2s ease-out forwards;
+}
+
+@keyframes twu-config-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(110, 73, 203, 0.7), inset 0 0 0 2px rgba(110, 73, 203, 0.9);
+    }
+    60% {
+        box-shadow: 0 0 0 10px rgba(110, 73, 203, 0.15), inset 0 0 0 2px rgba(110, 73, 203, 0.6);
+    }
+    100% {
+        box-shadow: 0 0 0 16px rgba(110, 73, 203, 0), inset 0 0 0 2px rgba(110, 73, 203, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .twu-Config-pulse {
+        animation-duration: 1.6s;
+        animation-name: twu-config-pulse-still;
+    }
+
+    .twu-Config-acc.is-flash {
+        animation: none;
+        border-color: #6e49cb;
+    }
+}
+
+@keyframes twu-config-pulse-still {
+    0%, 70% {
+        box-shadow: inset 0 0 0 2px rgba(110, 73, 203, 0.9);
+    }
+    100% {
+        box-shadow: inset 0 0 0 2px rgba(110, 73, 203, 0);
+    }
 }

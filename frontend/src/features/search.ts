@@ -1,7 +1,9 @@
 /*
  * Dialog property search
  *
- * Adds a search box to the header of every dialog touch-widget-ui renders. Typing a query lists
+ * Adds a search icon to the header of every dialog touch-widget-ui renders, left of the help
+ * icon. Clicking it opens a search box beside it (Escape or leaving it empty folds it back).
+ * Typing a query lists
  * the matching fields on a "Search" tab. The results are the real fields, moved into the list
  * (with a marker left where each came from), so they can be authored there and are submitted
  * with the form as usual. Each result has a breadcrumb of where the field lives in the dialog;
@@ -137,6 +139,9 @@ export class DialogSearch {
     readonly form: HTMLFormElement;
     readonly content: HTMLElement;
     input!: HTMLInputElement;
+    /** the search box (the icon and the input that opens beside it) */
+    box!: HTMLElement;
+    toggle!: HTMLButtonElement;
     list!: HTMLElement;
     tab: CoralTab | null = null;
     panel: CoralPanel | null = null;
@@ -158,20 +163,58 @@ export class DialogSearch {
 
     private buildInput(): void {
         const header = this.form.querySelector("coral-dialog-header");
+        const actions = header && header.querySelector(".cq-dialog-actions");
         const box = document.createElement("div");
         box.className = "twu-Search";
         box.setAttribute("role", "search");
+        const inputId = "twu-search-" + util.uid();
         box.innerHTML =
-            "<coral-icon icon=\"search\" size=\"XS\" class=\"twu-Search-icon\" aria-hidden=\"true\"></coral-icon>" +
-            "<input type=\"search\" class=\"twu-Search-input\" autocomplete=\"off\" spellcheck=\"false\"" +
+            "<input type=\"search\" class=\"twu-Search-input\" autocomplete=\"off\" spellcheck=\"false\" tabindex=\"-1\"" +
+            " id=\"" + inputId + "\"" +
             " placeholder=\"" + util.esc(util.t("Search properties")) + "\"" +
-            " aria-label=\"" + util.esc(util.t("Search dialog properties")) + "\">";
-        (header || this.form).appendChild(box);
+            " aria-label=\"" + util.esc(util.t("Search dialog properties")) + "\">" +
+            // a plain button with an inline icon: it works before (and without) Coral upgrading it
+            "<button type=\"button\" class=\"cq-dialog-header-action twu-Search-toggle\" aria-expanded=\"false\"" +
+            " aria-controls=\"" + inputId + "\"" +
+            " title=\"" + util.esc(util.t("Search properties")) + "\">" +
+            "<svg viewBox=\"0 0 18 18\" width=\"18\" height=\"18\" aria-hidden=\"true\" focusable=\"false\">" +
+            "<path fill=\"currentColor\" d=\"M16.85 15.44l-4.17-4.17a6.27 6.27 0 1 0-1.41 1.41l4.17 4.17a1 1 0 0 0 1.41-1.41zM2.75 7.5a4.75 4.75 0 1 1 4.75 4.75A4.76 4.76 0 0 1 2.75 7.5z\"/>" +
+            "</svg></button>";
+        // in the header's action group, just left of the help icon
+        if (actions) {
+            actions.insertBefore(box, actions.querySelector(".cq-dialog-help") || actions.firstChild);
+        } else {
+            (header || this.form).appendChild(box);
+        }
+        this.box = box;
         this.input = box.querySelector("input")!;
+        this.toggle = box.querySelector("button")!;
 
         // the header is the dialog's drag handle: keep clicks in the box from starting a drag
         ["mousedown", "pointerdown", "touchstart"].forEach((type) => {
             box.addEventListener(type, (e) => e.stopPropagation());
+        });
+
+        // keep the focus in the box when the toggle is pressed, so the box does not collapse first
+        this.toggle.addEventListener("mousedown", (e) => {
+            if (this.expanded) {
+                e.preventDefault();
+            }
+        });
+        this.toggle.addEventListener("click", () => {
+            if (this.expanded && !this.input.value) {
+                this.collapse(true);
+            } else {
+                this.expand();
+            }
+        });
+        this.input.addEventListener("blur", () => {
+            // an empty box folds back to the icon when the author moves on
+            setTimeout(() => {
+                if (!this.input.value && document.activeElement !== this.input && document.activeElement !== this.toggle) {
+                    this.collapse(false);
+                }
+            }, 0);
         });
 
         this.input.addEventListener("input", () => {
@@ -183,13 +226,46 @@ export class DialogSearch {
                 e.preventDefault(); // never submit the dialog from here
                 clearTimeout(this.timer);
                 this.search(this.input.value);
-            } else if (e.key === "Escape" && this.input.value) {
+            } else if (e.key === "Escape") {
                 e.preventDefault();
-                e.stopPropagation(); // clear the search, don't close the dialog
-                this.input.value = "";
-                this.search("");
+                e.stopPropagation(); // clear (then close) the search, don't close the dialog
+                if (this.input.value) {
+                    this.input.value = "";
+                    this.search("");
+                } else {
+                    this.collapse(true);
+                }
             }
         });
+    }
+
+    /** True while the search box is open. */
+    get expanded(): boolean {
+        return !!this.box && this.box.classList.contains("is-expanded");
+    }
+
+    /** Open the search box and put the cursor in it. */
+    expand(): void {
+        if (!this.box) {
+            return;
+        }
+        this.box.classList.add("is-expanded");
+        this.toggle.setAttribute("aria-expanded", "true");
+        this.input.tabIndex = 0;
+        this.input.focus();
+    }
+
+    /** Fold the search box back to its icon (only when it is empty). */
+    collapse(focusToggle: boolean): void {
+        if (!this.box || this.input.value) {
+            return;
+        }
+        this.box.classList.remove("is-expanded");
+        this.toggle.setAttribute("aria-expanded", "false");
+        this.input.tabIndex = -1;
+        if (focusToggle) {
+            this.toggle.focus();
+        }
     }
 
     /** The results live on a "Search" tab placed first in the dialog's tabs (hidden until used). */
@@ -254,6 +330,15 @@ export class DialogSearch {
     search(query: string): SearchEntry[] {
         this.query = String(query || "").trim();
         this.restore();
+        // a search started from code shows its query
+        if (this.query && this.box && !this.expanded) {
+            this.box.classList.add("is-expanded");
+            this.toggle.setAttribute("aria-expanded", "true");
+            this.input.tabIndex = 0;
+            if (this.input.value.trim() !== this.query) {
+                this.input.value = this.query;
+            }
+        }
 
         const words = this.query.toLowerCase().split(/\s+/).filter(Boolean);
         if (!words.length) {

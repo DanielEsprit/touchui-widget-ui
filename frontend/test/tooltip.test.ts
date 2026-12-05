@@ -1,6 +1,6 @@
 import { renderDialogFromJson } from "../src/core/dialog";
 import "../src/widgets";
-import { OPEN_DELAY, fieldHelp, fieldInfoHtml, helpText, installTooltips, normalize, pageHref, safeUrl } from "../src/core/tooltip";
+import { OPEN_DELAY, OPTION_HELP_ATTR, hideOptionTip, optionHelpFor, fieldHelp, fieldInfoHtml, helpText, installTooltips, normalize, pageHref, safeUrl } from "../src/core/tooltip";
 import { mockFetch, parse } from "./helpers";
 
 const TEXTFIELD = "granite/ui/components/coral/foundation/form/textfield";
@@ -27,11 +27,14 @@ describe("rich field tooltips", () => {
         mockFetch(() => undefined);
     });
 
-    it("keeps the plain fieldDescription property as Granite's text tooltip", async () => {
+    it("shows a plain fieldDescription property in the same card, text only", async () => {
         const doc = await render({ a: { "sling:resourceType": TEXTFIELD, name: "./a", fieldDescription: "Plain <b>help</b>" } });
         const tip = doc.querySelector("coral-tooltip")!;
-        expect(tip.classList.contains("twu-Tooltip")).toBe(false);
-        expect(tip.textContent).toBe("Plain <b>help</b>");
+        expect(tip.classList.contains("twu-Tooltip")).toBe(true);
+        expect(tip.classList.contains("twu-Tooltip--plain")).toBe(true);
+        expect(tip.querySelector(".twu-Tooltip-text")!.textContent).toBe("Plain <b>help</b>");
+        expect(tip.querySelector(".twu-Tooltip-title, img, a")).toBeNull();
+        expect(doc.querySelector(".coral-Form-fieldinfo")!.classList.contains("twu-Tooltip-trigger")).toBe(true);
         expect(doc.querySelector(".coral-Form-fieldinfo")!.getAttribute("aria-describedby")).toBe(tip.id);
     });
 
@@ -160,5 +163,65 @@ describe("rich field tooltips", () => {
         expect(icon.getAttribute("aria-expanded")).toBe("false");
         await new Promise((r) => setTimeout(r, 250));
         expect(icon.nextElementSibling).toBe(tip);
+    });
+
+    describe("on options", () => {
+        const items = {
+            hero: {
+                text: "Hero", value: "hero",
+                fieldDescription: { "jcr:primaryType": "nt:unstructured", title: "Hero layout", description: "Full width.", image: "/content/dam/hero.png" }
+            },
+            plain: { text: "Plain", value: "plain", fieldDescription: "Just text." },
+            none: { text: "None", value: "none" }
+        };
+
+        it("renders the cards of a select's options, hidden, next to it", async () => {
+            const doc = await render({ s: { "sling:resourceType": "granite/ui/components/coral/foundation/form/select", name: "./s", fieldLabel: "S", items } });
+            const select = doc.querySelector("coral-select")!;
+            const source = doc.getElementById(select.getAttribute(OPTION_HELP_ATTR)!)!;
+            expect(source.hasAttribute("hidden")).toBe(true);
+            const values = Array.from(source.children).map((c) => c.getAttribute("data-value"));
+            expect(values).toEqual(["hero", "plain"]);
+            expect(source.querySelector("[data-value=hero] .twu-Tooltip-title")!.textContent).toBe("Hero layout");
+            expect(source.querySelector("[data-value=plain] .twu-Tooltip-text")!.textContent).toBe("Just text.");
+            // the select's own options stay plain text
+            expect(select.querySelector("coral-select-item[value=hero]")!.textContent).toBe("Hero");
+        });
+
+        it("marks autocomplete options that have help", async () => {
+            const doc = await render({ a: { "sling:resourceType": "granite/ui/components/coral/foundation/form/autocomplete", name: "./a", items } });
+            expect(doc.querySelector("li[data-value=hero]")!.classList.contains("twu-Option--help")).toBe(true);
+            expect(doc.querySelector("li[data-value=none]")!.classList.contains("twu-Option--help")).toBe(false);
+            expect(doc.querySelector(".coral-Autocomplete")!.getAttribute(OPTION_HELP_ATTR)).toBeTruthy();
+        });
+
+        it("shows an option's card after hovering it", async () => {
+            installTooltips();
+            document.body.innerHTML = await renderDialogFromJson(dialog({
+                s: { "sling:resourceType": "granite/ui/components/coral/foundation/form/select", name: "./s", items }
+            }) as any, {}, { dialogPath: "/apps/x/cq:dialog", contentPath: "/content/x/jcr:content/c", resourceType: "x/c" });
+            // what Coral builds for the open list
+            const select = document.querySelector("coral-select")!;
+            select.insertAdjacentHTML("beforeend", "<coral-popover><coral-selectlist>" +
+                "<coral-selectlist-item value=\"hero\">Hero</coral-selectlist-item>" +
+                "<coral-selectlist-item value=\"none\">None</coral-selectlist-item></coral-selectlist></coral-popover>");
+            const hero = select.querySelector("coral-selectlist-item[value=hero]")!;
+            const none = select.querySelector("coral-selectlist-item[value=none]")!;
+            expect(optionHelpFor(hero)!.entry.getAttribute("data-value")).toBe("hero");
+            expect(optionHelpFor(none)).toBeNull();
+
+            hero.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+            const tip = () => document.querySelector("coral-tooltip.twu-OptionTip") as (HTMLElement & { open?: boolean; target?: unknown }) | null;
+            expect(tip()?.open).toBeFalsy();
+            await new Promise((r) => setTimeout(r, OPEN_DELAY + 50));
+            expect(tip()!.open).toBe(true);
+            expect(tip()!.target).toBe(hero);
+            expect(tip()!.querySelector(".twu-Tooltip-title")!.textContent).toBe("Hero layout");
+
+            hero.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }));
+            await new Promise((r) => setTimeout(r, 300));
+            expect(tip()!.open).toBe(false);
+            hideOptionTip();
+        });
     });
 });

@@ -6,6 +6,8 @@
 import { register } from "../core/namespace";
 import { util } from "../core/util";
 import { hiddenHint, isRendered, type Context } from "../core/context";
+import { OPTION_HELP_ATTR, optionHelpHtml } from "../core/tooltip";
+import { listItemHtml } from "../core/listitem";
 import type { DialogNode } from "../core/types";
 
 register("granite/ui/components/coral/foundation/form/select", function select(node: DialogNode, ctx: Context) {
@@ -16,14 +18,17 @@ register("granite/ui/components/coral/foundation/form/select", function select(n
     if (util.bool(node.emptyOption)) {
         options += "<coral-select-item value=\"\"></coral-select-item>\n";
     }
-    util.children(node.items).filter(function (i) { return isRendered(i, ctx); }).forEach(function (item) {
+    let items = util.children(node.items).filter(function (i) { return isRendered(i, ctx); });
+    // help per option: a fieldDescription node (or property) on the item, shown when it is hovered
+    let help = optionHelpHtml(items);
+    items.forEach(function (item) {
         let value = item.value === undefined ? "" : String(item.value);
         options += "<coral-select-item" + util.attrs(ctx.commonAttrs(item, {
             value: value,
             icon: item.icon,
             disabled: util.bool(item.disabled),
             selected: hasValue ? values.indexOf(value) >= 0 : util.bool(item.selected)
-        })) + ">" + util.esc(util.t(item.text || "")) + "</coral-select-item>\n";
+        })) + ">" + listItemHtml(item) + "</coral-select-item>\n";
     });
 
     let attrs = ctx.commonAttrs(node, Object.assign({
@@ -34,8 +39,9 @@ register("granite/ui/components/coral/foundation/form/select", function select(n
         variant: node.variant,
         labelledby: f.labelledby,
         disabled: util.bool(node.disabled),
-        required: f.required
+        required: f.required,
+        [OPTION_HELP_ATTR]: help.id
     }, ctx.validationAttrs(node)));
     let hint = node.name && util.bool(node.deleteHint, true) ? hiddenHint(node.name, "@Delete") : "";
-    return f.wrap("<coral-select" + util.attrs(attrs) + ">" + options + hint + "</coral-select>");
+    return f.wrap("<coral-select" + util.attrs(attrs) + ">" + options + hint + "</coral-select>" + help.html);
 });

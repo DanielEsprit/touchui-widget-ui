@@ -26,7 +26,8 @@ import { attachHeaderLayout, installHeaderLayout } from "./features/header";
 import { installTooltips, fieldHelp, richTooltipContent } from "./core/tooltip";
 import { installEditorHook, isEnabledFor, matchDialogRequest } from "./editor/hook";
 import { injectStyles } from "./styles/inject";
-import { DEFAULT_SETTINGS, applySettings, applyTheme, currentSettings, editorRules, loadSettings, themeCss, withDefaults } from "./core/settings";
+import { DEFAULT_SETTINGS, SECTION_COLORS, SECTION_IDS, SECTION_SCOPES, SECTION_SIZES, applySettings, applyTheme, currentSettings, editorRules,
+    inheritedValue, kindOf, loadSettings, sectionKey, themeCss, withDefaults } from "./core/settings";
 
 const api = Object.assign(TWU, {
     util,
@@ -55,7 +56,8 @@ const api = Object.assign(TWU, {
     matchDialogRequest,
     installEditorHook,
     settings: { defaults: DEFAULT_SETTINGS, load: loadSettings, apply: applySettings, current: currentSettings,
-        applyTheme, themeCss, withDefaults, editorRules }
+        applyTheme, themeCss, withDefaults, editorRules, kindOf,
+        sections: { ids: SECTION_IDS, colors: SECTION_COLORS, sizes: SECTION_SIZES, scopes: SECTION_SCOPES, key: sectionKey, inherited: inheritedValue } }
 });
 
 export type TouchWidgetUIApi = typeof api;

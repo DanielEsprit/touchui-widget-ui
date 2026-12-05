@@ -26,6 +26,38 @@ describe("property search", () => {
         expect(form.querySelector("coral-dialog-header .twu-Search input.twu-Search-input")).not.toBeNull();
     });
 
+    it("sits left of the help icon, folded to its icon until clicked", () => {
+        const form = dialog();
+        form.querySelector("coral-dialog-header")!.innerHTML =
+            "<div class='cq-dialog-actions'><button class='cq-dialog-header-action cq-dialog-help'></button></div>";
+        const search = new DialogSearch(form);
+        const actions = form.querySelector(".cq-dialog-actions")!;
+        expect(actions.firstElementChild).toBe(search.box);
+        expect(search.box.nextElementSibling!.classList.contains("cq-dialog-help")).toBe(true);
+        expect(search.expanded).toBe(false);
+        expect(search.input.tabIndex).toBe(-1);
+
+        search.toggle.click();
+        expect(search.expanded).toBe(true);
+        expect(search.toggle.getAttribute("aria-expanded")).toBe("true");
+        expect(document.activeElement).toBe(search.input);
+
+        // Escape on an empty box folds it back to the icon
+        search.input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(search.expanded).toBe(false);
+        expect(document.activeElement).toBe(search.toggle);
+    });
+
+    it("stays open while it holds a query, and opens for a search started from code", () => {
+        const form = dialog();
+        const search = new DialogSearch(form);
+        search.search("title");
+        expect(search.expanded).toBe(true);
+        expect(search.input.value).toBe("title");
+        search.collapse(false);
+        expect(search.expanded).toBe(true);
+    });
+
     it("finds fields by label, property name and description, and moves them into the results", () => {
         const form = dialog();
         const search = new DialogSearch(form);

@@ -55,6 +55,19 @@ class SettingsTest {
     }
 
     @Test
+    void knowsTheSectionSettings() {
+        assertEquals(Settings.Kind.COLOR, Settings.KEYS.get("headerAccent"));
+        assertEquals(Settings.Kind.COLOR, Settings.KEYS.get("multifieldCardBorder"));
+        assertEquals(Settings.Kind.SIZE, Settings.KEYS.get("sidebarPaddingY"));
+        assertEquals(Settings.Kind.SIZE, Settings.KEYS.get("cardsRadiusControl"));
+        assertNull(Settings.KEYS.get("headerRadiusControl"));
+        assertEquals("#123", Settings.parse("headerCard", Settings.Kind.COLOR, new String[] { "#123" }));
+        assertNull(Settings.parse("headerCard", Settings.Kind.COLOR, new String[] { "" }));
+        assertThrows(IllegalArgumentException.class,
+                () -> Settings.parse("headerCard", Settings.Kind.COLOR, new String[] { "red;}" }));
+    }
+
+    @Test
     void listsComponentsAndGroups() {
         components();
         List<ComponentIndex.Entry> list = ComponentIndex.list(context.resourceResolver());

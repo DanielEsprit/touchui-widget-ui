@@ -7,65 +7,63 @@
  */
 
 /*
- * Centred in the header whatever the dialog width. It grows with the dialog (160-360px) and
- * leaves room on the right for the help/fullscreen icons and Cancel/Done.
+ * A search icon in the header's action group, left of the help icon. Clicking it opens the
+ * input to its left; the action group grows, and features/header.ts re-measures it so the
+ * title makes room.
  */
-.twu-theme-cards .twu-Search {
-    @apply twu:absolute twu:top-1/2 twu:left-1/2 twu:right-auto twu:-translate-1/2 twu:text-[14px] twu:font-normal twu:cursor-auto;
-    width: var(--twu-search-width);
-}
-
 .twu-Search {
-    @apply twu:relative;
+    @apply twu:relative twu:flex twu:items-center twu:gap-1 twu:text-[14px] twu:font-normal twu:cursor-auto;
 }
 
-/*
- * Below 760px there isn't room to centre a usable box without running into the actions, so it
- * sits just left of them instead. (Unnamed container: the AEM CSS minifier breaks named ones.)
- */
-@container (max-width: 760px) {
-    .twu-theme-cards coral-dialog-header.cq-dialog-header:has(> .twu-Search) {
-        --twu-search-width: 170px;
-        padding-right: calc(var(--twu-actions-space, 292px) + var(--twu-search-width) + 16px) !important;
-    }
-
-    .twu-theme-cards .twu-Search {
-        left: auto;
-        right: var(--twu-actions-space, 292px);
-        transform: translateY(-50%);
-        translate: none;
-    }
+.twu-Search-toggle {
+    @apply twu:inline-flex twu:items-center twu:justify-center twu:box-border twu:w-9 twu:h-9 twu:min-w-9 twu:m-0 twu:p-0
+        twu:border-0 twu:rounded-control twu:bg-transparent twu:text-muted twu:cursor-pointer;
 }
 
-@container (max-width: 640px) {
-    .twu-theme-cards coral-dialog-header.cq-dialog-header:has(> .twu-Search) {
-        --twu-search-width: 130px;
-    }
+.twu-Search-toggle:hover {
+    background: rgba(0, 0, 0, 0.06);
 }
 
-.twu-Search-icon {
-    @apply twu:absolute twu:top-1/2 twu:left-[10px] twu:-translate-y-1/2 twu:text-subtle twu:pointer-events-none;
+.twu-Search-toggle:focus-visible {
+    outline: 2px solid var(--twu-accent, #1473e6);
+    outline-offset: 1px;
 }
 
+.twu-Search.is-expanded .twu-Search-toggle {
+    @apply twu:text-accent;
+}
+
+/* folded: no width, nothing to tab to (tabindex is -1 too) */
 .twu-Search-input {
-    @apply twu:box-border twu:w-full twu:h-8 twu:m-0 twu:py-0 twu:pr-[10px] twu:pl-8 twu:text-[14px] twu:text-ink
-        twu:bg-[#f5f5f5] twu:border twu:border-solid twu:border-transparent twu:rounded-control twu:outline-none
-        twu:transition-colors twu:duration-[120ms];
+    @apply twu:box-border twu:w-0 twu:h-8 twu:m-0 twu:p-0 twu:text-[14px] twu:text-ink
+        twu:bg-[#f5f5f5] twu:border-0 twu:border-solid twu:border-transparent twu:rounded-control twu:outline-none twu:opacity-0;
     font: inherit;
     font-size: 14px;
+    transition: width 180ms ease, padding 180ms ease, opacity 120ms ease, background-color 120ms;
 }
 
-.twu-Search-input:hover {
+.twu-Search.is-expanded .twu-Search-input {
+    @apply twu:px-[10px] twu:border twu:opacity-100;
+    width: min(240px, 34vw);
+}
+
+.twu-Search.is-expanded .twu-Search-input:hover {
     @apply twu:bg-[#eeeeee];
 }
 
-.twu-Search-input:focus {
+.twu-Search.is-expanded .twu-Search-input:focus {
     @apply twu:bg-white twu:border-accent;
     box-shadow: 0 0 0 3px var(--twu-accent-tint, rgba(20, 115, 230, 0.1));
 }
 
 .twu-Search-input::placeholder {
     @apply twu:text-[#8a8a8a];
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .twu-Search-input {
+        transition: none;
+    }
 }
 
 /* a hidden search tab must stay hidden, whatever the nav styling says */
@@ -153,4 +151,9 @@ coral-tab.twu-SearchTab[hidden] {
     100% {
         box-shadow: 0 0 0 4px var(--twu-accent-tint, rgba(20, 115, 230, 0.1)), 0 0 0 18px rgba(20, 115, 230, 0);
     }
+}
+
+/* folded, the box is just the icon: no gap beside the empty input */
+.twu-Search:not(.is-expanded) {
+    gap: 0;
 }

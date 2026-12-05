@@ -117,3 +117,182 @@ coral-tooltip.twu-Tooltip ._coral-Tooltip-label {
 .coral-Form-fieldinfo.twu-Tooltip-trigger[aria-expanded="true"] {
     color: var(--twu-accent, #1473e6);
 }
+
+/* ------------------------------------------------------------------ option help (select, autocomplete) */
+
+/* an option with help gets a small info mark after its label */
+coral-selectlist-item.twu-Option--help::after,
+.coral-SelectList-item.twu-Option--help::after {
+    content: "i";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    float: right;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    padding-left: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font: italic 700 10px/1 Georgia, "Times New Roman", serif;
+    opacity: 0.5;
+}
+
+coral-selectlist-item.twu-Option--help:hover::after,
+.coral-SelectList-item.twu-Option--help:hover::after {
+    opacity: 0.9;
+    color: var(--twu-accent, #1473e6);
+}
+
+/* the shared option card sits above the open list */
+coral-tooltip.twu-OptionTip {
+    z-index: 10030 !important;
+}
+
+/* ------------------------------------------------------------------ rich list items (select, autocomplete) */
+
+/* an option with an image, description or badge (core/listitem.ts) */
+.twu-ListItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 2px 0;
+    line-height: 1.3;
+    text-align: left;
+    white-space: normal;
+}
+
+.twu-ListItem-image {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--twu-divider, #e6e6e6);
+    border-radius: var(--twu-radius-control, 6px);
+    background: var(--twu-surface, #f3f3f3);
+    object-fit: cover;
+}
+
+.twu-ListItem-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.twu-ListItem-title {
+    font-weight: 600;
+}
+
+.twu-ListItem-description {
+    font-size: 12px;
+    color: inherit;
+    opacity: 0.72;
+}
+
+.twu-ListItem-badge {
+    flex: 0 0 auto;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: var(--twu-accent-tint, rgba(20, 115, 230, 0.1));
+    color: var(--twu-accent, #1473e6);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Coral's menu item label is one line; let the rich item wrap */
+coral-selectlist-item-content > .twu-ListItem,
+.coral-SelectList-item > .twu-ListItem {
+    width: 100%;
+}
+
+coral-selectlist-item:has(.twu-ListItem) coral-selectlist-item-content {
+    white-space: normal;
+}
+
+/* the selected option in a select's button, and tags: just a small image and the text */
+._coral-Dropdown-label .twu-ListItem,
+coral-tag .twu-ListItem {
+    display: inline-flex;
+    gap: 6px;
+    padding: 0;
+    vertical-align: middle;
+}
+
+._coral-Dropdown-label .twu-ListItem-image,
+coral-tag .twu-ListItem-image {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+}
+
+._coral-Dropdown-label .twu-ListItem-title,
+coral-tag .twu-ListItem-title {
+    font-weight: inherit;
+}
+
+._coral-Dropdown-label .twu-ListItem-description,
+._coral-Dropdown-label .twu-ListItem-badge,
+coral-tag .twu-ListItem-description,
+coral-tag .twu-ListItem-badge {
+    display: none;
+}
+
+._coral-Dropdown-label .twu-ListItem-body,
+coral-tag .twu-ListItem-body {
+    display: inline;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* a list with rich options needs room for the image, the text and the badge */
+coral-popover:has(.twu-ListItem),
+.coral-SelectList:has(.twu-ListItem) {
+    min-width: min(340px, calc(100vw - 32px)) !important;
+}
+
+/* ------------------------------------------------------------------ plain tooltips */
+
+/* a plain fieldDescription is the same card with only its text: as wide as the text needs */
+coral-tooltip.twu-Tooltip--plain {
+    width: max-content !important;
+    max-width: min(320px, calc(100vw - 32px)) !important;
+}
+
+coral-tooltip.twu-Tooltip--plain .twu-Tooltip-body {
+    padding: 10px 14px;
+}
+
+coral-tooltip.twu-Tooltip--plain .twu-Tooltip-text {
+    color: var(--twu-text, #222222);
+}
+
+/*
+ * Tooltips the server still renders (fields that fall back to the server, such as datasource
+ * selects) are Coral's own: give them the card look too.
+ */
+.twu-Dialog coral-tooltip:not(.twu-Tooltip) {
+    max-width: min(320px, calc(100vw - 32px)) !important;
+    padding: 10px 14px !important;
+    border: 1px solid var(--twu-card-border, #e3e3e3) !important;
+    border-radius: var(--twu-radius-card, 8px) !important;
+    background: var(--twu-card, #ffffff) !important;
+    color: var(--twu-text, #222222) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.twu-Dialog coral-tooltip:not(.twu-Tooltip) ._coral-Tooltip-tip {
+    border-top-color: var(--twu-card, #ffffff) !important;
+}
+
+.twu-Dialog coral-tooltip:not(.twu-Tooltip) coral-tooltip-content {
+    color: inherit;
+    font-size: inherit;
+}

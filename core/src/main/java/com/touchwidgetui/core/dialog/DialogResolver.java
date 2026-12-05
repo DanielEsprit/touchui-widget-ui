@@ -108,11 +108,11 @@ public final class DialogResolver {
             items = evaluator.dataSource(datasource, node);
         }
 
-        Resource tooltip = node.getChild(RichTooltip.NAME);
-        boolean richTooltip = tooltip != null && RichTooltip.isTooltip(tooltip);
+        boolean richTooltip = RichTooltip.childOf(node) != null;
 
         w.name(key).beginObject();
         writeProperties(w, props, overrides, scope, richTooltip ? RichTooltip.NAME : null);
+        writeListItemImage(w, node, props, scope);
         for (Resource child : node.getChildren()) {
             String name = child.getName();
             if (conditionDecided && condition.getName().equals(name)) {
@@ -157,6 +157,29 @@ public final class DialogResolver {
             writeRaw(w, child.getName(), child, depth + 1, scope);
         }
         w.endObject();
+    }
+
+    /**
+     * An option of a select or autocomplete (a node under "items") with an "image": the
+     * thumbnail to show in the list, as "imageSrc".
+     */
+    private static void writeListItemImage(JsonWriter w, Resource node, ValueMap props, IncludeScope scope)
+            throws IOException {
+        Object image = props.get("image");
+        if (!(image instanceof String) || props.containsKey("imageSrc")) {
+            return;
+        }
+        // from the path: datasource items are synthetic resources, some without one
+        String nodePath = node.getPath();
+        String parent = nodePath == null ? null : org.apache.sling.api.resource.ResourceUtil.getParent(nodePath);
+        if (parent == null || !"items".equals(org.apache.sling.api.resource.ResourceUtil.getName(parent))) {
+            return;
+        }
+        Object path = scope.apply("image", image);
+        if (path instanceof String && !((String) path).trim().isEmpty()) {
+            w.name("imageSrc").value(RichTooltip.rendition(node.getResourceResolver(), ((String) path).trim(),
+                    RichTooltip.THUMBNAIL_RENDITION));
+        }
     }
 
     /** @param skip a property left out (one a child node of the same name replaces), or null */

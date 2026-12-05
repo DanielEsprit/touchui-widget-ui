@@ -34,6 +34,8 @@ final class RichTooltip {
 
     static final String NAME = "fieldDescription";
     static final String WEB_RENDITION = "jcr:content/renditions/cq5dam.web.1280.1280.jpeg";
+    /** for the small images of rich list items */
+    static final String THUMBNAIL_RENDITION = "jcr:content/renditions/cq5dam.thumbnail.140.100.png";
 
     private RichTooltip() {
     }
@@ -41,6 +43,22 @@ final class RichTooltip {
     /** True for a fieldDescription child that is a tooltip definition, not a dialog component. */
     static boolean isTooltip(Resource child) {
         return NAME.equals(child.getName()) && !child.getValueMap().containsKey(DialogResolver.RESOURCE_TYPE);
+    }
+
+    /**
+     * The field's fieldDescription child node, if it has one. Looked up among the child nodes:
+     * getChild() can also return a resource for a fieldDescription property.
+     */
+    static Resource childOf(Resource field) {
+        if (field.getChild(NAME) == null) {
+            return null;
+        }
+        for (Resource child : field.getChildren()) {
+            if (isTooltip(child)) {
+                return child;
+            }
+        }
+        return null;
     }
 
     /** The tooltip's JSON properties, in a fixed order; empty values are left out. */
@@ -65,12 +83,17 @@ final class RichTooltip {
 
     /** A DAM asset's web rendition when it has one; anything else as given. */
     static String imageSrc(ResourceResolver resolver, String image) {
+        return rendition(resolver, image, WEB_RENDITION);
+    }
+
+    /** A DAM asset's rendition when it has it; anything else as given. */
+    static String rendition(ResourceResolver resolver, String image, String rendition) {
         if (image == null || !image.startsWith("/")) {
             return image;
         }
         Resource asset = resolver.getResource(image);
-        if (asset != null && asset.getChild(WEB_RENDITION) != null) {
-            return image + "/" + WEB_RENDITION.replace("jcr:content", "_jcr_content");
+        if (asset != null && asset.getChild(rendition) != null) {
+            return image + "/" + rendition.replace("jcr:content", "_jcr_content");
         }
         return image;
     }

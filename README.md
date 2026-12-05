@@ -115,9 +115,37 @@ to be upgraded by the editor's own copy of Coral. The page editor already loads 
 | Section           | Settings |
 |-------------------|----------|
 | General           | **Use Touch X Widget - UI dialogs** (the on/off switch; off means AEM's standard dialogs everywhere), tabs as a side navigation, property search, resizable dialogs |
-| Colours           | accent, text, labels, secondary text, dialog background, cards, card border, dividers, field border |
-| Spacing and size  | dialog width and height, tab list widths, card padding, space between cards, minimum field width, corner radii (px) |
+| Colours and spacing | accordions: **Whole dialog**, **Top section**, **Sidebar**, **Cards** and **Multifields** (see below) |
 | Components        | include and exclude rules, each by resource type (exact, or a prefix ending in `/`) and by component group |
+
+### Colours and spacing per section
+
+**Whole dialog** holds the defaults: the nine theme colours (accent, text, labels, secondary text, dialog
+background, cards, card border, dividers, field border) and the sizes (dialog width and height, tab list widths,
+card padding, space between cards, minimum field width, corner radii).
+
+Each section has the same nine colours and its own spacing. A value left empty follows the whole dialog (a
+multifield follows the cards first); the empty field shows the value it follows.
+
+| Section     | Is                                                  | Spacing |
+|-------------|-----------------------------------------------------|---------|
+| Top section | the title bar with search, help, Cancel and Done    | top/bottom and side padding, space between buttons, button corner radius |
+| Sidebar     | the tab list (on top when side navigation is off)   | top/bottom and side padding, space between tabs, tab corner radius |
+| Cards       | the panels of fields, and the area behind them      | card padding (top/bottom, sides), space between cards and fields, card and field corner radius |
+| Multifields | the items of every multifield                       | item padding (top/bottom, left), space between items, item and field corner radius |
+
+They are stored as `<section><Setting>`, e.g. `headerCard`, `sidebarPaddingY`, `multifieldAccent`. A section's
+colours are re-declared on that part of the dialog (`--twu-card` on the header bar, for example), so everything
+inside it follows them.
+
+In the preview:
+
+- **hover** a part to see an outline with its name;
+- **right-click** it to open that section's settings on the left (they flash);
+- **click a field** on the left to see where its section is: the part pulses once, as a ring around it. A part
+  that is only on another tab (a multifield, say) brings that tab up first.
+
+### Components
 
 Component groups come from the `componentGroup` of the components under `/apps`. With no include rule every
 component is included; an exclude rule always wins. The console lists each component with the dialog it will get.
@@ -241,8 +269,8 @@ Property search skips it. When the first tab is hidden and no tab is marked acti
 Only the client renderer knows this property: a dialog that falls back to the server render shows these
 nodes as usual.
 
-**Rich tooltips.** A field's help is usually the `fieldDescription` property, which Coral shows as a small
-line of text. Make `fieldDescription` a child node of the field instead and the tooltip becomes a card with a
+**Rich tooltips.** Every field tooltip is shown as a card. A plain `fieldDescription` property gives a card with
+just its text, sized to fit, and it opens and closes the same way as a rich one. Make `fieldDescription` a child node of the field instead and the tooltip becomes a card with a
 title, a description, an image and a call to action (in that order):
 
 ```xml
@@ -307,11 +335,64 @@ colours. Property search matches its title and text. `TouchWidgetUI.fieldHelp(no
 The server-rendered dialog (fallback, or with touch-widget-ui switched off) only knows the property, so a field
 with the node shows no tooltip there.
 
-**Property search.** Every word of the query must match a field's label, its property name (`./title`), its
-description, or the labels and names inside a multifield's items. Matches appear on a **Search (n)** tab.
+**Option tooltips.** The options of a select (`form/select`) or an autocomplete (`form/autocomplete`) take the same
+help: a `fieldDescription` child node, or a plain `fieldDescription` property, on the item under `items`:
+
+```xml
+<items jcr:primaryType="nt:unstructured">
+    <hero jcr:primaryType="nt:unstructured" text="Hero" value="hero">
+        <fieldDescription
+            jcr:primaryType="nt:unstructured"
+            title="Hero layout"
+            description="Full-width image with the title on top."
+            image="/content/dam/site/help/hero.png"
+            ctaLabel="See an example"
+            ctaLink="/content/site/en/examples/hero"/>
+    </hero>
+    <plain jcr:primaryType="nt:unstructured" text="Plain" value="plain"
+        fieldDescription="Text only, no image."/>
+</items>
+```
+
+The node is exported like a field's (same properties, same JSON under the item). In the open list, options with
+help get a small info mark. Hovering one for half a second, or moving to it with the arrow keys, shows its card
+beside the list. Moving to the next option switches the card at once, and the card closes with the list. The
+cards are rendered hidden next to the field (`.twu-OptionHelp`), and the field points at them with
+`data-twu-option-help`. Options from a datasource are rendered on the server and have no option tooltips.
+
+**Rich list items.** An option of a select or an autocomplete can show more than its text: give the item an
+image, a description or a badge and it is shown as a small card in the list.
+
+```xml
+<items jcr:primaryType="nt:unstructured">
+    <hero jcr:primaryType="nt:unstructured"
+        text="Hero"
+        value="hero"
+        description="Full-width image with the title on top"
+        image="/content/dam/site/layouts/hero.png"
+        imageAlt="Hero layout"
+        badge="Popular"/>
+</items>
+```
+
+| Property | Notes |
+| --- | --- |
+| `text` | The option's title, as before |
+| `description` (or `subtitle`) | A second, smaller line |
+| `image` | A DAM asset uses its `cq5dam.thumbnail.140.100.png` rendition (written to the JSON as `imageSrc`); any other path or URL is used as given |
+| `imageAlt` | Alt text of the image |
+| `badge` | A short label on the right, such as "New" |
+
+Lists that contain rich options are at least 340px wide. In a select's button, the chosen option keeps only its image
+and text. An autocomplete still puts the option's value in its input. Rich options combine with option tooltips
+(`fieldDescription` on the item). Options from a datasource are rendered on the server and stay plain text.
+
+**Property search.** A search icon sits in the dialog header, left of the help icon. Click it (or focus it and press
+Enter) and a search box opens beside it. Every word of the query must match a field's label, its property name
+(`./title`), its description, or the labels and names inside a multifield's items. Matches appear on a **Search (n)** tab.
 They are the real fields, moved there, so you can edit them in the list. Each result has a breadcrumb. Clicking
 it puts the fields back, opens the tabs and accordion items on the way, scrolls to the field and outlines it.
-Escape clears the search without closing the dialog.
+Escape clears the search, a second Escape folds the box back to its icon, and neither closes the dialog. An empty box also folds back when you click elsewhere.
 
 **Resizable dialogs.** Drag the bottom-right grip, or focus it and use the arrow keys (Shift for 100px steps).
 Double-click resets the size. The size is stored per component in `localStorage` (`touch-widget-ui.dialogSize`).

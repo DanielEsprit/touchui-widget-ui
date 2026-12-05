@@ -160,24 +160,23 @@ export function fieldInfoHtml(descId: string, help: FieldHelp, placement?: strin
     if (!help) {
         return "";
     }
-    const rich = typeof help !== "string";
+    // plain text gets the same card (and the same hover behaviour), with just the text in it
+    const plain = typeof help === "string";
+    const tip: RichTooltip = typeof help === "string" ? { description: help } : help;
     const icon = "<coral-icon" + util.attrs({
-        "class": ["coral-Form-fieldinfo", rich ? "twu-Tooltip-trigger" : undefined],
+        "class": ["coral-Form-fieldinfo", "twu-Tooltip-trigger"],
         icon: "infoCircle", tabindex: "0",
         "aria-labelledby": descId, "aria-describedby": descId, alt: "description",
-        "aria-expanded": rich ? "false" : undefined
+        "aria-expanded": "false"
     }) + "></coral-icon>";
-    if (!rich) {
-        return icon + "<coral-tooltip" + util.attrs({ target: "_prev", placement: placement || "left", id: descId }) +
-            "><coral-tooltip-content>" + util.esc(help) + "</coral-tooltip-content></coral-tooltip>";
-    }
     return icon + "<coral-tooltip" + util.attrs({
-        "class": "twu-Tooltip", target: "_prev", placement: help.placement || placement || "left",
+        "class": ["twu-Tooltip", plain ? "twu-Tooltip--plain" : undefined],
+        target: "_prev", placement: tip.placement || placement || "left",
         id: descId, interaction: "off", variant: "default", role: "tooltip",
         // a 320px card rarely fits beside the icon inside the dialog's scroll area
         within: "viewport",
         "data-twu-tooltip": "true"
-    }) + "><coral-tooltip-content>" + richTooltipContent(help) + "</coral-tooltip-content></coral-tooltip>";
+    }) + "><coral-tooltip-content>" + richTooltipContent(tip) + "</coral-tooltip-content></coral-tooltip>";
 }
 
 /* ------------------------------------------------------------------ behaviour */
@@ -344,6 +343,8 @@ export function installTooltips(): void {
         closeLater(p.trigger, p.tip);
     };
 
+    installOptionTips();
+
     document.addEventListener("mouseover", enter);
     document.addEventListener("focusin", enter);
     document.addEventListener("mouseout", leave);
@@ -378,4 +379,229 @@ export function installTooltips(): void {
             setOpen(p.trigger, p.tip, s.pinned);
         }
     }, true);
+}
+
+/* ------------------------------------------------------------------ option tooltips */
+
+/*
+ * The options of a select or autocomplete can have help too: a fieldDescription child node (or
+ * property) on an item under items/. The cards are rendered once, hidden, next to the field
+ * (optionHelpHtml), and the field points at them with data-twu-option-help. Hovering an option
+ * in the open list for OPEN_DELAY (or moving to it with the keyboard) shows its card beside the
+ * list, in one shared tooltip.
+ */
+
+export const OPTION_HELP_ATTR = "data-twu-option-help";
+const OPTION_ITEMS = "coral-selectlist-item, .coral-SelectList-item--option";
+
+/** Hidden cards for the items that have help; "" when none has. Give the field host[OPTION_HELP_ATTR] = id. */
+export function optionHelpHtml(items: DialogNode[]): { id?: string; html: string } {
+    const entries: string[] = [];
+    items.forEach((item) => {
+        const help = fieldHelp(item);
+        if (!help) {
+            return;
+        }
+        const tip: RichTooltip = typeof help === "string" ? { description: help } : help;
+        entries.push("<div" + util.attrs({
+            "data-value": item.value === undefined ? "" : String(item.value),
+            "data-placement": tip.placement
+        }) + ">" + richTooltipContent(tip) + "</div>");
+    });
+    if (!entries.length) {
+        return { html: "" };
+    }
+    const id = "twu-options-" + util.uid();
+    return { id, html: "<div" + util.attrs({ "class": "twu-OptionHelp", id, hidden: true }) + ">" + entries.join("") + "</div>" };
+}
+
+/** Values of the items that have help (to mark them in the list). */
+function helpValues(host: Element): Element[] {
+    const source = document.getElementById(host.getAttribute(OPTION_HELP_ATTR) || "");
+    return source ? Array.prototype.slice.call(source.children) : [];
+}
+
+function hostOf(el: Element): Element | null {
+    const host = el.closest("[" + OPTION_HELP_ATTR + "]");
+    if (host) {
+        return host;
+    }
+    // a list Coral moved out of its field still knows what it belongs to
+    const overlay = el.closest("coral-popover, coral-overlay") as (Element & { target?: unknown }) | null;
+    const target = overlay && overlay.target;
+    return target instanceof Element ? target.closest("[" + OPTION_HELP_ATTR + "]") : null;
+}
+
+function optionValue(item: Element): string {
+    return item.tagName === "CORAL-SELECTLIST-ITEM" ?
+        String((item as Element & { value?: string }).value ?? item.getAttribute("value") ?? "") :
+        item.getAttribute("data-value") || "";
+}
+
+/** The option under the pointer and its card source, when it has help. */
+export function optionHelpFor(target: EventTarget | null): { item: Element; entry: Element } | null {
+    if (!(target instanceof Element)) {
+        return null;
+    }
+    const item = target.closest(OPTION_ITEMS);
+    const host = item && hostOf(item);
+    if (!item || !host) {
+        return null;
+    }
+    const value = optionValue(item);
+    const entry = helpValues(host).filter((e) => e.getAttribute("data-value") === value)[0];
+    return entry ? { item, entry } : null;
+}
+
+/** Mark the options that have help (an info icon after the label). */
+function markOptions(host: Element, root: ParentNode): void {
+    const values = helpValues(host).map((e) => e.getAttribute("data-value"));
+    root.querySelectorAll(OPTION_ITEMS).forEach((item) => {
+        item.classList.toggle("twu-Option--help", values.indexOf(optionValue(item)) >= 0);
+    });
+}
+
+/** The lists of a field: inside it, or popovers elsewhere that target something inside it. */
+function markOpenLists(host: Element): void {
+    markOptions(host, host);
+    document.querySelectorAll("coral-popover, coral-overlay").forEach((overlay) => {
+        const target = (overlay as Element & { target?: unknown }).target;
+        if (target instanceof Element && host.contains(target)) {
+            markOptions(host, overlay);
+        }
+    });
+}
+
+let optionTip: Tip | null = null;
+let optionItem: Element | null = null;
+let pendingItem: Element | null = null;
+let optionOpenTimer: number | undefined;
+let optionCloseTimer: number | undefined;
+
+function sharedOptionTip(): Tip {
+    if (!optionTip || !optionTip.isConnected) {
+        // createElement, so Coral upgrades it straight away (parsed markup is not always upgraded)
+        const tip = document.createElement("coral-tooltip") as Tip;
+        const attrs: Record<string, string> = {
+            placement: "right", within: "viewport", interaction: "off", variant: "default", role: "tooltip"
+        };
+        Object.keys(attrs).forEach((k) => tip.setAttribute(k, attrs[k]));
+        tip.classList.add("twu-Tooltip", "twu-OptionTip");
+        document.body.appendChild(tip);
+        optionTip = tip;
+    }
+    return optionTip;
+}
+
+function showOption(item: Element, entry: Element): void {
+    window.clearTimeout(optionOpenTimer);
+    window.clearTimeout(optionCloseTimer);
+    pendingItem = null;
+    const tip = sharedOptionTip();
+    if (optionItem !== item || !tip.open) {
+        tip.open = false;
+        tip.setAttribute("placement", entry.getAttribute("data-placement") || "right");
+        tip.target = item;
+        optionItem = item;
+    }
+    // Coral renders its own content element, so fill whichever it has now
+    let content = (tip as Tip & { content?: HTMLElement }).content || tip.querySelector("coral-tooltip-content");
+    if (!content) {
+        content = tip.appendChild(document.createElement("coral-tooltip-content"));
+    }
+    if (content.getAttribute("data-twu-for") !== entry.parentElement!.id + "|" + entry.getAttribute("data-value")) {
+        content.innerHTML = entry.innerHTML;
+        content.setAttribute("data-twu-for", entry.parentElement!.id + "|" + entry.getAttribute("data-value"));
+    }
+    tip.open = true;
+}
+
+export function hideOptionTip(): void {
+    window.clearTimeout(optionOpenTimer);
+    window.clearTimeout(optionCloseTimer);
+    pendingItem = null;
+    optionItem = null;
+    if (optionTip && optionTip.open) {
+        optionTip.open = false;
+    }
+}
+
+let optionsInstalled = false;
+
+function installOptionTips(): void {
+    if (optionsInstalled) {
+        return;
+    }
+    optionsInstalled = true;
+
+    document.addEventListener("mouseover", (e) => {
+        const target = e.target as Element;
+        if (optionTip && optionTip.contains(target)) {
+            window.clearTimeout(optionCloseTimer);
+            return;
+        }
+        const o = optionHelpFor(target);
+        if (!o) {
+            return;
+        }
+        if (!o.item.classList.contains("twu-Option--help")) {
+            const list = o.item.parentElement;
+            const host = hostOf(o.item);
+            if (list && host) {
+                markOptions(host, list);
+            }
+        }
+        window.clearTimeout(optionCloseTimer);
+        if (optionTip && optionTip.open) {
+            // a card is showing: follow the pointer from option to option at once
+            showOption(o.item, o.entry);
+        } else if (pendingItem !== o.item) {
+            window.clearTimeout(optionOpenTimer);
+            pendingItem = o.item;
+            optionOpenTimer = window.setTimeout(() => showOption(o.item, o.entry), OPEN_DELAY);
+        }
+    });
+
+    document.addEventListener("mouseout", (e) => {
+        const from = e.target as Element;
+        const to = e.relatedTarget;
+        const fromOption = from instanceof Element && from.closest(OPTION_ITEMS);
+        const fromTip = optionTip && optionTip.contains(from);
+        if (!fromOption && !fromTip) {
+            return;
+        }
+        if (to instanceof Node && ((optionTip && optionTip.contains(to)) || (fromOption && fromOption.contains(to)))) {
+            return;
+        }
+        if (fromOption && pendingItem === fromOption) {
+            window.clearTimeout(optionOpenTimer);
+            pendingItem = null;
+        }
+        window.clearTimeout(optionCloseTimer);
+        optionCloseTimer = window.setTimeout(hideOptionTip, CLOSE_DELAY);
+    });
+
+    // arrow keys move focus through a Coral select's list
+    document.addEventListener("focusin", (e) => {
+        const o = optionHelpFor(e.target);
+        if (o) {
+            showOption(o.item, o.entry);
+        } else if (optionTip && optionTip.open && e.target instanceof Element && e.target.closest(OPTION_ITEMS)) {
+            hideOptionTip();
+        }
+    });
+
+    // mark options with help when a select opens its list (the list may be moved to <body>)
+    document.addEventListener("coral-select:showitems", (e) => {
+        const host = e.target instanceof Element && e.target.closest("[" + OPTION_HELP_ATTR + "]");
+        if (host) {
+            window.setTimeout(() => markOpenLists(host), 0);
+        }
+    });
+    // drop the card when its list closes
+    document.addEventListener("coral-overlay:close", (e) => {
+        if (e.target !== optionTip && optionItem && (e.target as Element).contains(optionItem)) {
+            hideOptionTip();
+        }
+    });
 }

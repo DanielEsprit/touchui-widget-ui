@@ -13,6 +13,35 @@
         "sling:resourceType": "granite/ui/components/coral/foundation/container",
         "items": {
           "jcr:primaryType": "nt:unstructured",
+          "choice": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "granite/ui/components/coral/foundation/form/select",
+            "name": "./choice",
+            "items": {
+              "jcr:primaryType": "nt:unstructured",
+              "hero": {
+                "jcr:primaryType": "nt:unstructured",
+                "text": "Hero",
+                "value": "hero",
+                "fieldDescription": {
+                  "jcr:primaryType": "nt:unstructured",
+                  "title": "Hero layout",
+                  "text": "Full-width image with the title on top.",
+                  "ctaLabel": "Example",
+                  "ctaLink": "https://example.org/hero"
+                }
+              },
+              "plain": {
+                "jcr:primaryType": "nt:unstructured",
+                "text": "Plain",
+                "description": "A simple layout",
+                "image": "/apps/lib/plain.png",
+                "badge": "New",
+                "value": "plain",
+                "fieldDescription": "Just the text."
+              }
+            }
+          },
           "tipped": {
             "jcr:primaryType": "nt:unstructured",
             "sling:resourceType": "granite/ui/components/coral/foundation/form/textfield",

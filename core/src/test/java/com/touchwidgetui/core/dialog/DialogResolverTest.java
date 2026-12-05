@@ -179,4 +179,31 @@ class DialogResolverTest {
         assertEquals("https://x.org/a", RichTooltip.href(context.resourceResolver(), "https://x.org/a"));
         assertEquals("/content/dam/a.pdf", RichTooltip.href(context.resourceResolver(), "/content/dam/a.pdf"));
     }
+
+    @Test
+    void writesRichTooltipsOfOptions() {
+        JsonObject options = items.getAsJsonObject("choice").getAsJsonObject("items");
+        JsonObject tip = options.getAsJsonObject("hero").getAsJsonObject("fieldDescription");
+        assertEquals("Hero layout", tip.get("title").getAsString());
+        assertEquals("Full-width image with the title on top.", tip.get("description").getAsString());
+        assertEquals("https://example.org/hero", tip.get("ctaHref").getAsString());
+        assertTrue(tip.get("twu:tooltip").getAsBoolean());
+        assertEquals("Just the text.", options.getAsJsonObject("plain").get("fieldDescription").getAsString());
+    }
+
+    @Test
+    void addsTheImageOfRichOptions() {
+        JsonObject plain = items.getAsJsonObject("choice").getAsJsonObject("items").getAsJsonObject("plain");
+        assertEquals("A simple layout", plain.get("description").getAsString());
+        assertEquals("/apps/lib/plain.png", plain.get("imageSrc").getAsString());
+        assertEquals("New", plain.get("badge").getAsString());
+        assertFalse(items.getAsJsonObject("choice").getAsJsonObject("items").getAsJsonObject("hero").has("imageSrc"));
+    }
+
+    @Test
+    void optionImagesUseTheDamThumbnail() {
+        context.create().resource("/content/dam/a.png/jcr:content/renditions/cq5dam.thumbnail.140.100.png");
+        assertEquals("/content/dam/a.png/_jcr_content/renditions/cq5dam.thumbnail.140.100.png",
+                RichTooltip.rendition(context.resourceResolver(), "/content/dam/a.png", RichTooltip.THUMBNAIL_RENDITION));
+    }
 }
