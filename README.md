@@ -142,8 +142,18 @@ In the preview:
 
 - **hover** a part to see an outline with its name;
 - **right-click** it to open that section's settings on the left (they flash);
-- **click a field** on the left to see where its section is: the part pulses once, as a ring around it. A part
-  that is only on another tab (a multifield, say) brings that tab up first.
+- **click a field** on the left to see what it changes: the preview pulses once, without covering anything:
+
+  | Setting                    | Pulses |
+  |----------------------------|--------|
+  | a width                    | bars on the left and right of the element |
+  | a height                   | bars above and below it |
+  | a corner radius            | its four corners, in its own radius |
+  | padding                    | the padding itself (top and bottom, sides, or left, as the setting) |
+  | space between              | the gaps between the items |
+  | a colour                   | a ring around the elements painted with it (the Done button for the top section's accent, the selected tab for the sidebar's); a divider colour marks the divider edge, a multifield accent the item bars |
+
+  Something that is only on another tab (a multifield, say) brings that tab up first.
 
 ### Components
 

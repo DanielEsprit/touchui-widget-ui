@@ -498,9 +498,65 @@
     white-space: nowrap;
 }
 
-/* the ring is drawn outside the element, so its content stays readable */
+/*
+ * What a setting changes, pulsed once when its field is clicked (config/app.ts, mark()). Nothing is
+ * filled over content: rings and corners are outlines, bars sit outside the element, bands only
+ * cover padding and gaps (empty space).
+ */
 .twu-Config-pulse {
+    --twu-mark: 110, 73, 203;
+}
+
+/* a colour: a ring around what it paints */
+.twu-Config-pulse--ring {
     animation: twu-config-pulse 1.2s ease-out forwards;
+}
+
+/* a width or a height: bars on both sides, outside the element */
+.twu-Config-pulse--bar {
+    border-radius: 2px;
+    background: rgb(var(--twu-mark));
+    animation: twu-config-blink 1.3s ease-in-out forwards;
+}
+
+/* padding and gaps: the empty space they make */
+.twu-Config-pulse--band {
+    border-radius: 0;
+    background: repeating-linear-gradient(45deg, rgba(var(--twu-mark), 0.45) 0 4px, rgba(var(--twu-mark), 0.2) 4px 8px);
+    animation: twu-config-blink 1.3s ease-in-out forwards;
+}
+
+/* a divider or the multifield bar: that edge */
+.twu-Config-pulse--edge {
+    border-radius: 2px;
+    background: rgb(var(--twu-mark));
+    animation: twu-config-blink 1.3s ease-in-out forwards;
+}
+
+/* a corner radius: the corners, drawn with the element's own radius */
+.twu-Config-pulse--corner {
+    border: 0 solid rgb(var(--twu-mark));
+    animation: twu-config-blink 1.3s ease-in-out forwards;
+}
+
+.twu-Config-pulse--tl {
+    border-top-width: 3px;
+    border-left-width: 3px;
+}
+
+.twu-Config-pulse--tr {
+    border-top-width: 3px;
+    border-right-width: 3px;
+}
+
+.twu-Config-pulse--br {
+    border-bottom-width: 3px;
+    border-right-width: 3px;
+}
+
+.twu-Config-pulse--bl {
+    border-bottom-width: 3px;
+    border-left-width: 3px;
 }
 
 @keyframes twu-config-pulse {
@@ -515,10 +571,29 @@
     }
 }
 
+@keyframes twu-config-blink {
+    0% {
+        opacity: 0;
+        filter: drop-shadow(0 0 0 rgba(110, 73, 203, 0));
+    }
+    20%, 55% {
+        opacity: 1;
+        filter: drop-shadow(0 0 4px rgba(110, 73, 203, 0.8));
+    }
+    100% {
+        opacity: 0;
+        filter: drop-shadow(0 0 0 rgba(110, 73, 203, 0));
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .twu-Config-pulse {
+    .twu-Config-pulse--ring {
         animation-duration: 1.6s;
         animation-name: twu-config-pulse-still;
+    }
+
+    .twu-Config-pulse:not(.twu-Config-pulse--ring) {
+        animation-duration: 1.6s;
     }
 
     .twu-Config-acc.is-flash {

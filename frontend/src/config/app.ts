@@ -108,15 +108,6 @@ const SECTIONS: Record<SectionId, SectionInfo> = {
     }
 };
 
-/** Whole-dialog settings that belong to one part of the preview (the rest pulse the whole dialog). */
-const KEY_PARTS: Record<string, Part> = {
-    navWidth: "sidebar",
-    cardPadding: "cards",
-    gap: "cards",
-    radiusCard: "cards",
-    fieldMin: "cards"
-};
-
 /** A card in the preview (styles/cards.css). */
 const CARD_SELECTOR = [
     ".coral-FixedColumn > .coral-FixedColumn-column",
@@ -125,6 +116,168 @@ const CARD_SELECTOR = [
     ".cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > *:has(> .coral-Form-fieldwrapper)",
     ".cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > * > .foundation-layout-util-vmargin:has(> .coral-Form-fieldwrapper)"
 ].join(", ");
+
+// ------------------------------------------------------------------ what each setting pulses
+
+/**
+ * How a setting is shown in the preview:
+ *   box          a ring around the element (colours)
+ *   x / y        bars on the left and right / above and below (widths / heights)
+ *   corners      the four corners (radii)
+ *   pad*         the padding inside the element (all sides, sides, top and bottom, left)
+ *   gap          the spaces between the element's children
+ *   to-right     the space from the element to the dialog's right edge
+ *   edge-*       one edge (a divider line, the multifield bar)
+ */
+type Shape = "box" | "x" | "y" | "corners" | "pad" | "pad-x" | "pad-y" | "pad-left" | "gap" | "to-right" |
+    "edge-bottom" | "edge-right" | "edge-left";
+
+interface Box {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+}
+
+interface Target {
+    sel: string;
+    shape: Shape;
+}
+
+const FORM = ":form";
+const MAX_MARKED = 24;
+
+const HEADER = ":scope > ._coral-Dialog-header";
+const HEADER_BAR = "coral-dialog-header.cq-dialog-header";
+const FOOTER = ":scope > coral-dialog-footer";
+const HEADER_BUTTONS = HEADER + " .cq-dialog-header-action, " + FOOTER + " .cq-dialog-header-action";
+const HEADER_ICONS = HEADER + " .cq-dialog-actions > .cq-dialog-header-action:not(.cq-dialog-cancel):not(.cq-dialog-submit), " +
+    HEADER + " .twu-Search-toggle";
+const DONE = ".cq-dialog-submit";
+const SIDEBAR = ".cq-dialog-content > coral-tabview > coral-tablist";
+const TABS = SIDEBAR + " > coral-tab";
+const CONTENT = ".cq-dialog-content > coral-tabview > coral-panelstack, .cq-dialog-content:not(:has(> coral-tabview))";
+const CARD_LISTS = ".cq-dialog-content > coral-tabview > coral-panelstack > coral-panel > coral-panel-content > *, " +
+    ".cq-dialog-content:not(:has(> coral-tabview))";
+const MULTIFIELD = "coral-multifield";
+const ITEM = "coral-multifield-item";
+const INPUTS = "input._coral-Textfield, textarea._coral-Textfield, coral-select > button._coral-FieldButton, ._coral-InputGroup, ._coral-Stepper";
+const LABELS = ".coral-Form-fieldlabel, .coral-Form-fieldset-legend";
+
+/** `sel` inside each of the scopes. */
+function inside(scopes: string, sel: string): string {
+    return scopes.split(/,\s*/).reduce((all, scope) =>
+        all.concat(sel.split(/,\s*/).map((s) => scope + " " + s)), [] as string[]).join(", ");
+}
+
+const t = (sel: string, shape: Shape = "box"): Target => ({ sel, shape });
+
+/** What a part is outlined by when nothing more precise is there. */
+const PART_ELEMENT: Record<Part, string> = {
+    dialog: FORM,
+    header: HEADER,
+    sidebar: SIDEBAR,
+    cards: CARD_SELECTOR,
+    multifield: MULTIFIELD
+};
+
+/** The elements each section's colours paint (styles/cards.css). */
+const COLOR_TARGETS: Record<SectionId, Record<string, Target[]>> = {
+    header: {
+        accent: [t(DONE)],
+        text: [t(".twu-Dialog-title"), t(FOOTER + " .cq-dialog-cancel")],
+        textMuted: [t(HEADER_ICONS)],
+        textSubtle: [t(".twu-Dialog-subtitle")],
+        surface: [t(HEADER + " .twu-Search-input")],
+        card: [t(HEADER)],
+        divider: [t(HEADER, "edge-bottom")],
+        inputBorder: [t(HEADER + " .twu-Search-input")]
+    },
+    sidebar: {
+        accent: [t(TABS + ".is-selected")],
+        text: [t(TABS + ":not(.is-selected)")],
+        textMuted: [t(TABS + ":not(.is-selected)")],
+        card: [t(SIDEBAR)],
+        divider: [t(SIDEBAR, "edge-right")]
+    },
+    cards: {
+        accent: [t(inside(CONTENT, "coral-tab.is-selected")), t(inside(CONTENT, ITEM), "edge-left")],
+        text: [t(inside(CONTENT, LABELS))],
+        textMuted: [t(inside(CONTENT, ".coral-Form-fieldinfo"))],
+        textSubtle: [t(inside(CONTENT, ".coral-Form-fielddescription"))],
+        surface: [t(CONTENT)],
+        card: [t(CARD_SELECTOR)],
+        cardBorder: [t(CARD_SELECTOR)],
+        divider: [t(inside(CONTENT, "coral-accordion-item"), "edge-bottom")],
+        inputBorder: [t(inside(CONTENT, INPUTS))]
+    },
+    multifield: {
+        accent: [t(ITEM, "edge-left")],
+        text: [t(inside(MULTIFIELD, LABELS))],
+        textMuted: [t(inside(MULTIFIELD, ".coral-Form-fieldinfo"))],
+        textSubtle: [t(inside(MULTIFIELD, ".coral-Form-fielddescription"))],
+        card: [t(ITEM)],
+        cardBorder: [t(ITEM)],
+        inputBorder: [t(inside(MULTIFIELD, INPUTS))]
+    }
+};
+
+/** What each section's spacing changes. */
+const SIZE_TARGETS: Record<SectionId, Record<string, Target[]>> = {
+    header: {
+        paddingY: [t(HEADER_BAR, "pad-y")],
+        paddingX: [t(HEADER_BAR, "pad-left"), t(FOOTER, "to-right")],
+        gap: [t(HEADER + " .cq-dialog-actions", "gap"), t(FOOTER, "gap")],
+        radius: [t(HEADER_BUTTONS, "corners")]
+    },
+    sidebar: {
+        paddingY: [t(SIDEBAR, "pad-y")],
+        paddingX: [t(SIDEBAR, "pad-x")],
+        gap: [t(SIDEBAR, "gap")],
+        radius: [t(TABS, "corners")]
+    },
+    cards: {
+        paddingY: [t(CARD_SELECTOR, "pad-y")],
+        paddingX: [t(CARD_SELECTOR, "pad-x")],
+        gap: [t(CARD_LISTS, "gap"), t(CARD_SELECTOR, "gap")],
+        radius: [t(CARD_SELECTOR, "corners")],
+        radiusControl: [t(inside(CONTENT, INPUTS), "corners")]
+    },
+    multifield: {
+        paddingY: [t(ITEM, "pad-y")],
+        paddingX: [t(ITEM, "pad-left")],
+        gap: [t(MULTIFIELD, "gap")],
+        radius: [t(ITEM, "corners")],
+        radiusControl: [t(inside(MULTIFIELD, INPUTS), "corners")]
+    }
+};
+
+/** What each whole-dialog size changes. */
+const DIALOG_SIZE_TARGETS: Record<string, Target[]> = {
+    dialogWidth: [t(FORM, "x")],
+    dialogHeight: [t(FORM, "y")],
+    navWidth: [t(SIDEBAR, "x")],
+    subnavWidth: [t("coral-tabview coral-tabview._coral-TabView--vertical > coral-tablist", "x")],
+    fieldMin: [t(inside(CONTENT, ".coral-Form-fieldwrapper"), "x")],
+    cardPadding: [t(CARD_SELECTOR, "pad")],
+    gap: SIZE_TARGETS.cards.gap,
+    radiusDialog: [t(FORM, "corners")],
+    radiusCard: [t(CARD_SELECTOR, "corners")],
+    radiusControl: [t(INPUTS, "corners"), t(HEADER_BUTTONS, "corners"), t(TABS, "corners")]
+};
+
+/** The marks for a setting: `key` is a whole-dialog setting, or a section's own name (paddingY, accent). */
+function pulseTargets(part: Part, key: string): Target[] {
+    if (part === "dialog") {
+        if (DIALOG_SIZE_TARGETS[key]) {
+            return DIALOG_SIZE_TARGETS[key];
+        }
+        // a whole-dialog colour paints the same things in every section
+        const colors = (Object.keys(COLOR_TARGETS) as SectionId[]).reduce((all, id) => all.concat(COLOR_TARGETS[id][key] || []), [] as Target[]);
+        return colors.length ? colors : [t(FORM)];
+    }
+    return (SIZE_TARGETS[part] && SIZE_TARGETS[part][key]) || (COLOR_TARGETS[part] && COLOR_TARGETS[part][key]) || [t(PART_ELEMENT[part])];
+}
 
 const FEATURES: [keyof Settings, string, string][] = [
     ["navTabs", "Tabs as a side navigation", "The dialog's top-level tabs become a list on the left."],
@@ -481,7 +634,10 @@ class ConfigApp {
                 if (field && field !== this.lastPulsed) {
                     this.lastPulsed = field;
                     const key = field.querySelector("[data-key]")?.getAttribute("data-key") || "";
-                    this.pulse(this.partOf(acc, key));
+                    const part = acc.getAttribute("data-part") as Part;
+                    // a section field's own name: "multifieldPaddingY" -> "paddingY"
+                    const name = part === "dialog" ? key : key.charAt(part.length).toLowerCase() + key.slice(part.length + 1);
+                    this.pulse(part, name);
                 }
             });
             acc.addEventListener("focusout", (e) => {
@@ -511,12 +667,6 @@ class ConfigApp {
         const S = api().settings;
         return S.sections.colors.map((c) => S.sections.key(id, c) as string)
             .concat(Object.keys(S.sections.sizes[id]).map((k) => S.sections.key(id, k as any) as string));
-    }
-
-    /** The part of the preview a field controls. */
-    private partOf(acc: Element, key: string): Part {
-        const part = acc.getAttribute("data-part") as Part;
-        return part === "dialog" ? KEY_PARTS[key] || "dialog" : part;
     }
 
     private toggleSection(acc: Element, open: boolean): void {
@@ -636,7 +786,7 @@ class ConfigApp {
     }
 
     /** A box over an element of the preview, in the overlay layer's coordinates (null when out of view). */
-    private boxOf(el: Element): { left: number; top: number; width: number; height: number } | null {
+    private boxOf(el: Element): Box | null {
         const r = el.getBoundingClientRect();
         const layer = this.overlays.getBoundingClientRect();
         if (!r.width || !r.height || r.bottom < layer.top || r.top > layer.bottom || r.right < layer.left || r.left > layer.right) {
@@ -645,7 +795,7 @@ class ConfigApp {
         return { left: r.left - layer.left, top: r.top - layer.top, width: r.width, height: r.height };
     }
 
-    private place(node: HTMLElement, box: { left: number; top: number; width: number; height: number }): void {
+    private place(node: HTMLElement, box: Box): void {
         node.style.left = box.left + "px";
         node.style.top = box.top + "px";
         node.style.width = box.width + "px";
@@ -667,29 +817,13 @@ class ConfigApp {
         this.place(hover, box);
     }
 
-    /** The elements of a part in the preview. */
-    private targetsOf(part: Part): Element[] {
+    /** Elements of the preview form ("" or ":form" is the form itself). */
+    private find(selector: string): Element[] {
         const form = this.previewForm();
-        if (!form) {
+        if (!form || !selector) {
             return [];
         }
-        const scopes = api().settings.sections.scopes;
-        const all = (sel: string) => Array.from(form.querySelectorAll(sel));
-        if (part === "dialog") {
-            return [form];
-        }
-        if (part === "header") {
-            return all(":scope > ._coral-Dialog-header").slice(0, 1);
-        }
-        if (part === "cards") {
-            const cards = all(CARD_SELECTOR);
-            return cards.length ? cards : all(scopes.cards.join(", "));
-        }
-        if (part === "multifield") {
-            // outermost ones: a nested multifield is inside its parent's ring already
-            return all("coral-multifield").filter((m) => !m.parentElement || !m.parentElement.closest("coral-multifield"));
-        }
-        return all(scopes[part].join(", "));
+        return selector === FORM ? [form] : Array.from(form.querySelectorAll(selector));
     }
 
     private isShown(el: Element): boolean {
@@ -697,34 +831,142 @@ class ConfigApp {
     }
 
     /**
-     * Pulse a part of the preview once, so it can be found: a ring that grows and fades around
-     * it without covering it. A part that is only on another tab (a multifield, say) brings that
-     * tab up first.
+     * Pulse what a setting changes, once, so it can be found without covering it: a width marks
+     * both sides, a height the top and bottom, a radius the corners, padding and gaps the space
+     * they make, and a colour the elements painted with it. Elements only on another tab (a
+     * multifield, say) bring that tab up first.
      */
-    private pulse(part: Part, switchTabs = true): void {
-        const targets = this.targetsOf(part);
-        const shown = targets.filter((el) => this.isShown(el));
+    private pulse(part: Part, key = "", switchTabs = true): void {
+        let groups = pulseTargets(part, key).map((t) => ({ shape: t.shape, els: this.find(t.sel) }));
+        if (!groups.some((g) => g.els.length)) {
+            groups = [{ shape: "box" as Shape, els: this.find(PART_ELEMENT[part]) }];
+        }
+        const all = groups.reduce((list, g) => list.concat(g.els), [] as Element[]);
+        const shown = all.filter((el) => this.isShown(el));
         if (!shown.length) {
-            if (switchTabs && targets.length && this.showPanelOf(targets[0])) {
-                window.setTimeout(() => this.pulse(part, false), 80);
+            if (switchTabs && all.length && this.showPanelOf(all[0])) {
+                window.setTimeout(() => this.pulse(part, key, false), 80);
             }
             return;
         }
-        let inView = shown.filter((el) => this.boxOf(el));
-        if (!inView.length) {
+        if (!shown.some((el) => this.boxOf(el))) {
             shown[0].scrollIntoView({ block: "nearest" });
-            inView = shown.filter((el) => this.boxOf(el));
         }
-        inView.slice(0, 12).forEach((el) => {
-            const box = this.boxOf(el)!;
-            const ring = document.createElement("div");
-            ring.className = "twu-Config-pulse";
-            ring.setAttribute("data-part", part);
-            this.place(ring, box);
-            ring.addEventListener("animationend", () => ring.remove());
-            this.overlays.appendChild(ring);
-            window.setTimeout(() => ring.remove(), 2000);
-        });
+        let count = 0;
+        groups.forEach((g) => g.els.forEach((el) => {
+            // gaps are measured between the children: their container may have no size of its own
+            const box = count < MAX_MARKED && this.isShown(el) ? this.boxOf(el) || (g.shape === "gap" ? this.rel(el) : null) : null;
+            if (box) {
+                count++;
+                this.mark(el, box, g.shape, part);
+            }
+        }));
+    }
+
+    /** An element's box in the overlay layer's coordinates, in view or not. */
+    private rel(el: Element): Box {
+        const r = el.getBoundingClientRect();
+        const layer = this.overlays.getBoundingClientRect();
+        return { left: r.left - layer.left, top: r.top - layer.top, width: r.width, height: r.height };
+    }
+
+    /** Draw the marks of one shape on an element. */
+    private mark(el: Element, box: Box, shape: Shape, part: Part): void {
+        const add = (kind: string, b: Box, style?: Partial<CSSStyleDeclaration>) => {
+            if (b.width < 1 || b.height < 1) {
+                return;
+            }
+            const node = document.createElement("div");
+            node.className = "twu-Config-pulse twu-Config-pulse--" + kind;
+            node.setAttribute("data-part", part);
+            this.place(node, b);
+            Object.assign(node.style, style || {});
+            node.addEventListener("animationend", () => node.remove());
+            this.overlays.appendChild(node);
+            window.setTimeout(() => node.remove(), 2200);
+        };
+        const cs = getComputedStyle(el);
+        const px = (v: string) => Math.max(3, parseFloat(v) || 0);
+        const { left, top, width, height } = box;
+        const right = left + width;
+        const bottom = top + height;
+        const T = 4; // bar thickness
+        const G = 3; // distance of a bar from the element
+        switch (shape) {
+            case "x":
+                add("bar", { left: left - G - T, top, width: T, height });
+                add("bar", { left: right + G, top, width: T, height });
+                break;
+            case "y":
+                add("bar", { left, top: top - G - T, width, height: T });
+                add("bar", { left, top: bottom + G, width, height: T });
+                break;
+            case "corners": {
+                const s = Math.max(8, Math.min(18, width / 2, height / 2));
+                const corner = (name: string, x: number, y: number, radius: string) =>
+                    add("corner twu-Config-pulse--" + name, { left: x, top: y, width: s, height: s }, { borderRadius: radius });
+                corner("tl", left, top, cs.borderTopLeftRadius + " 0 0 0");
+                corner("tr", right - s, top, "0 " + cs.borderTopRightRadius + " 0 0");
+                corner("br", right - s, bottom - s, "0 0 " + cs.borderBottomRightRadius + " 0");
+                corner("bl", left, bottom - s, "0 0 0 " + cs.borderBottomLeftRadius);
+                break;
+            }
+            case "pad":
+            case "pad-x":
+            case "pad-y":
+            case "pad-left": {
+                const l = px(cs.paddingLeft);
+                const r = px(cs.paddingRight);
+                const t = px(cs.paddingTop);
+                const b = px(cs.paddingBottom);
+                if (shape !== "pad-y") {
+                    add("band", { left, top, width: l, height });
+                }
+                if (shape === "pad-x" || shape === "pad") {
+                    add("band", { left: right - r, top, width: r, height });
+                }
+                if (shape === "pad-y" || shape === "pad") {
+                    add("band", { left, top, width, height: t });
+                    add("band", { left, top: bottom - b, width, height: b });
+                }
+                break;
+            }
+            case "to-right": {
+                // the space between an element and the right edge of the dialog
+                const form = this.previewForm();
+                const edge = form ? this.rel(form).left + this.rel(form).width : right;
+                add("band", { left: right, top, width: edge - right, height });
+                break;
+            }
+            case "gap": {
+                const kids = Array.from(el.children).filter((c) => this.isShown(c) && getComputedStyle(c).position !== "absolute");
+                for (let i = 1; i < kids.length; i++) {
+                    const a = this.rel(kids[i - 1]);
+                    const b = this.rel(kids[i]);
+                    if (b.top >= a.top + a.height - 1) {
+                        const l = Math.min(a.left, b.left);
+                        add("band", { left: l, top: a.top + a.height, width: Math.max(a.left + a.width, b.left + b.width) - l,
+                            height: b.top - (a.top + a.height) });
+                    } else if (b.left >= a.left + a.width - 1) {
+                        const t = Math.min(a.top, b.top);
+                        add("band", { left: a.left + a.width, top: t, width: b.left - (a.left + a.width),
+                            height: Math.max(a.top + a.height, b.top + b.height) - t });
+                    }
+                }
+                break;
+            }
+            case "edge-bottom":
+                add("edge", { left, top: bottom - 3, width, height: 3 });
+                break;
+            case "edge-right":
+                add("edge", { left: right - 3, top, width: 3, height });
+                break;
+            case "edge-left":
+                add("edge", { left, top, width: 4, height });
+                break;
+            default:
+                add("ring", box);
+        }
     }
 
     /** Select the tabs (outer ones too) that show an element's panel. True when a tab was switched. */
