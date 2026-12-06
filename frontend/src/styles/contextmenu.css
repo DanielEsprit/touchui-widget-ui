@@ -197,6 +197,15 @@
 }
 
 .twu-Ctx-token.is-missing { background: #fde4e4; color: #c9252d; }
+.twu-Ctx-token.is-empty { background: #f4f4f4; color: #6e6e6e; outline: 1px dashed #b3b3b3; outline-offset: -1px; }
+
+/* a value that renders as nothing */
+.twu-Ctx-emptyValue {
+    font-style: italic;
+    font-family: "Adobe Clean", "Source Sans Pro", sans-serif;
+    color: #8e8e8e;
+}
+.twu-Ctx-emptyValue::before { content: "\2205\00a0"; font-style: normal; }
 .twu-Ctx-token .twu-Ctx-swatch { width: 10px; height: 10px; }
 
 .twu-Ctx-tip {

@@ -394,7 +394,7 @@ function showContext(context: ValueContext, path: string | null, x: number, y: n
                     (i.description ? " title='" + esc(i.description) + "'" : "") + ">" +
                     swatch(i.value, i.type) + "<span class='twu-Ctx-label'>" + esc(i.label) + "</span>" +
                     (isCurrent ? "<span class='twu-Ctx-current'>current</span>" : "") +
-                    "<span class='twu-Ctx-value'>" + esc(i.value) + "</span></li>";
+                    "<span class='twu-Ctx-value'>" + (isEmptyValue(i.value) ? EMPTY_PLACEHOLDER : esc(i.value)) + "</span></li>";
             }).join("") : "<li class='twu-Ctx-empty'>" + esc(values.items.length ? "Nothing matches “" + filter.value + "”." : values.empty) + "</li>";
         };
         const choose = (n: number) => {
@@ -554,6 +554,13 @@ export function showValues(field: HTMLElement): void {
     });
 }
 
+/** A value that renders as nothing (an empty page description, say): shown as a placeholder so it can be seen and clicked. */
+export function isEmptyValue(value: string | null | undefined): boolean {
+    return typeof value === "string" && value.trim() === "";
+}
+
+const EMPTY_PLACEHOLDER = "<span class='twu-Ctx-emptyValue'>empty</span>";
+
 function hasReferences(text: string): boolean {
     return parseReferences(text).length > 0;
 }
@@ -571,10 +578,11 @@ export function resolvedHtml(text: string, values: Record<string, string>): stri
     let m: RegExpExecArray | null;
     while ((m = re.exec(text))) {
         const value = Object.prototype.hasOwnProperty.call(values, m[0]) ? values[m[0]] : undefined;
+        const empty = value !== undefined && isEmptyValue(value);
         out += esc(text.slice(last, m.index)) +
-            "<a href='#' tabindex='-1' class='twu-Ctx-token" + (value === undefined ? " is-missing" : "") + "' data-ref-n='" + n + "' data-ref='" + esc(m[0]) + "'" +
-            " aria-label='" + esc((value === undefined ? "No value for " : "Value " + value + ", ") + m[0] + ". Change it") + "'>" +
-            (value === undefined ? esc(m[0]) : (isColorValue(value) ? swatch(value) : "") + esc(value)) + "</a>";
+            "<a href='#' tabindex='-1' class='twu-Ctx-token" + (value === undefined ? " is-missing" : empty ? " is-empty" : "") + "' data-ref-n='" + n + "' data-ref='" + esc(m[0]) + "'" +
+            " aria-label='" + esc((value === undefined ? "No value for " : empty ? "Empty value for " : "Value " + value + ", ") + m[0] + ". Change it") + "'>" +
+            (value === undefined ? esc(m[0]) : empty ? EMPTY_PLACEHOLDER : (isColorValue(value) ? swatch(value) : "") + esc(value)) + "</a>";
         last = m.index + m[0].length;
         n++;
     }
@@ -597,7 +605,7 @@ function showTip(link: HTMLElement): void {
         document.body.appendChild(tip);
     }
     tip.innerHTML = "<code>" + esc(link.getAttribute("data-ref")) + "</code><span>" +
-        (link.classList.contains("is-missing") ? "No value for this content. " : "") + "Click to change it. Click elsewhere in the field to edit the text.</span>";
+        (link.classList.contains("is-missing") ? "No value for this content. " : link.classList.contains("is-empty") ? "The value is empty for this content: nothing is rendered. " : "") + "Click to change it. Click elsewhere in the field to edit the text.</span>";
     const r = link.getBoundingClientRect();
     tip.style.left = "0px";
     tip.style.top = "0px";

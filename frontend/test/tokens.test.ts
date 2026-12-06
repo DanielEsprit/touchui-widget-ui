@@ -12,7 +12,8 @@ const TOKENS = {
     version: { name: "v2", title: "", number: 2 },
     items: [
         { path: "color.brand.primary", type: "color", value: "#1d4ed8", raw: "#1d4ed8", alias: null, description: "Main", reference: "${design:token.color.brand.primary}" },
-        { path: "forms.title.padding", type: "dimension", value: "16px", raw: "16px", alias: null, description: "", reference: "${design:token.forms.title.padding}" }
+        { path: "forms.title.padding", type: "dimension", value: "16px", raw: "16px", alias: null, description: "", reference: "${design:token.forms.title.padding}" },
+        { path: "text.blank", type: "string", value: "", raw: "", alias: null, description: "", reference: "${design:token.text.blank}" }
     ]
 };
 
@@ -139,7 +140,7 @@ describe("insert value from context", () => {
         expect(fetchMock.mock.calls.map((c: any[]) => String(c[0])).some((u: string) => u.indexOf("namespace=design&path=%2Fcontent%2Fsite%2Fen") > 0)).toBe(true);
         const picker = document.querySelector<HTMLElement>(".twu-Ctx-picker")!;
         expect(picker.querySelector(".twu-Ctx-source")!.textContent).toContain("Brand v2");
-        expect(picker.querySelectorAll(".twu-Ctx-option").length).toBe(2);
+        expect(picker.querySelectorAll(".twu-Ctx-option").length).toBe(3);
         const filter = picker.querySelector<HTMLInputElement>(".twu-Ctx-filter")!;
         filter.value = "padding";
         filter.dispatchEvent(new Event("input"));
@@ -245,5 +246,23 @@ describe("insert value from context", () => {
         showValues(field);
         await settle();
         expect(document.querySelector(".twu-Ctx-overlayText")!.textContent).toBe("Hello! 16px");
+    });
+
+    it("shows an empty value as a placeholder, in the field and in the list", async () => {
+        mockTokens();
+        const field = dialog("desc: ${design:token.text.blank}.");
+        showValues(field);
+        await settle();
+        const link = document.querySelector<HTMLElement>("a.twu-Ctx-token")!;
+        expect(link.classList.contains("is-empty")).toBe(true);
+        expect(link.classList.contains("is-missing")).toBe(false);
+        expect(link.querySelector(".twu-Ctx-emptyValue")!.textContent).toBe("empty");
+        expect(link.getAttribute("aria-label")).toContain("Empty value for ${design:token.text.blank}");
+        link.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+        expect(document.querySelector(".twu-Ctx-tip")!.textContent).toContain("The value is empty");
+        link.click();
+        await settle();
+        const current = document.querySelector<HTMLElement>(".twu-Ctx-option.is-current")!;
+        expect(current.querySelector(".twu-Ctx-value .twu-Ctx-emptyValue")).not.toBeNull();
     });
 });
