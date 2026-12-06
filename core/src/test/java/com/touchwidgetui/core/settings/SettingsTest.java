@@ -55,6 +55,58 @@ class SettingsTest {
     }
 
     @Test
+    void acceptsDesignTokenReferences() {
+        String ref = "${design:token.color.brand.primary}";
+        assertEquals(ref, Settings.parse("accent", Settings.Kind.COLOR, new String[] { " " + ref + " " }));
+        assertEquals("${design:token.forms.gap}", Settings.parse("gap", Settings.Kind.SIZE, new String[] { "${design:token.forms.gap}" }));
+        // only a whole reference, nothing around it (the value ends up in a stylesheet)
+        assertThrows(IllegalArgumentException.class,
+                () -> Settings.parse("accent", Settings.Kind.COLOR, new String[] { ref + ";x" }));
+        Map<String, Object> props = new HashMap<>();
+        props.put("accent", ref);
+        props.put("gap", "${design:token.forms.gap}");
+        props.put("cardPadding", 16L);
+        Map<String, Object> read = Settings.read(new org.apache.sling.api.wrappers.ValueMapDecorator(props));
+        assertEquals(ref, read.get("accent"));
+        assertEquals("${design:token.forms.gap}", read.get("gap"));
+        assertEquals(16L, read.get("cardPadding"));
+    }
+
+    @Test
+    void siteSettingsFollowTheConfigurationBrowser() throws Exception {
+        context.create().resource("/conf/site", "jcr:primaryType", "sling:Folder", "jcr:title", "Site");
+        context.create().resource("/conf/site/settings", "jcr:primaryType", "sling:Folder");
+        context.create().resource("/content/site", "jcr:primaryType", "cq:Page");
+        context.create().resource("/content/site/jcr:content", "cq:conf", "/conf/site");
+        context.create().resource("/content/site/en", "jcr:primaryType", "cq:Page");
+        Map<String, String[]> global = new HashMap<>();
+        global.put("accent", new String[] { "#ff0000" });
+        SettingsStore.save(context.resourceResolver(), global);
+
+        // no own settings yet: the page gets the global ones, the console starts from them
+        JsonObject page = JsonParser.parseString(SettingsServletAccess.configForPath(context.resourceResolver(), "/content/site/en")).getAsJsonObject();
+        assertEquals("global", page.get("scope").getAsString());
+        JsonObject console = JsonParser.parseString(SettingsServletAccess.config(context.resourceResolver(), "/conf/site")).getAsJsonObject();
+        assertEquals(false, console.get("own").getAsBoolean());
+        assertEquals("#ff0000", console.getAsJsonObject("settings").get("accent").getAsString());
+
+        // own settings, switched on: the page gets them
+        Map<String, String[]> own = new HashMap<>();
+        own.put("accent", new String[] { "${design:token.color.brand}" });
+        String path = "/conf/site/" + com.touchwidgetui.core.tokens.SiteConfig.BUCKET + "/" + com.touchwidgetui.core.tokens.SiteConfig.DIALOG;
+        SettingsStore.save(context.resourceResolver(), path, own);
+        com.touchwidgetui.core.tokens.SiteConfig.save(context.resourceResolver(), "/conf/site", null, null, Boolean.TRUE);
+        page = JsonParser.parseString(SettingsServletAccess.configForPath(context.resourceResolver(), "/content/site/en")).getAsJsonObject();
+        assertEquals("site", page.get("scope").getAsString());
+        assertEquals("${design:token.color.brand}", page.getAsJsonObject("settings").get("accent").getAsString());
+
+        // switched off in the Configuration Browser: back to the global ones
+        com.touchwidgetui.core.tokens.SiteConfig.save(context.resourceResolver(), "/conf/site", null, null, Boolean.FALSE);
+        page = JsonParser.parseString(SettingsServletAccess.configForPath(context.resourceResolver(), "/content/site/en")).getAsJsonObject();
+        assertEquals("#ff0000", page.getAsJsonObject("settings").get("accent").getAsString());
+    }
+
+    @Test
     void knowsTheSectionSettings() {
         assertEquals(Settings.Kind.COLOR, Settings.KEYS.get("headerAccent"));
         assertEquals(Settings.Kind.COLOR, Settings.KEYS.get("multifieldCardBorder"));

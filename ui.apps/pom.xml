@@ -26,6 +26,7 @@
         <jcrRoot>${project.build.directory}/jcr_root</jcrRoot>
         <clientlibJs>${jcrRoot}/apps/touch-widget-ui/clientlibs/touch-widget-ui/js</clientlibJs>
         <configClientlibJs>${jcrRoot}/apps/touch-widget-ui/clientlibs/config/js</configClientlibJs>
+        <tokensClientlibJs>${jcrRoot}/apps/touch-widget-ui/clientlibs/tokens/js</tokensClientlibJs>
     </properties>
 
     <build>
@@ -85,6 +86,24 @@
                             </resources>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>copy-frontend-tokens</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${tokensClientlibJs}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>../frontend/dist</directory>
+                                    <includes>
+                                        <include>touch-widget-ui-tokens.js</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -98,8 +117,8 @@
                     <validatorsSettings>
                         <jackrabbit-filter>
                             <options>
-                                <!-- parents of the Tools navigation overlay (they exist in every AEM through /libs) -->
-                                <validRoots>/apps,/apps/cq,/apps/cq/core,/apps/cq/core/content,/apps/cq/core/content/nav,/apps/cq/core/content/nav/tools</validRoots>
+                                <!-- parents of the Tools navigation and Configuration Browser overlays (they exist in every AEM through /libs) -->
+                                <validRoots>/apps,/apps/cq,/apps/cq/core,/apps/cq/core/content,/apps/cq/core/content/nav,/apps/cq/core/content/nav/tools,/apps/granite,/apps/granite/configurations,/apps/granite/configurations/content</validRoots>
                             </options>
                         </jackrabbit-filter>
                     </validatorsSettings>

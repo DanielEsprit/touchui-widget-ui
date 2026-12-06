@@ -12,13 +12,17 @@ import java.util.regex.Pattern;
 
 import org.apache.sling.api.resource.ValueMap;
 
+import com.touchwidgetui.core.context.ContextReferences;
+
 /**
  * The central touch-widget-ui settings, stored as properties of one node
  * ({@link #PATH}) and edited in Tools &gt; Touch X Widget - UI.
  *
  * Only the properties listed here are read or written. Each has a kind that decides how a
  * submitted value is checked: theme colours and sizes end up in a stylesheet, so they are
- * held to a strict format. Defaults live in the browser (frontend/src/core/settings.ts):
+ * held to a strict format. A colour or a size may also be a value context reference
+ * (${design:token.color.brand}, or any other context's): it is stored as it is and replaced
+ * with its value by the request filter when the page editor loads the settings. Defaults live in the browser (frontend/src/core/settings.ts):
  * a property that is not stored means "use the default".
  */
 public final class Settings {
@@ -94,6 +98,11 @@ public final class Settings {
                     out.put(key, props.get(key, Boolean.FALSE));
                     break;
                 case SIZE:
+                    String ref = props.get(key, String.class);
+                    if (ContextReferences.isReference(ref)) {
+                        out.put(key, ref.trim());
+                        break;
+                    }
                     Long size = props.get(key, Long.class);
                     if (size != null) {
                         out.put(key, size);
@@ -105,7 +114,7 @@ public final class Settings {
                     break;
                 default:
                     String value = props.get(key, String.class);
-                    if (value != null && isColor(value)) {
+                    if (value != null && (isColor(value) || ContextReferences.isReference(value))) {
                         out.put(key, value);
                     }
             }
@@ -128,13 +137,16 @@ public final class Settings {
                 if (first.isEmpty()) {
                     return null;
                 }
-                if (!isColor(first)) {
-                    throw new IllegalArgumentException(key + ": not a colour: " + first);
+                if (!isColor(first) && !ContextReferences.isReference(first)) {
+                    throw new IllegalArgumentException(key + ": not a colour or a value reference: " + first);
                 }
                 return first;
             case SIZE:
                 if (first.isEmpty()) {
                     return null;
+                }
+                if (ContextReferences.isReference(first)) {
+                    return first;
                 }
                 try {
                     long size = Math.round(Double.parseDouble(first.replaceAll("px$", "")));

@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite build --watch --mode development",
     "dev:config": "vite build --watch --mode config-development",
-    "build": "vite build && vite build --mode config",
+    "build": "vite build && vite build --mode config && vite build --mode tokens",
+    "dev:tokens": "vite build --watch --mode tokens-development",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

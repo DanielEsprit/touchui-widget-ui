@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Tools > Touch X Widget - UI > Design Tokens: /apps/touch-widget-ui/content/design-tokens.html
+
+    A Granite shell page. The console is built in the browser by the "touch-widget-ui.tokens"
+    clientlib into #twu-tokens-app: design token libraries (/conf/touch-widget-ui/design-tokens),
+    their versions, DTCG import and export, and comparisons.
+-->
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:granite="http://www.adobe.com/jcr/granite/1.0"
+    xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="nt:unstructured"
+    jcr:title="Design Tokens"
+    sling:resourceType="granite/ui/components/shell/page"
+    consoleId="touch-widget-ui-design-tokens">
+    <head jcr:primaryType="nt:unstructured">
+        <clientlibs
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="granite/ui/components/coral/foundation/includeclientlibs"
+            categories="[coralui3,granite.ui.coral.foundation,touch-widget-ui.tokens]"/>
+    </head>
+    <title
+        jcr:primaryType="nt:unstructured"
+        sling:resourceType="granite/ui/components/shell/title"
+        jcr:title="Design Tokens"/>
+    <actions jcr:primaryType="nt:unstructured">
+        <primary jcr:primaryType="nt:unstructured">
+            <newlibrary
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="granite/ui/components/coral/foundation/button"
+                granite:id="twu-tokens-newlibrary"
+                icon="add"
+                text="New library"
+                variant="actionBar"/>
+        </primary>
+    </actions>
+    <content
+        jcr:primaryType="nt:unstructured"
+        sling:resourceType="granite/ui/components/coral/foundation/container"
+        granite:id="twu-tokens-app"/>
+</jcr:root>

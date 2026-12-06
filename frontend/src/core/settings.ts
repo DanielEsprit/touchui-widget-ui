@@ -10,6 +10,8 @@
  * app uses the same functions for its live preview.
  */
 import { config, editorConfig, log, warn } from "./namespace";
+import { pagePath, toPixels } from "./tokens";
+import { isContextReference as isReference, parseReferences, replaceReferences } from "./references";
 
 export interface ThemeSettings {
     accent: string;
@@ -160,6 +162,12 @@ export interface Settings extends ThemeSettings, SectionSettings {
 /** What GET /bin/touch-widget-ui/config.json returns. */
 export interface SettingsPayload {
     path?: string;
+    /** "global" (/conf/touch-widget-ui/settings) or "site" (a configuration's own settings). */
+    scope?: "global" | "site";
+    /** For a configuration: true when it has its own settings (else these are the global ones). */
+    own?: boolean;
+    conf?: string;
+    site?: { dialogSettings: boolean; designTokenLibrary: string; designTokenVersion: string };
     settings: Partial<Settings>;
     /** The component rules with groups already resolved to resource types by the server. */
     editor?: { enabledResourceTypes?: string[]; disabledResourceTypes?: string[] };
@@ -231,8 +239,13 @@ export function isColor(value: unknown): value is string {
     return typeof value === "string" && COLOR.test(value.trim());
 }
 
-/** Settings with defaults filled in; invalid stored values are ignored. */
-export function withDefaults(stored: Partial<Settings> | undefined): Settings {
+/**
+ * Settings with defaults filled in; invalid stored values are ignored. A colour or a size may be
+ * a value context reference (${design:token.x}, ${namespace:key}): the page editor gets the
+ * settings with the values already filled in by the server; the console keeps the reference (keepReferences) and
+ * resolves it itself (resolveReferences). Sizes may be "12px" or "0.75rem" (a token's value).
+ */
+export function withDefaults(stored: Partial<Settings> | undefined, keepReferences = false): Settings {
     const out: Settings = { ...DEFAULT_SETTINGS };
     const s = (stored || {}) as Record<string, unknown>;
     (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).forEach((key) => {
@@ -242,10 +255,14 @@ export function withDefaults(stored: Partial<Settings> | undefined): Settings {
             return;
         }
         const sectionKind = SECTION_KEYS[key];
+        if (keepReferences && (sectionKind || typeof def === "number" || typeof def === "string") && isReference(value)) {
+            (out as any)[key] = String(value).trim();
+            return;
+        }
         if (sectionKind) {
             const v = String(value).trim();
-            const n = Number(v.replace(/px$/, ""));
-            if (sectionKind === "size" && v !== "" && isFinite(n) && n >= 0) {
+            const n = v === "" ? NaN : toPixels(v);
+            if (sectionKind === "size" && n !== null && isFinite(n) && n >= 0) {
                 (out as any)[key] = Math.round(n);
             } else if (sectionKind === "color" && isColor(v)) {
                 (out as any)[key] = v;
@@ -255,14 +272,40 @@ export function withDefaults(stored: Partial<Settings> | undefined): Settings {
         if (typeof def === "boolean") {
             (out as any)[key] = value === true || value === "true";
         } else if (typeof def === "number") {
-            const n = Number(value);
-            if (isFinite(n) && n >= 0) {
+            const n = toPixels(value);
+            if (n !== null && isFinite(n) && n >= 0) {
                 (out as any)[key] = Math.round(n);
             }
         } else if (Array.isArray(def)) {
             (out as any)[key] = ([] as unknown[]).concat(value).map(String).filter(Boolean);
         } else if (isColor(value)) {
             (out as any)[key] = value.trim();
+        }
+    });
+    return out;
+}
+
+/**
+ * The settings with their references replaced by the values (values: by reference as written,
+ * ${namespace:key}; a reference without a value falls back to the default).
+ */
+export function resolveReferences(settings: Settings, values: Record<string, string>): Settings {
+    const out: Record<string, unknown> = { ...settings };
+    Object.keys(out).forEach((key) => {
+        if (isReference(out[key])) {
+            out[key] = replaceReferences(String(out[key]), values);
+        }
+    });
+    return withDefaults(out as Partial<Settings>);
+}
+
+/** The references the settings hold. */
+export function settingsReferences(settings: Settings): string[] {
+    const out: string[] = [];
+    Object.keys(settings).forEach((key) => {
+        const v = (settings as any)[key];
+        if (typeof v === "string") {
+            parseReferences(v).forEach((r) => out.indexOf(r.raw) < 0 && out.push(r.raw));
         }
     });
     return out;
@@ -393,7 +436,10 @@ export function loadSettings(force?: boolean): Promise<Settings | null> {
     if (loading && !force) {
         return loading;
     }
-    loading = fetch(config.settingsUrl, { credentials: "same-origin", headers: { Accept: "application/json" } })
+    const page = pagePath();
+    const url = page ? config.settingsUrl + (config.settingsUrl.indexOf("?") < 0 ? "?" : "&") + "path=" + encodeURIComponent(page)
+        : config.settingsUrl;
+    loading = fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } })
         .then((res) => {
             if (!res.ok) {
                 throw new Error("HTTP " + res.status);

@@ -19,10 +19,20 @@ public final class SettingsStore {
     private SettingsStore() {
     }
 
-    /** The stored settings (empty when nothing was saved or the user cannot read them). */
+    /** The stored global settings (empty when nothing was saved or the user cannot read them). */
     public static Map<String, Object> read(ResourceResolver resolver) {
-        Resource r = resolver.getResource(PATH);
+        return read(resolver, PATH);
+    }
+
+    /** The settings stored at a path (the global ones, or a site's). */
+    public static Map<String, Object> read(ResourceResolver resolver, String path) {
+        Resource r = resolver.getResource(path);
         return Settings.read(r == null ? null : r.getValueMap());
+    }
+
+    /** True when settings were saved at the path. */
+    public static boolean exists(ResourceResolver resolver, String path) {
+        return resolver.getResource(path) != null;
     }
 
     /** The editor rules for these settings, with component groups resolved to resource types. */
@@ -41,6 +51,11 @@ public final class SettingsStore {
      * @throws PersistenceException     the user cannot write the settings
      */
     public static void save(ResourceResolver resolver, Map<String, String[]> params) throws PersistenceException {
+        save(resolver, PATH, params);
+    }
+
+    /** Save settings at a path (the global ones, or a site's: its parent is created as needed). */
+    public static void save(ResourceResolver resolver, String path, Map<String, String[]> params) throws PersistenceException {
         Map<String, Object> set = new HashMap<>();
         for (Map.Entry<String, Settings.Kind> e : Settings.KEYS.entrySet()) {
             String[] values = params.get(e.getKey());
@@ -51,11 +66,15 @@ public final class SettingsStore {
                 set.put(e.getKey(), Settings.parse(e.getKey(), e.getValue(), values));
             }
         }
-        Map<String, Object> folder = Collections.singletonMap("jcr:primaryType", (Object) "sling:Folder");
-        Resource parent = ResourceUtil.getOrCreateResource(resolver, PATH.substring(0, PATH.lastIndexOf('/')), folder, "sling:Folder", false);
-        Resource node = parent.getChild("settings");
+        String parentPath = path.substring(0, path.lastIndexOf('/'));
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        // the global settings sit in a folder; a site's in its settings/touch-widget-ui node
+        Map<String, Object> parentType = Collections.singletonMap("jcr:primaryType",
+                (Object) (PATH.equals(path) ? "sling:Folder" : "nt:unstructured"));
+        Resource parent = ResourceUtil.getOrCreateResource(resolver, parentPath, parentType, "sling:Folder", false);
+        Resource node = parent.getChild(name);
         if (node == null) {
-            node = resolver.create(parent, "settings", Collections.singletonMap("jcr:primaryType", (Object) "nt:unstructured"));
+            node = resolver.create(parent, name, Collections.singletonMap("jcr:primaryType", (Object) "nt:unstructured"));
         }
         ModifiableValueMap props = node.adaptTo(ModifiableValueMap.class);
         if (props == null) {
@@ -71,9 +90,14 @@ public final class SettingsStore {
         resolver.commit();
     }
 
-    /** Delete every stored setting. */
+    /** Delete every stored global setting. */
     public static void reset(ResourceResolver resolver) throws PersistenceException {
-        Resource r = resolver.getResource(PATH);
+        reset(resolver, PATH);
+    }
+
+    /** Delete the settings stored at a path. */
+    public static void reset(ResourceResolver resolver, String path) throws PersistenceException {
+        Resource r = resolver.getResource(path);
         if (r != null) {
             resolver.delete(r);
             resolver.commit();

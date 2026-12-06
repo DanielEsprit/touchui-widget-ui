@@ -8,7 +8,11 @@ a nicer dialog to the page editor:
 - resizable dialogs that remember their size per component
 - a header that lays out Cancel/Done, the icons and the search box the same way in floating and fullscreen mode
 - a settings console under **Tools > Touch X Widget - UI**: theme colours and spacing, the features, an on/off switch,
-  and which components (by resource type or component group) get the new dialog, with a live preview
+  and which components (by resource type or component group) get the new dialog, with a live preview; globally or
+  per site configuration
+- design tokens: versioned token libraries (DTCG import and export, diffs, comparison), chosen per site in the
+  Configuration Browser, inserted into dialog fields as `${design:token.path}` and replaced with their values when
+  pages render
 
 It works for any component. The markup it builds is what Granite renders on the server, so the editor's
 own dialog code (validation, submit, multifield, RTE, pickers, show/hide) runs unchanged.
@@ -19,9 +23,9 @@ Targets AEM 6.5 (Adobe Managed Services / on-prem). Java 11.
 
 | Module      | Artifact                     | What it is |
 |-------------|------------------------------|------------|
-| `frontend`  | `touch-widget-ui.frontend`   | TypeScript + Vite + Tailwind v4 source. Builds `dist/touch-widget-ui.js` (the library, JS and CSS together) and `dist/touch-widget-ui-config.js` (the settings console). |
-| `core`      | `touch-widget-ui.core`       | OSGi bundle: the dialog resolver servlet (`.twu.json`) and the settings servlet (`/bin/touch-widget-ui/*`). |
-| `ui.apps`   | `touch-widget-ui.ui.apps`    | Content package: the clientlibs and the settings console page under `/apps/touch-widget-ui`, and the Tools navigation entry. |
+| `frontend`  | `touch-widget-ui.frontend`   | TypeScript + Vite + Tailwind v4 source. Builds `dist/touch-widget-ui.js` (the library, JS and CSS together), `dist/touch-widget-ui-config.js` (the settings console) and `dist/touch-widget-ui-tokens.js` (the design tokens console). |
+| `core`      | `touch-widget-ui.core`       | OSGi bundle: the dialog resolver servlet (`.twu.json`), the settings and design token servlets (`/bin/touch-widget-ui/*`) and the design token request filter. |
+| `ui.apps`   | `touch-widget-ui.ui.apps`    | Content package: the clientlibs and the console pages under `/apps/touch-widget-ui`, the Tools navigation entries and the Configuration Browser overlay. |
 | `all`       | `touch-widget-ui.all`        | Container package with the two above. **This is what projects depend on.** |
 
 ```
@@ -29,22 +33,27 @@ frontend/src/
   index.ts            bundle entry: publishes window.TouchWidgetUI, injects the CSS, installs the hook and features
   core/               namespace + config, util, render Context, data loading, server fallback, clientlibs, pickers
   widgets/            one renderer per sling:resourceType (37), registered on import
-  features/           search.ts, resize.ts, header.ts
+  features/           search.ts, resize.ts, header.ts, contextmenu.ts ("Insert value from context")
   editor/hook.ts      jQuery transport that answers the editor's dialog request with client-rendered HTML
   core/settings.ts    central settings: defaults, loading, theme CSS, component rules
+  core/tokens.ts      design token references: syntax, resolving, loading a page's tokens
   config/             the Tools settings console (app.ts, its stylesheet and the preview's sample dialog)
+  tokens/             the Tools design tokens console (app.ts, tokens.css)
   styles/             index.css (Tailwind setup + tokens), cards.css (Coral overrides), search.css, resize.css
 frontend/test/        vitest (jsdom): util, render conditions, data loading, editor hook, settings, search, a full render of a real dialog
 core/src/main/java/com/touchwidgetui/core/
   servlets/DialogModelServlet.java   GET <dialog>.twu.json<content>
   servlets/SettingsServlet.java      GET/POST /bin/touch-widget-ui/config.json, GET /bin/touch-widget-ui/components.json
+  servlets/DesignTokensServlet.java  GET/POST /bin/touch-widget-ui/design-tokens.json and /bin/touch-widget-ui/site.json
   settings/                          the settings (validation, storage) and the component index
+  tokens/                            DTCG parsing and diffs, the library store, site configuration, the resolver cache, the request filter
   dialog/DialogResolver.java         writes the resolved dialog JSON
   dialog/DispatchingEvaluator.java   runs render conditions and datasources the way Granite does
 ui.apps/src/main/content/jcr_root/apps/
-  touch-widget-ui/clientlibs/        touch-widget-ui (library), editor-hook, config (console)
-  touch-widget-ui/content/config     the console page (Granite shell page)
-  cq/core/content/nav/tools/touch-widget-ui   the Tools navigation entry
+  touch-widget-ui/clientlibs/        touch-widget-ui (library), editor-hook, config and tokens (consoles), confbrowser
+  touch-widget-ui/content/           config and design-tokens: the console pages (Granite shell pages)
+  cq/core/content/nav/tools/touch-widget-ui   the Tools navigation entries
+  granite/configurations/content/edit         Configuration Browser > Properties: the Touch X Widget - UI section
 ```
 
 ## Build
@@ -109,8 +118,17 @@ to be upgraded by the editor's own copy of Coral. The page editor already loads 
 ## Settings console (Tools > Touch X Widget - UI)
 
 `/aem/start.html` > **Tools** > **Touch X Widget - UI** > **Dialog Settings** opens
-`/apps/touch-widget-ui/content/config.html`. It edits one set of settings for the whole instance, stored at
-`/conf/touch-widget-ui/settings`:
+`/apps/touch-widget-ui/content/config.html`. The **Settings for** picker at the top chooses what it edits:
+
+- **Global (all sites)**: stored at `/conf/touch-widget-ui/settings`.
+- **A site configuration** (`?conf=/conf/mysite`): that configuration's own settings, stored at
+  `/conf/mysite/settings/touch-widget-ui/dialog`. Until it has some, the global ones are shown as a starting point;
+  saving creates them and switches them on. **Reset** deletes them.
+
+Which settings a page gets: its site configuration's (`cq:conf` on the page or an ancestor), when the
+configuration's **Dialog settings for this configuration** switch is on in the Configuration Browser (see
+[Design tokens](#design-tokens)) and it has some; otherwise the global ones. The page editor asks for them with
+`config.json?path=<page>`.
 
 | Section           | Settings |
 |-------------------|----------|
@@ -178,8 +196,108 @@ POST /bin/touch-widget-ui/config.json      one form parameter per setting (empty
 GET  /bin/touch-widget-ui/components.json  {"components": [{resourceType, title, group, hasDialog}], "groups": [...]}
 ```
 
-Colours must be hex, `rgb()`/`rgba()` or `hsl()`/`hsla()`, and sizes whole pixels from 0 to 4000. Anything else is
-rejected, because the values end up in a stylesheet.
+Colours must be hex, `rgb()`/`rgba()` or `hsl()`/`hsla()`, and sizes whole pixels from 0 to 4000, or a whole
+design token reference (`${design:token.color.brand.primary}`). Anything else is rejected, because the values end up
+in a stylesheet. A reference is stored as it is; the page editor receives the token's value (the request filter
+fills it in for `config.json?path=`), and the console shows the value under the field and in the preview.
+
+```
+GET  /bin/touch-widget-ui/config.json?conf=/conf/mysite   a configuration's settings, references kept ("own": false = the global ones)
+GET  /bin/touch-widget-ui/config.json?path=/content/...   the settings a page uses, references replaced
+POST /bin/touch-widget-ui/config.json?conf=/conf/mysite   save a configuration's settings (switches them on); reset=true deletes them
+```
+
+## Design tokens
+
+**Tools > Touch X Widget - UI > Design Tokens** (`/apps/touch-widget-ui/content/design-tokens.html`) manages
+design token libraries. Each library has numbered versions; each version is one
+[DTCG](https://tr.designtokens.org/format/) document, stored at
+`/conf/touch-widget-ui/design-tokens/<library>/v<n>` (property `tokens`, plus who created and last saved it).
+
+- **Libraries**: create one empty or from a DTCG file (`.tokens.json`); edit its title and description; delete it.
+- **Tokens**: the open version as a tree of groups and tokens, with a filter (name, value or type). A token shows
+  its resolved value (aliases such as `{color.brand.primary}` followed, composite values such as
+  `{"value": 16, "unit": "px"}` written as CSS), what is stored, and its reference, ready to copy. Every version is
+  editable: add, change, rename and delete tokens, then **Save version**.
+- **New version**: a copy of any version, or **by import**: choose a DTCG file, and the changes from the version it
+  replaces (added, changed, removed, unchanged) are shown before it is created.
+- **Compare**: any two versions of any libraries, token by token, filterable by kind and text.
+- **Export** downloads a version as a DTCG file.
+
+### Per site: the Configuration Browser
+
+**Tools > General > Configuration Browser** > a configuration > **Properties**
+(`/libs/granite/configurations/content/edit.html/conf/mysite`) has a **Touch X Widget - UI** section (an overlay
+in `/apps/granite/configurations/content/edit`):
+
+| Field | Stored in `/conf/mysite/settings/touch-widget-ui` |
+|-------|----------------------------------------------------|
+| Design token library | `designTokenLibrary` |
+| Design token version: **Latest** (follows new versions) or a fixed one | `designTokenVersion` |
+| Dialog settings for this configuration: **Own** or **Global** | `dialogSettings` |
+
+The section fills itself from `/bin/touch-widget-ui/site.json?conf=` (the libraries and versions there are) and
+saves there when the properties are saved.
+
+### Using tokens: "Insert value from context"
+
+In a component dialog, right-click a text field (Shift + right-click for the browser's own menu; or
+Ctrl/Cmd + Shift + Space) > **Insert value from context** > **Design tokens**: the tokens of the page's site,
+filterable. Design tokens are one *value context*; see [Value contexts](#value-contexts-your-own-values-in-fields) for
+adding your own. Choosing one inserts its reference at the caret:
+
+```
+${design:token.forms.title.padding}
+```
+
+The reference is what is saved. While a field that holds references is not being edited, the field itself shows
+the tokens' values, highlighted as links (`Brand ■ #1d4ed8 / pad 16px`); a reference to a token the site's library
+does not have shows in red. Hovering a value shows its reference (`${design:token.forms.title.padding}`); clicking
+it opens the menu at that token, marked *current*, and the token chosen replaces that reference. Clicking anywhere
+else in the field edits the text, with the references. The settings console's colour and size fields work the same
+way, with the configuration's tokens.
+
+### Rendering: the request filter
+
+`ContextValueFilter` replaces references (`${namespace:key}`, of every value context) with their values for the
+page in:
+
+- page and component HTML (`/content/**.html`), HTML-escaped,
+- Sling Model exports (`/content/**.model.json`), JSON-escaped,
+- the page editor's settings (`/bin/touch-widget-ui/config.json?path=`).
+
+Plain JSON (`.json`, `.infinity.json`) is left alone, so dialogs load the references, not the values. A reference
+with no value (a token the library does not have) stays as it is. Values are cached per library version and cleared when a
+library or a site configuration changes.
+
+```
+GET  /bin/touch-widget-ui/design-tokens.json                          the libraries and their versions
+GET  /bin/touch-widget-ui/design-tokens.json?library=brand&version=v2 a version: DTCG document and resolved items (download=true: the file)
+GET  /bin/touch-widget-ui/design-tokens.json?path=/content/...        the tokens a page uses (or ?conf=)
+GET  /bin/touch-widget-ui/design-tokens.json?from=brand@v1&to=other   compare (a version name, or nothing for the latest)
+POST /bin/touch-widget-ui/design-tokens.json  action=createLibrary|updateLibrary|createVersion|saveVersion|previewImport|deleteVersion|deleteLibrary
+GET  /bin/touch-widget-ui/site.json[?conf=]                           the configurations, or one with the libraries
+POST /bin/touch-widget-ui/site.json   conf, designTokenLibrary, designTokenVersion, dialogSettings
+```
+
+Reading needs read access to `/conf`; changing libraries or site configurations needs write access there.
+
+## Value contexts: your own values in fields
+
+The insert menu, the values shown over the fields and the request filter are not specific to design tokens. They
+work with any **value context**: an OSGi service implementing `com.touchwidgetui.core.context.ValueContext` (exported
+by the core bundle). A context has a namespace (`${contact:phone}`), lists what authors can insert for a page, and
+gives the values when the page is rendered. Design tokens are the context `design` (`DesignTokenContext`).
+`PageValueContext` (namespace `page`, off until it has an OSGi configuration) is an example to copy.
+
+- Guide, pattern and API: [docs/value-contexts.md](docs/value-contexts.md)
+- The layers, drawn: [docs/value-contexts-layers.pdf](docs/value-contexts-layers.pdf)
+
+```
+GET /bin/touch-widget-ui/context.json[?path=]                       the contexts (with path: active for it or not)
+GET /bin/touch-widget-ui/context.json?namespace=design&path=...     what one context offers for a page
+GET /bin/touch-widget-ui/context.json?path=...&ref=${ns:key}...     the values of references
+```
 
 ## Configuration in code
 
@@ -264,7 +382,8 @@ TouchWidgetUI.register("myproject/components/form/colorswatch", async (node, ctx
 });
 ```
 
-Other entry points: `settings` (`load`, `apply`, `current`, `applyTheme`, `themeCss`, `withDefaults`, `editorRules`, `defaults`),
+Other entry points: `contextMenu.register(...)` (a value context in the browser, see
+[docs/value-contexts.md](docs/value-contexts.md)), `references`, `contexts`, `settings` (`load`, `apply`, `current`, `applyTheme`, `themeCss`, `withDefaults`, `editorRules`, `defaults`),
 `renderDialog({ dialogPath, contentPath, resourceType })`,
 `renderDialogFromJson(dialogJson, contentJson, opts)`, `data.clearCache()`, and the `DialogSearch` and
 `DialogResize` classes (`form.twuSearch` and `form.twuResize` on each dialog).

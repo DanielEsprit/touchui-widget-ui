@@ -12,6 +12,10 @@
 import type { TouchWidgetUIApi } from "../index";
 import type { Settings, SettingsPayload, ThemeSettings } from "../core/settings";
 import type { DialogNode } from "../core/types";
+import { loadTokens } from "../core/tokens";
+import { isContextReference as isReference, parseReferences, replaceReferences } from "../core/references";
+import { resolveValues } from "../core/contexts";
+import { settingsReferences } from "../core/settings";
 import previewDialog from "./preview-dialog.json";
 import previewContent from "./preview-content.json";
 import css from "./config.css?inline";
@@ -26,6 +30,18 @@ interface Component {
 type ListKey = "includeTypes" | "excludeTypes" | "includeGroups" | "excludeGroups";
 
 const CONFIG_URL = "/bin/touch-widget-ui/config.json";
+const SITE_URL = "/bin/touch-widget-ui/site.json";
+const TOKENS_CONSOLE = "/apps/touch-widget-ui/content/design-tokens.html";
+const CONF_BROWSER = "/libs/granite/configurations/content/edit.html";
+
+interface Container {
+    path: string;
+    title: string;
+    designTokenLibrary: string;
+    designTokenVersion: string;
+    dialogSettings: boolean;
+    ownDialogSettings: boolean;
+}
 const COMPONENTS_URL = "/bin/touch-widget-ui/components.json";
 const CSRF_URL = "/libs/granite/csrf/token.json";
 const SAMPLE = "sample";
@@ -345,8 +361,24 @@ class ConfigApp {
     /** The part of the preview under the pointer. */
     private hovered: { part: Part; el: Element } | null = null;
     private path = "/conf/touch-widget-ui/settings";
+    /** The configuration whose settings are edited (/conf/mysite), or null for the global settings. */
+    private readonly conf: string | null = (new URLSearchParams(location.search).get("conf") || "").replace(/\/+$/, "") || null;
+    private payload: SettingsPayload | null = null;
+    private containers: Container[] = [];
+    /** The values of the references the settings hold (by reference), for the preview. */
+    private values: Record<string, string> = {};
+    private tokenSource = "";
 
     constructor(private readonly root: HTMLElement) {}
+
+    private configUrl(): string {
+        return CONFIG_URL + (this.conf ? "?conf=" + encodeURIComponent(this.conf) : "");
+    }
+
+    /** The settings with their token references replaced: what the preview shows. */
+    private effective(): Settings {
+        return api().settings.resolveReferences(this.settings, this.values);
+    }
 
     async start(): Promise<void> {
         const style = document.createElement("style");
@@ -357,12 +389,18 @@ class ConfigApp {
         this.root.innerHTML = "<div class='twu-Config-loading'><coral-wait size='L' centered></coral-wait></div>";
         let payload: SettingsPayload;
         try {
-            const [config, components] = await Promise.all([
-                getJson<SettingsPayload>(CONFIG_URL),
-                getJson<{ components: Component[] }>(COMPONENTS_URL)
+            const [config, components, sites, tokens] = await Promise.all([
+                getJson<SettingsPayload>(this.configUrl()),
+                getJson<{ components: Component[] }>(COMPONENTS_URL),
+                getJson<{ containers: Container[] }>(SITE_URL).catch(() => ({ containers: [] as Container[] })),
+                this.conf ? loadTokens(this.conf) : Promise.resolve(null)
             ]);
             payload = config;
             this.components = components.components || [];
+            this.containers = sites.containers || [];
+            if (tokens) {
+                this.tokenSource = tokens.library ? (tokens.libraryTitle || tokens.library) + (tokens.version ? " " + tokens.version.name : "") : "";
+            }
         } catch (err) {
             this.root.innerHTML = "<coral-alert variant='error'><coral-alert-header>Settings not available</coral-alert-header>" +
                 "<coral-alert-content>" + esc((err as Error).message) + ". Is the touch-widget-ui core bundle installed and active?" +
@@ -374,9 +412,12 @@ class ConfigApp {
                 (this.groups[c.group] = this.groups[c.group] || []).push(c.resourceType);
             }
         });
-        this.settings = api().settings.withDefaults(payload.settings);
+        this.settings = api().settings.withDefaults(payload.settings, true);
+        await this.loadValues();
         this.saved = JSON.stringify(this.settings);
         this.path = payload.path || this.path;
+        this.payload = payload;
+        this.root.setAttribute("data-twu-tokens", this.conf || "on");
         this.build();
         this.bindActions();
         window.addEventListener("beforeunload", (e) => {
@@ -403,13 +444,13 @@ class ConfigApp {
         const S = api().settings;
         const colorField = (key: string, label: string, value: unknown, placeholder: unknown) =>
             "<label class='twu-Config-field'><span class='twu-Config-label'>" + esc(label) + "</span>" +
-            "<span class='twu-Config-color'><input type='color' data-color='" + key + "' value='" +
+            "<span class='twu-Config-color' data-twu-tokens-replace><input type='color' data-color='" + key + "' value='" +
             esc(this.hex(String(value === "" ? placeholder : value))) + "' aria-label='" + esc(label) + " picker'>" +
             "<input is='coral-textfield' class='twu-Config-colorText' data-key='" + key + "' value='" + esc(value) + "'" +
             " placeholder='" + esc(placeholder) + "' aria-label='" + esc(label) + "'></span></label>";
         const sizeField = (key: string, label: string, value: unknown, placeholder: unknown) =>
             "<label class='twu-Config-field'><span class='twu-Config-label'>" + esc(label) + "</span>" +
-            "<span class='twu-Config-size'><input is='coral-textfield' type='number' min='0' max='4000' step='1' data-key='" + key + "'" +
+            "<span class='twu-Config-size' data-twu-tokens-replace><input is='coral-textfield' inputmode='decimal' data-key='" + key + "'" +
             " value='" + esc(value) + "' placeholder='" + esc(placeholder) + "' aria-label='" + esc(label) + "'><span>px</span></span></label>";
         const grid = (fields: string[]) => "<div class='twu-Config-grid'>" + fields.join("") + "</div>";
 
@@ -481,7 +522,8 @@ class ConfigApp {
 
         this.root.innerHTML =
             "<div class='twu-Config'>" +
-            "<div class='twu-Config-form'>" +
+            "<div class='twu-Config-form'" + (this.conf ? "" : " data-twu-values='off'") + ">" +
+            this.scopeBar() +
             "<div class='twu-Config-status'><span class='twu-Config-dirty' hidden>Unsaved changes</span>" +
             "<span class='twu-Config-path'>Stored in " + esc(this.path) + "</span></div>" +
             section("general", "General", "", general) +
@@ -505,11 +547,95 @@ class ConfigApp {
         this.bindSections();
         this.guardPreview();
         this.bindPreviewParts();
+        this.bindScope();
         this.refreshSections();
-        api().settings.applyTheme(this.settings);
+        this.refreshReferences();
+        api().settings.applyTheme(this.effective());
         this.updateMatches();
         this.renderPreview();
         new ResizeObserver(() => this.fitPreview()).observe(this.stage);
+    }
+
+    /** Which settings: the global ones or a configuration's (Configuration Browser), and what that means. */
+    private scopeBar(): string {
+        const p = this.payload;
+        const options = "<coral-select-item value=''" + (this.conf ? "" : " selected") + ">Global (all sites)</coral-select-item>" +
+            this.containers.map((c) => "<coral-select-item value='" + esc(c.path) + "'" + (c.path === this.conf ? " selected" : "") + ">" +
+                esc((c.title || c.path) + " - " + c.path + (c.ownDialogSettings ? (c.dialogSettings ? " (own settings)" : " (own settings, off)") : "")) +
+                "</coral-select-item>").join("");
+        let note = "";
+        if (!this.conf) {
+            note = "Every site uses these, except sites whose configuration has its own dialog settings switched on. " +
+                "Colours and sizes may be design token references; pages fill in their site's token values.";
+        } else if (p && !p.own) {
+            note = "This configuration has no dialog settings of its own: the global settings are shown as a starting point. " +
+                "Saving creates them for " + this.conf + " and switches them on.";
+        } else if (p && p.site && !p.site.dialogSettings) {
+            note = "Switched off in the Configuration Browser: pages of this site use the global settings. Saving switches them on.";
+        } else {
+            note = "Pages whose configuration is " + this.conf + " use these settings.";
+        }
+        const tokens = this.conf
+            ? (this.tokenSource ? "Design tokens: " + this.tokenSource + ". Right-click a colour or size field to insert one."
+                : "No design token library is chosen for this configuration.")
+            : "";
+        return "<div class='twu-Config-scope'><label class='twu-Config-scopeLabel'>Settings for" +
+            "<coral-select class='twu-Config-scopeSelect' aria-label='Configuration'>" + options + "</coral-select></label>" +
+            "<p class='twu-Config-help'>" + esc(note) + "</p>" +
+            (tokens ? "<p class='twu-Config-help'>" + esc(tokens) + "</p>" : "") +
+            (this.conf ? "<p class='twu-Config-scopeLinks'><a href='" + esc(CONF_BROWSER + this.conf) + "' target='_blank'>Configuration properties</a>" +
+                " · <a href='" + TOKENS_CONSOLE + "' target='_blank'>Design tokens</a></p>" : "") + "</div>";
+    }
+
+    private bindScope(): void {
+        const select = this.root.querySelector<HTMLElement>(".twu-Config-scopeSelect");
+        select?.addEventListener("change", () => {
+            const value = (select as any).value || "";
+            if (value === (this.conf || "")) {
+                return;
+            }
+            if (this.dirty() && !w.confirm("Leave without saving your changes?")) {
+                (select as any).value = this.conf || "";
+                return;
+            }
+            this.saved = JSON.stringify(this.settings); // no unload prompt
+            location.search = value ? "?conf=" + encodeURIComponent(value) : "";
+        });
+    }
+
+    /** The values of the references the settings hold, for this configuration (none for the global settings). */
+    private loadValues(): Promise<void> {
+        const refs = settingsReferences(this.settings).filter((r) => !(r in this.values));
+        if (!this.conf || !refs.length) {
+            return Promise.resolve();
+        }
+        return resolveValues(this.conf, refs).then((v) => { Object.assign(this.values, v); });
+    }
+
+    /**
+     * The values of colours and sizes that are references. For a configuration they show in
+     * the field itself (the main bundle's overlay: the value as a link to the token); the global
+     * settings have no tokens of their own, so a note says the value comes from each site.
+     */
+    private refreshReferences(): void {
+        this.root.querySelectorAll<HTMLInputElement>(".twu-Config-form input[data-key]").forEach((input) => {
+            if (this.conf) {
+                api().contextMenu.showValues(input);
+                return;
+            }
+            const field = input.closest(".twu-Config-field");
+            let note = field ? field.querySelector<HTMLElement>(".twu-Config-ref") : null;
+            if (!parseReferences(input.value).length) {
+                note?.remove();
+                return;
+            }
+            if (!note && field) {
+                note = document.createElement("span");
+                note.className = "twu-Config-ref";
+                note.textContent = "Resolved per site";
+                field.appendChild(note);
+            }
+        });
     }
 
     private switchRow(key: keyof Settings, label: string, help: string): string {
@@ -520,7 +646,10 @@ class ConfigApp {
 
     /** #rgb / #rrggbb for the colour picker (it cannot show rgba() or 8-digit hex). */
     private hex(value: string): string {
-        const v = String(value || "").trim();
+        let v = String(value || "").trim();
+        if (isReference(v)) {
+            v = replaceReferences(v, this.values).trim();
+        }
         if (/^#[0-9a-f]{6}$/i.test(v)) {
             return v;
         }
@@ -557,7 +686,9 @@ class ConfigApp {
                 const key = input.getAttribute("data-key") as keyof ThemeSettings;
                 this.setValue(key, input.value, input);
                 const picker = root.querySelector<HTMLInputElement>("input[data-color='" + key + "']");
-                if (picker && input.value.trim() && api().settings.withDefaults({ [key]: input.value } as any)[key] === input.value.trim()) {
+                const text: string = input.value;
+                if (picker && input.value.trim() && (isReference(text) ||
+                    api().settings.withDefaults({ [key]: input.value } as any)[key] === input.value.trim())) {
                     picker.value = this.hex(input.value);
                 }
             });
@@ -585,8 +716,9 @@ class ConfigApp {
         const S = api().settings;
         const def = (S.defaults as any)[key];
         const size = S.kindOf(key) === "size";
-        const parsed = (S.withDefaults({ [key]: value } as any) as any)[key];
-        const valid = value === "" || (size ? /^\d+(\.\d+)?$/.test(value) : parsed === value);
+        const reference = isReference(value);
+        const parsed = reference ? value : (S.withDefaults({ [key]: value } as any) as any)[key];
+        const valid = value === "" || reference || (size ? /^\d+(\.\d+)?(px)?$/.test(value) : parsed === value);
         input.classList.toggle("is-invalid", !valid);
         if (!valid) {
             return;
@@ -596,8 +728,13 @@ class ConfigApp {
     }
 
     private changed(what: "theme" | "features" | "rules"): void {
-        api().settings.applyTheme(this.settings);
+        api().settings.applyTheme(this.effective());
+        if (this.conf && settingsReferences(this.settings).some((r) => !(r in this.values))) {
+            // a reference just inserted or typed: its value, then the preview again
+            this.loadValues().then(() => api().settings.applyTheme(this.effective()));
+        }
         this.refreshSections();
+        this.refreshReferences();
         if (what === "features") {
             this.renderPreview();
         } else if (what === "rules") {
@@ -693,6 +830,7 @@ class ConfigApp {
     private refreshSections(): void {
         const S = api().settings;
         const s = this.settings;
+        const resolved = this.effective();
         (Object.keys(SECTIONS) as SectionId[]).forEach((id) => {
             let set = 0;
             this.sectionKeys(id).forEach((key) => {
@@ -701,7 +839,7 @@ class ConfigApp {
                 if (own !== "") {
                     set++;
                 }
-                const inherited = S.sections.inherited(s, id, name as any);
+                const inherited = S.sections.inherited(resolved, id, name as any);
                 const input = this.root.querySelector<HTMLInputElement>("input[data-key='" + key + "']");
                 if (input) {
                     input.placeholder = String(inherited);
@@ -1214,7 +1352,7 @@ class ConfigApp {
 
     private async post(body: URLSearchParams): Promise<SettingsPayload> {
         const token = await getJson<{ token: string }>(CSRF_URL).then((t) => t.token, () => "");
-        const res = await fetch(CONFIG_URL, {
+        const res = await fetch(this.configUrl(), {
             method: "POST",
             credentials: "same-origin",
             headers: { "CSRF-Token": token, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", Accept: "application/json" },
@@ -1257,10 +1395,17 @@ class ConfigApp {
         }
         try {
             const payload = await this.post(this.body());
-            this.settings = api().settings.withDefaults(payload.settings);
+            const created = !!this.conf && !(this.payload && this.payload.own && this.payload.site && this.payload.site.dialogSettings);
+            this.settings = api().settings.withDefaults(payload.settings, true);
+        await this.loadValues();
             this.saved = JSON.stringify(this.settings);
+            this.payload = payload;
+            if (created) {
+                this.build();
+            }
             this.updateDirty();
-            notify("Settings saved. Editors get them the next time they open the page editor.", "success");
+            notify((this.conf ? "Settings saved for " + this.conf + "." : "Settings saved.") +
+                " Editors get them the next time they open the page editor.", "success");
         } catch (err) {
             notify("Could not save: " + (err as Error).message, "error");
         }
@@ -1270,21 +1415,26 @@ class ConfigApp {
         const doReset = async () => {
             try {
                 const payload = await this.post(new URLSearchParams({ reset: "true" }));
-                this.settings = api().settings.withDefaults(payload.settings);
+                this.settings = api().settings.withDefaults(payload.settings, true);
+        await this.loadValues();
                 this.saved = JSON.stringify(this.settings);
+                this.payload = payload;
                 this.build();
-                notify("Settings reset to the defaults.", "success");
+                notify(this.conf ? "Deleted the settings of " + this.conf + ": its pages use the global settings." : "Settings reset to the defaults.", "success");
             } catch (err) {
                 notify("Could not reset: " + (err as Error).message, "error");
             }
         };
+        const text = this.conf
+            ? "Delete the dialog settings of " + this.conf + "? Its pages go back to the global settings."
+            : "Delete the saved settings and go back to the defaults?";
         const ui = foundationUi();
         if (ui && ui.prompt) {
-            ui.prompt("Reset settings", "Delete the saved settings and go back to the defaults?", "warning", [
+            ui.prompt("Reset settings", text, "warning", [
                 { text: "Cancel" },
                 { text: "Reset", warning: true, handler: doReset }
             ]);
-        } else if (w.confirm("Delete the saved settings and go back to the defaults?")) {
+        } else if (w.confirm(text)) {
             doReset();
         }
     }

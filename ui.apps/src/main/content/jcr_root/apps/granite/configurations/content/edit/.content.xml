@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuration Browser > Properties (/libs/granite/configurations/content/edit.html/conf/<site>),
+    overlaid (Sling Resource Merger) to add a "Touch X Widget - UI" section: the design token
+    library and version the site's pages use, and whether the site has its own dialog settings.
+
+    The page's own form posts to <conf>.updateconf.json, which only knows its own fields, so these
+    fields have no name: the "touch-widget-ui.confbrowser" clientlib fills them from
+    /bin/touch-widget-ui/site.json?conf=<conf> and saves them there when the form is saved.
+    Stored under <conf>/settings/touch-widget-ui.
+-->
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:granite="http://www.adobe.com/jcr/granite/1.0"
+    xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="nt:unstructured">
+    <head jcr:primaryType="nt:unstructured">
+        <clientlibs
+            jcr:primaryType="nt:unstructured"
+            categories="[granite.conf.ui.edit.properties,touch-widget-ui.confbrowser]"/>
+    </head>
+    <content jcr:primaryType="nt:unstructured">
+        <items jcr:primaryType="nt:unstructured">
+            <propertiesContainer jcr:primaryType="nt:unstructured">
+                <items jcr:primaryType="nt:unstructured">
+                    <propColumn jcr:primaryType="nt:unstructured">
+                        <items jcr:primaryType="nt:unstructured">
+                            <touchWidgetUi
+                                jcr:primaryType="nt:unstructured"
+                                sling:orderBefore="actions"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/fieldset"
+                                granite:id="twu-confbrowser"
+                                jcr:title="Touch X Widget - UI">
+                                <items jcr:primaryType="nt:unstructured">
+                                    <library
+                                        jcr:primaryType="nt:unstructured"
+                                        sling:resourceType="granite/ui/components/coral/foundation/form/select"
+                                        granite:id="twu-confbrowser-library"
+                                        fieldLabel="Design token library"
+                                        fieldDescription="The design tokens this site's pages and dialogs use: token references in content are replaced with their values.">
+                                        <items jcr:primaryType="nt:unstructured">
+                                            <none
+                                                jcr:primaryType="nt:unstructured"
+                                                text="None"
+                                                value=""/>
+                                        </items>
+                                    </library>
+                                    <version
+                                        jcr:primaryType="nt:unstructured"
+                                        sling:resourceType="granite/ui/components/coral/foundation/form/select"
+                                        granite:id="twu-confbrowser-version"
+                                        fieldLabel="Design token version"
+                                        fieldDescription="Latest follows new versions of the library; a fixed version stays as it is.">
+                                        <items jcr:primaryType="nt:unstructured">
+                                            <latest
+                                                jcr:primaryType="nt:unstructured"
+                                                text="Latest"
+                                                value="latest"/>
+                                        </items>
+                                    </version>
+                                    <dialogSettings
+                                        jcr:primaryType="nt:unstructured"
+                                        sling:resourceType="granite/ui/components/coral/foundation/form/switch"
+                                        granite:id="twu-confbrowser-dialog"
+                                        fieldLabel="Dialog settings for this configuration"
+                                        fieldDescription="On: pages of this site use this configuration's own dialog theme and rules (edit them with the link below). Off: the global settings."
+                                        onText="Own"
+                                        offText="Global"/>
+                                    <links
+                                        jcr:primaryType="nt:unstructured"
+                                        sling:resourceType="granite/ui/components/coral/foundation/container"
+                                        granite:class="twu-confbrowser-links"/>
+                                </items>
+                            </touchWidgetUi>
+                        </items>
+                    </propColumn>
+                </items>
+            </propertiesContainer>
+        </items>
+    </content>
+</jcr:root>

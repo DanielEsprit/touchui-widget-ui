@@ -1,0 +1,230 @@
+/*
+ * "Insert value from context" (features/contextmenu.ts): the right-click menu, the picker with
+ * the contexts and their values, and the values shown under fields that hold references.
+ * Outside any dialog theme: the menu is appended to <body>.
+ */
+
+.twu-Ctx {
+    position: fixed;
+    z-index: 100000;
+    box-sizing: border-box;
+    font-family: adobe-clean, "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    color: #2c2c2c;
+    background: #ffffff;
+    border: 1px solid #d3d3d3;
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.twu-Ctx-menu { padding: 4px; min-width: 220px; }
+
+.twu-Ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.twu-Ctx-item:hover, .twu-Ctx-item:focus-visible { background: #e5efff; outline: none; }
+.twu-Ctx-chev { margin-left: auto; }
+.twu-Ctx-hint { padding: 4px 10px 2px; font-size: 11px; color: #8a8a8a; }
+
+.twu-Ctx-picker {
+    display: flex;
+    flex-direction: column;
+    width: min(560px, calc(100vw - 8px));
+    height: min(400px, calc(100vh - 8px));
+}
+
+.twu-Ctx-head {
+    display: flex;
+    align-items: center;
+    padding: 8px 8px 8px 12px;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.twu-Ctx-title { flex: 1; font-weight: 700; }
+.twu-Ctx-close { border: 0; background: none; padding: 4px; border-radius: 4px; cursor: pointer; color: #6e6e6e; }
+.twu-Ctx-close:hover { background: #f0f0f0; }
+.twu-Ctx-body { flex: 1; display: flex; min-height: 0; }
+
+.twu-Ctx-contexts {
+    flex: none;
+    width: 150px;
+    padding: 6px;
+    border-right: 1px solid #e6e6e6;
+    background: #fafafa;
+    border-bottom-left-radius: 6px;
+}
+
+.twu-Ctx-context {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.twu-Ctx-context:hover { background: #efefef; }
+.twu-Ctx-context.is-active { background: #e5efff; color: #0d66d0; font-weight: 600; }
+.twu-Ctx-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.twu-Ctx-intro, .twu-Ctx-empty { padding: 16px; color: #6e6e6e; list-style: none; }
+.twu-Ctx-search { padding: 8px; }
+
+.twu-Ctx-filter {
+    width: 100%;
+    box-sizing: border-box;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #b3b3b3;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.twu-Ctx-filter:focus { border-color: #1473e6; outline: none; box-shadow: 0 0 0 1px #1473e6; }
+.twu-Ctx-source { padding: 0 12px 4px; font-size: 11px; color: #6e6e6e; }
+.twu-Ctx-list { flex: 1; overflow: auto; margin: 0; padding: 0 4px 6px; list-style: none; }
+
+.twu-Ctx-group {
+    padding: 8px 8px 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+}
+
+.twu-Ctx-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.twu-Ctx-option:hover { background: #f2f2f2; }
+.twu-Ctx-option.is-active { background: #e5efff; }
+.twu-Ctx-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.twu-Ctx-value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: right;
+    font-family: "Source Code Pro", Consolas, monospace;
+    font-size: 12px;
+    color: #6e6e6e;
+}
+
+.twu-Ctx-swatch {
+    flex: none;
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+    vertical-align: middle;
+}
+
+/* over a field that holds references, while it is not being edited */
+.twu-Ctx-overlay {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    color: #2c2c2c;
+    cursor: text;
+}
+
+.twu-Ctx-overlay[hidden] { display: none; }
+.twu-Ctx-overlay.is-multiline { align-items: flex-start; overflow: auto; }
+
+.twu-Ctx-overlayText {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.twu-Ctx-overlay.is-multiline .twu-Ctx-overlayText { white-space: pre-wrap; word-break: break-word; }
+
+/* a token's value in a field: a link to the token (hover: the reference; click: the picker) */
+.twu-Ctx-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: #e5efff;
+    color: #0d4fa8;
+    font-size: 0.95em;
+    line-height: 1.5;
+    vertical-align: baseline;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.twu-Ctx-token:hover, .twu-Ctx-token:focus-visible {
+    background: #cfe0ff;
+    color: #0a3d82;
+    text-decoration-style: solid;
+    outline: none;
+    box-shadow: 0 0 0 1px #1473e6;
+}
+
+.twu-Ctx-token.is-missing { background: #fde4e4; color: #c9252d; }
+.twu-Ctx-token .twu-Ctx-swatch { width: 10px; height: 10px; }
+
+.twu-Ctx-tip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 420px;
+    padding: 6px 8px;
+    pointer-events: none;
+    background: #2c2c2c;
+    border-color: #2c2c2c;
+    color: #ffffff;
+    font-size: 11px;
+}
+
+.twu-Ctx-tip code { font-family: "Source Code Pro", Consolas, monospace; font-size: 12px; word-break: break-all; }
+.twu-Ctx-tip span { color: #c8c8c8; }
+
+/* the value the field holds now, in the picker */
+.twu-Ctx-option.is-current .twu-Ctx-label { font-weight: 700; }
+
+.twu-Ctx-current {
+    flex: none;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: #0d66d0;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}

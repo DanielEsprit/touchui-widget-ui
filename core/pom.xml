@@ -35,6 +35,8 @@
 Bundle-SymbolicName: com.touchwidgetui.core
 Bundle-Name: touch-widget-ui core
 Import-Package: javax.annotation;version=0.0.0,*
+# the value context API: other bundles implement ValueContext (see docs/value-contexts.md)
+Export-Package: com.touchwidgetui.core.context;version=1.0.0
 -noextraheaders: true
 -snapshot: SNAPSHOT
                             ]]></bnd>

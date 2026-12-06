@@ -3,4 +3,6 @@
     <filter root="/apps/touch-widget-ui"/>
     <!-- Tools navigation entry; only this node, the rest of the overlay tree is left alone -->
     <filter root="/apps/cq/core/content/nav/tools/touch-widget-ui"/>
+    <!-- Configuration Browser > Properties: the Touch X Widget - UI section (overlay) -->
+    <filter root="/apps/granite/configurations/content/edit"/>
 </workspaceFilter>

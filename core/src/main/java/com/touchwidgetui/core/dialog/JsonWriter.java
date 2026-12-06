@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
+import java.util.Map;
 
 /**
  * Small streaming JSON writer: objects, names and the value types a JCR property can hold.
@@ -91,6 +92,8 @@ public final class JsonWriter {
                     ((Calendar) value).toInstant().atZone(((Calendar) value).getTimeZone().toZoneId())));
         } else if (value instanceof Date) {
             string(((Date) value).toInstant().toString());
+        } else if (value instanceof Map) {
+            object((Map<?, ?>) value);
         } else if (value instanceof Collection) {
             array(((Collection<?>) value).toArray());
         } else if (value.getClass().isArray()) {
@@ -98,6 +101,22 @@ public final class JsonWriter {
         } else {
             string(value.toString());
         }
+    }
+
+    /** A map as an object: keys as strings, values written like value(). */
+    private void object(Map<?, ?> map) throws IOException {
+        out.write('{');
+        boolean first = true;
+        for (Map.Entry<?, ?> e : map.entrySet()) {
+            if (!first) {
+                out.write(',');
+            }
+            first = false;
+            string(String.valueOf(e.getKey()));
+            out.write(':');
+            raw(e.getValue());
+        }
+        out.write('}');
     }
 
     private void array(Object array) throws IOException {

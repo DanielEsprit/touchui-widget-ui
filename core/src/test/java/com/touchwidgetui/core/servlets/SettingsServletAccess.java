@@ -14,7 +14,15 @@ public final class SettingsServletAccess {
     }
 
     public static String config(ResourceResolver resolver) throws IOException {
-        return SettingsServlet.config(resolver);
+        return SettingsServlet.config(resolver, null);
+    }
+
+    public static String config(ResourceResolver resolver, String conf) throws IOException {
+        return SettingsServlet.config(resolver, conf);
+    }
+
+    public static String configForPath(ResourceResolver resolver, String path) throws IOException {
+        return SettingsServlet.configForPath(resolver, path);
     }
 
     public static String components(List<ComponentIndex.Entry> components) throws IOException {

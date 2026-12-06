@@ -7,6 +7,7 @@
  *   - the page editor hook that serves CONFIGURE dialogs from that renderer
  *   - property search, resizable dialogs and the header layout
  *   - the cards theme stylesheet, injected into the page
+ *   - "Insert value from context" on right-click in dialog fields (design token references)
  *
  * Everything is published as window.TouchWidgetUI.
  */
@@ -27,7 +28,11 @@ import { installTooltips, fieldHelp, richTooltipContent } from "./core/tooltip";
 import { installEditorHook, isEnabledFor, matchDialogRequest } from "./editor/hook";
 import { injectStyles } from "./styles/inject";
 import { DEFAULT_SETTINGS, SECTION_COLORS, SECTION_IDS, SECTION_SCOPES, SECTION_SIZES, applySettings, applyTheme, currentSettings, editorRules,
-    inheritedValue, kindOf, loadSettings, sectionKey, themeCss, withDefaults } from "./core/settings";
+    inheritedValue, kindOf, loadSettings, resolveReferences, sectionKey, settingsReferences, themeCss, withDefaults } from "./core/settings";
+import { clearTokens, isColorValue, isReference, loadTokens, pagePath, reference, referencesIn, resolveText, toPixels, valueMap } from "./core/tokens";
+import { bindTokenLinks, contextsFor, installContextMenu, openPicker, referenceValues, registerContext, resolvedHtml, scanValues, showValues } from "./features/contextmenu";
+import { REFERENCE_SOURCE, contextReference, isContextReference, parseReferences, replaceReferences } from "./core/references";
+import { clearContexts, listContexts, loadListing, resolveValues } from "./core/contexts";
 
 const api = Object.assign(TWU, {
     util,
@@ -55,8 +60,14 @@ const api = Object.assign(TWU, {
     isEnabledFor,
     matchDialogRequest,
     installEditorHook,
+    tokens: { load: loadTokens, clear: clearTokens, resolve: resolveText, values: valueMap, isReference, reference, referencesIn,
+        isColor: isColorValue, toPixels, pagePath },
+    contextMenu: { install: installContextMenu, open: openPicker, register: registerContext, contexts: contextsFor, values: referenceValues,
+        showValues, scanValues, resolvedHtml, bindTokenLinks },
+    references: { pattern: REFERENCE_SOURCE, reference: contextReference, isReference: isContextReference, parse: parseReferences, replace: replaceReferences },
+    contexts: { list: listContexts, listing: loadListing, resolve: resolveValues, clear: clearContexts },
     settings: { defaults: DEFAULT_SETTINGS, load: loadSettings, apply: applySettings, current: currentSettings,
-        applyTheme, themeCss, withDefaults, editorRules, kindOf,
+        applyTheme, themeCss, withDefaults, resolveReferences, references: settingsReferences, editorRules, kindOf,
         sections: { ids: SECTION_IDS, colors: SECTION_COLORS, sizes: SECTION_SIZES, scopes: SECTION_SCOPES, key: sectionKey, inherited: inheritedValue } }
 });
 
@@ -70,6 +81,7 @@ if (config.injectStyles) {
 loadSettings();
 installSearch();
 installResize();
+installContextMenu();
 installHeaderLayout();
 installTooltips();
 installEditorHook();

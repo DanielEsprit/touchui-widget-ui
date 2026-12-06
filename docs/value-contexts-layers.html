@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Value contexts: the layers</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Adobe Clean", Helvetica, Arial, sans-serif; color: #1f2328; }
+  .page { width: 297mm; height: 210mm; overflow: hidden; page-break-after: always; position: relative; }
+  .page:last-child { page-break-after: auto; }
+  svg { display: block; width: 297mm; height: 210mm; }
+  svg text { font-family: inherit; }
+  .t-title { font-size: 22px; font-weight: 700; fill: #1f2328; }
+  .t-sub { font-size: 11.5px; fill: #57606a; }
+  .t-layer { font-size: 11px; font-weight: 700; fill: #1f2328; letter-spacing: .02em; }
+  .t-layer2 { font-size: 9.5px; fill: #57606a; }
+  .t-box { font-size: 11.5px; font-weight: 600; fill: #1f2328; }
+  .t-small { font-size: 9.5px; fill: #444c56; }
+  .t-code { font-size: 9.5px; fill: #444c56; font-family: Consolas, "Courier New", monospace; }
+  .t-arrow { font-size: 9px; font-weight: 600; }
+  .blue { fill: #1d4ed8; } .orange { fill: #c2410c; } .grey { fill: #57606a; }
+
+  /* page 2 */
+  .p2 { padding: 14mm 16mm; }
+  .p2 h1 { font-size: 22px; margin: 0 0 2px; }
+  .p2 .sub { color: #57606a; font-size: 11.5px; margin: 0 0 14px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .flow { border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 14px 8px; }
+  .flow h2 { font-size: 13px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .flow h2 i { width: 22px; height: 4px; border-radius: 2px; display: inline-block; }
+  .flow ol { margin: 0; padding-left: 18px; font-size: 10.5px; line-height: 1.45; }
+  .flow li { margin-bottom: 4px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.6px; background: #f3f4f6; border-radius: 3px; padding: 0 3px; }
+  .steps { margin-top: 14px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+  .box { border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 14px; font-size: 10.5px; line-height: 1.45; }
+  .box h2 { font-size: 13px; margin: 0 0 6px; }
+  pre { margin: 6px 0 0; background: #0f172a; color: #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 9px; line-height: 1.4; font-family: Consolas, "Courier New", monospace; white-space: pre; }
+  pre .k { color: #93c5fd; } pre .s { color: #fcd34d; } pre .c { color: #94a3b8; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.8px; }
+  td, th { border-bottom: 1px solid #e5e7eb; padding: 3px 4px; text-align: left; vertical-align: top; }
+  th { color: #57606a; font-weight: 600; }
+  .foot { position: absolute; bottom: 7mm; left: 16mm; right: 16mm; font-size: 9px; color: #8c959f; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================== page 1: the layers -->
+<div class="page">
+<svg viewBox="0 0 1123 794" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker>
+  </defs>
+
+  <text x="40" y="48" class="t-title">Value contexts: the layers</text>
+  <text x="40" y="68" class="t-sub">Authors insert ${namespace:key} into dialog fields; the server replaces it with the value when the page is rendered. Design tokens are one provider of the open framework.</text>
+
+  <!-- layer bands -->
+  <g>
+    <rect x="30" y="92"  width="1063" height="98"  rx="10" fill="#eff6ff"/>
+    <rect x="30" y="198" width="1063" height="78"  rx="10" fill="#f0f9ff"/>
+    <rect x="30" y="284" width="1063" height="92"  rx="10" fill="#fff7ed"/>
+    <rect x="30" y="384" width="1063" height="70"  rx="10" fill="#f5f3ff"/>
+    <rect x="30" y="462" width="1063" height="98"  rx="10" fill="#f0fdf4"/>
+    <rect x="30" y="568" width="1063" height="132" rx="10" fill="#fefce8"/>
+  </g>
+  <g>
+    <text x="44" y="122" class="t-layer">1 · AUTHORING UI</text><text x="44" y="137" class="t-layer2">browser, page editor</text><text x="44" y="150" class="t-layer2">and settings console</text>
+    <text x="44" y="228" class="t-layer">2 · BROWSER DATA</text><text x="44" y="243" class="t-layer2">frontend/src/core</text>
+    <text x="44" y="314" class="t-layer">3 · HTTP</text><text x="44" y="329" class="t-layer2">servlet and request</text><text x="44" y="342" class="t-layer2">filter (core bundle)</text>
+    <text x="44" y="414" class="t-layer">4 · REGISTRY</text><text x="44" y="429" class="t-layer2">OSGi, dynamic</text>
+    <text x="44" y="492" class="t-layer">5 · PROVIDER API</text><text x="44" y="507" class="t-layer2">exported package</text><text x="44" y="520" class="t-layer2">com.touchwidgetui</text><text x="44" y="532" class="t-layer2">.core.context 1.0.0</text>
+    <text x="44" y="598" class="t-layer">6 · PROVIDERS</text><text x="44" y="613" class="t-layer2">@Component(service =</text><text x="44" y="625" class="t-layer2">ValueContext.class)</text>
+  </g>
+
+  <!-- 1 authoring UI -->
+  <g>
+    <rect x="170" y="102" width="214" height="78" rx="7" fill="#fff" stroke="#93c5fd"/>
+    <text x="182" y="122" class="t-box">Dialog text field</text>
+    <text x="182" y="139" class="t-small">right-click / Ctrl+Shift+Space</text>
+    <text x="182" y="154" class="t-code">padding: ${design:token.</text>
+    <text x="182" y="167" class="t-code">         forms.title.padding}</text>
+
+    <rect x="403" y="102" width="214" height="78" rx="7" fill="#fff" stroke="#93c5fd"/>
+    <text x="415" y="122" class="t-box">Insert value from context</text>
+    <text x="415" y="139" class="t-small">a tab per context, filter, groups,</text>
+    <text x="415" y="152" class="t-small">“current” value highlighted</text>
+    <text x="415" y="168" class="t-code">contextmenu.ts · openPicker()</text>
+
+    <rect x="636" y="102" width="214" height="78" rx="7" fill="#fff" stroke="#93c5fd"/>
+    <text x="648" y="122" class="t-box">In-field value overlay</text>
+    <text x="648" y="139" class="t-small">values as links over the field;</text>
+    <text x="648" y="152" class="t-small">hover: reference · click: picker</text>
+    <text x="648" y="168" class="t-code">showValues() · resolvedHtml()</text>
+
+    <rect x="869" y="102" width="214" height="78" rx="7" fill="#fff" stroke="#93c5fd" stroke-dasharray="5 3"/>
+    <text x="881" y="122" class="t-box">Clientlib hook (optional)</text>
+    <text x="881" y="139" class="t-small">rename a context, or add one</text>
+    <text x="881" y="152" class="t-small">that lives only in the browser</text>
+    <text x="881" y="168" class="t-code">contextMenu.register({id,…})</text>
+  </g>
+
+  <!-- 2 browser data -->
+  <g>
+    <rect x="170" y="206" width="214" height="62" rx="7" fill="#fff" stroke="#7dd3fc"/>
+    <text x="182" y="225" class="t-box">Saved in the JCR</text>
+    <text x="182" y="241" class="t-code">./padding =</text>
+    <text x="182" y="255" class="t-code">"${design:token.forms…}"</text>
+
+    <rect x="403" y="206" width="447" height="62" rx="7" fill="#fff" stroke="#7dd3fc"/>
+    <text x="415" y="225" class="t-box">core/contexts.ts: cached calls to the servlet</text>
+    <text x="415" y="242" class="t-code">listContexts(path) · loadListing(ns, path) · resolveValues(path, refs)</text>
+    <text x="415" y="257" class="t-small">contextsFor(): server contexts merged with browser registrations</text>
+
+    <rect x="869" y="206" width="214" height="62" rx="7" fill="#fff" stroke="#7dd3fc"/>
+    <text x="881" y="225" class="t-box">core/references.ts</text>
+    <text x="881" y="242" class="t-code">${namespace:key}</text>
+    <text x="881" y="257" class="t-small">parse · replace · isReference</text>
+  </g>
+
+  <!-- 3 HTTP -->
+  <g>
+    <rect x="170" y="292" width="447" height="76" rx="7" fill="#fff" stroke="#fdba74"/>
+    <text x="182" y="311" class="t-box">ContextValueFilter: Sling request filter, ranking −2500</text>
+    <text x="182" y="328" class="t-small">/content/**.html (HTML-escaped) · /content/**.model.json (JSON-escaped)</text>
+    <text x="182" y="342" class="t-small">/bin/touch-widget-ui/config.json?path= (editor settings)</text>
+    <text x="182" y="358" class="t-small">buffers only when a context is active and the output holds “${”</text>
+
+    <rect x="636" y="292" width="447" height="76" rx="7" fill="#fff" stroke="#fdba74"/>
+    <text x="648" y="311" class="t-box">ContextServlet: GET /bin/touch-widget-ui/context.json</text>
+    <text x="648" y="328" class="t-code">[?path=]                 → the contexts (active for the path)</text>
+    <text x="648" y="342" class="t-code">?namespace=ns&amp;path=      → what one context offers</text>
+    <text x="648" y="356" class="t-code">?path=&amp;ref=${ns:key}…    → the values of references</text>
+  </g>
+
+  <!-- 4 registry -->
+  <g>
+    <rect x="170" y="392" width="913" height="54" rx="7" fill="#fff" stroke="#c4b5fd"/>
+    <text x="182" y="412" class="t-box">ValueContexts: every ValueContext service, by namespace</text>
+    <text x="182" y="430" class="t-code">get(ns) — highest service.ranking wins · all() · anyActive(resolver, path) · lookups(resolver, path): ns → ValueLookup, failures logged → NONE</text>
+  </g>
+
+  <!-- 5 provider API -->
+  <g>
+    <rect x="170" y="470" width="296" height="82" rx="7" fill="#fff" stroke="#86efac" stroke-width="1.6"/>
+    <text x="182" y="489" class="t-box">interface ValueContext</text>
+    <text x="182" y="506" class="t-code">namespace() title() icon() description()</text>
+    <text x="182" y="520" class="t-code">isActive(resolver, path)    default true</text>
+    <text x="182" y="534" class="t-code">list(resolver, path)  → ContextListing</text>
+    <text x="182" y="548" class="t-code">lookup(resolver, path) → ValueLookup</text>
+
+    <rect x="482" y="470" width="196" height="82" rx="7" fill="#fff" stroke="#86efac"/>
+    <text x="494" y="489" class="t-box">ContextListing</text>
+    <text x="494" y="506" class="t-code">of(items) · empty(why)</text>
+    <text x="494" y="520" class="t-code">source(…) · emptyText(…)</text>
+    <text x="494" y="537" class="t-box">ContextItem</text>
+    <text x="580" y="537" class="t-code">of(key, value)</text>
+    <text x="494" y="549" class="t-code">.label .type .group .description</text>
+
+    <rect x="694" y="470" width="168" height="82" rx="7" fill="#fff" stroke="#86efac"/>
+    <text x="706" y="489" class="t-box">ValueLookup</text>
+    <text x="706" y="506" class="t-code">String value(key)</text>
+    <text x="706" y="520" class="t-small">null: no value, the</text>
+    <text x="706" y="533" class="t-small">reference stays as written</text>
+    <text x="706" y="547" class="t-code">NONE</text>
+
+    <rect x="878" y="470" width="205" height="82" rx="7" fill="#fff" stroke="#86efac"/>
+    <text x="890" y="489" class="t-box">ContextReferences</text>
+    <text x="890" y="506" class="t-code">NAMESPACE [a-z][a-z0-9_-]{0,63}</text>
+    <text x="890" y="520" class="t-code">KEY       [^{}$\s]+</text>
+    <text x="890" y="534" class="t-code">reference() · replace()</text>
+    <text x="890" y="548" class="t-code">isReference() · namespaces()</text>
+  </g>
+
+  <!-- 6 providers -->
+  <g>
+    <rect x="170" y="578" width="296" height="114" rx="7" fill="#fff" stroke="#facc15" stroke-width="1.6"/>
+    <text x="182" y="598" class="t-box">DesignTokenContext</text>
+    <text x="330" y="598" class="t-code">${design:token.*}</text>
+    <text x="182" y="616" class="t-small">active: the site has a library (Configuration Browser)</text>
+    <text x="182" y="631" class="t-small">list: the version’s tokens, grouped; source “Brand v2 · latest”</text>
+    <text x="182" y="646" class="t-small">lookup: DesignTokenResolver, cached per library version</text>
+    <text x="182" y="664" class="t-code">/conf/touch-widget-ui/design-tokens/&lt;lib&gt;/v&lt;n&gt;</text>
+    <text x="182" y="679" class="t-code">/conf/&lt;site&gt;/settings/touch-widget-ui</text>
+
+    <rect x="482" y="578" width="296" height="114" rx="7" fill="#fff" stroke="#facc15"/>
+    <text x="494" y="598" class="t-box">PageValueContext (example)</text>
+    <text x="680" y="598" class="t-code">${page:*}</text>
+    <text x="494" y="616" class="t-small">title · navTitle · description · name · path</text>
+    <text x="494" y="631" class="t-small">language · lastModified, from the containing page</text>
+    <text x="494" y="646" class="t-small">no cache: values are cheap to compute</text>
+    <text x="494" y="664" class="t-code">configurationPolicy = REQUIRE</text>
+    <text x="494" y="679" class="t-small">on with an OSGi config for its PID</text>
+
+    <rect x="794" y="578" width="289" height="114" rx="7" fill="#fff" stroke="#ca8a04" stroke-dasharray="6 3"/>
+    <text x="806" y="598" class="t-box">Your context</text>
+    <text x="900" y="598" class="t-code">${yours:key}</text>
+    <text x="806" y="616" class="t-small">one class in your core bundle; no UI, servlet</text>
+    <text x="806" y="631" class="t-small">or filter code needed</text>
+    <text x="806" y="649" class="t-code">@Component(service = ValueContext.class)</text>
+    <text x="806" y="663" class="t-code">class ContactValueContext</text>
+    <text x="806" y="677" class="t-code">    implements ValueContext { … }</text>
+  </g>
+
+  <!-- authoring flow (blue) -->
+  <g stroke="#1d4ed8" stroke-width="1.8" fill="none">
+    <path d="M384,141 L401,141" marker-end="url(#ab)"/>                <!-- field -> menu -->
+    <path d="M510,180 L510,204" marker-end="url(#ab)"/>                <!-- menu -> contexts.ts -->
+    <path d="M743,180 L743,204" marker-end="url(#ab)"/>                <!-- overlay -> contexts.ts -->
+    <path d="M760,268 L760,290" marker-end="url(#ab)"/>                <!-- contexts.ts -> servlet -->
+    <path d="M1000,368 L1000,390" marker-end="url(#ab)"/>              <!-- servlet -> registry -->
+    <path d="M430,180 C430,192 300,192 290,204" marker-end="url(#ab)"/><!-- insert -> saved -->
+  </g>
+  <text x="300" y="196" class="t-arrow blue">saves</text>
+  <text x="516" y="196" class="t-arrow blue">list</text>
+  <text x="749" y="196" class="t-arrow blue">resolve</text>
+  <text x="766" y="284" class="t-arrow blue">GET context.json</text>
+  <text x="1006" y="384" class="t-arrow blue">list()</text>
+
+  <!-- rendering flow (orange) -->
+  <g stroke="#c2410c" stroke-width="1.8" fill="none">
+    <path d="M277,268 L277,290" marker-end="url(#ao)"/>                <!-- saved -> filter -->
+    <path d="M400,368 L400,390" marker-end="url(#ao)"/>                <!-- filter -> registry -->
+  </g>
+  <text x="283" y="284" class="t-arrow orange">rendered page</text>
+  <text x="406" y="384" class="t-arrow orange">lookups() · replace()</text>
+
+  <!-- registry -> providers, providers implement API (grey) -->
+  <g stroke="#6e7781" stroke-width="1.4" fill="none">
+    <path d="M318,446 L318,468" marker-end="url(#ag)"/>
+    <path d="M318,578 L318,554" marker-end="url(#ag)" stroke-dasharray="4 3"/>
+    <path d="M630,578 L630,554" marker-end="url(#ag)" stroke-dasharray="4 3"/>
+    <path d="M938,578 L938,554" marker-end="url(#ag)" stroke-dasharray="4 3"/>
+  </g>
+  <text x="324" y="461" class="t-arrow grey">calls each ValueContext</text>
+  <text x="324" y="570" class="t-arrow grey">implements</text>
+  <text x="636" y="570" class="t-arrow grey">implements</text>
+  <text x="944" y="570" class="t-arrow grey">implements</text>
+
+  <!-- legend -->
+  <g>
+    <line x1="40" y1="736" x2="70" y2="736" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ab)"/>
+    <text x="78" y="740" class="t-small">Authoring: the menu lists what a context offers, the overlay shows values; the reference is saved</text>
+    <line x1="40" y1="756" x2="70" y2="756" stroke="#c2410c" stroke-width="2" marker-end="url(#ao)"/>
+    <text x="78" y="760" class="t-small">Rendering: the filter asks each namespace in the output once (lookup) and replaces its references, escaped for HTML or JSON</text>
+    <line x1="40" y1="776" x2="70" y2="776" stroke="#6e7781" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ag)"/>
+    <text x="78" y="780" class="t-small">Providers implement the exported API; the registry finds them as OSGi services. A missing value leaves the reference as written.</text>
+    <text x="1083" y="780" class="t-small" text-anchor="end">touch-widget-ui · docs/value-contexts.md</text>
+  </g>
+</svg>
+</div>
+
+<!-- ============================================================== page 2: the two flows, and adding a context -->
+<div class="page p2">
+  <h1>A reference’s life: inserting, then rendering</h1>
+  <p class="sub">The same layers, in the order they work. Each step names the class or file that does it.</p>
+
+  <div class="cols">
+    <div class="flow">
+      <h2><i style="background:#1d4ed8"></i>Authoring: inserting a value</h2>
+      <ol>
+        <li>The author right-clicks a text field in a dialog. <code>installContextMenu</code> opens <b>Insert value from context</b>.</li>
+        <li><code>contextsFor(path)</code> calls <code>GET context.json?path=/content/site/en</code>. <b>ContextServlet</b> asks <b>ValueContexts.all()</b> for each provider’s title and icon, and <code>isActive</code> for the path. Registrations made in the browser are merged in.</li>
+        <li>Opening a tab calls <code>GET context.json?namespace=design&amp;path=…</code>. The provider’s <code>list()</code> returns a <code>ContextListing</code> of <code>ContextItem</code>s (key, value, label, group).</li>
+        <li>The author picks an item. <code>${design:token.forms.title.padding}</code> is inserted at the caret, or replaces the field’s single reference.</li>
+        <li>The field shows <b>16px</b> as a link over the raw text. <code>resolveValues</code> calls <code>context.json?path=…&amp;ref=…</code>, and the servlet calls <code>lookup()</code>. Hovering shows the reference; clicking reopens the picker at it.</li>
+        <li>The dialog saves the <b>reference</b>, not the value. Dialogs read plain <code>.json</code>, which the filter leaves alone.</li>
+      </ol>
+    </div>
+    <div class="flow">
+      <h2><i style="background:#c2410c"></i>Rendering: injecting the real value</h2>
+      <ol>
+        <li>A request for <code>/content/site/en/page.html</code> (or <code>.model.json</code>, or the editor’s <code>config.json?path=</code>) passes <b>ContextValueFilter</b>.</li>
+        <li><code>contexts.anyActive(resolver, path)</code> checks for a provider with values here. If there is none, the response streams through untouched.</li>
+        <li>Otherwise the response is buffered. If the output contains <code>${</code>, <code>ContextReferences.replace</code> finds each reference.</li>
+        <li>For each namespace in the output, <code>lookups()</code> calls the provider’s <code>lookup(resolver, path)</code> once, then <code>value(key)</code> for each reference. Failures are logged and leave the reference as written.</li>
+        <li>Values are escaped for where they land (<code>escapeHtml</code>, <code>escapeJson</code>) and written out. The visitor gets <code>padding: 16px</code>.</li>
+        <li>Caching is the provider’s job. Design tokens keep one map per library version, cleared when <code>/conf</code> changes.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="box">
+      <h2>Adding your own context: one class</h2>
+<pre><span class="k">@Component</span>(service = ValueContext.<span class="k">class</span>)
+<span class="k">public class</span> ContactValueContext <span class="k">implements</span> ValueContext {
+  <span class="k">public</span> String namespace() { <span class="k">return</span> <span class="s">"contact"</span>; }           <span class="c">// ${contact:…}</span>
+  <span class="k">public</span> String title()     { <span class="k">return</span> <span class="s">"Contact details"</span>; }   <span class="c">// the menu tab</span>
+  <span class="k">public</span> String icon()      { <span class="k">return</span> <span class="s">"email"</span>; }             <span class="c">// a Coral icon</span>
+
+  <span class="k">public</span> ContextListing list(ResourceResolver r, String path) {      <span class="c">// the menu</span>
+    List&lt;ContextItem&gt; items = <span class="k">new</span> ArrayList&lt;&gt;();
+    contacts.forSite(r, path).forEach((k, v) -&gt; items.add(ContextItem.of(k, v).group(<span class="s">"Support"</span>)));
+    <span class="k">return</span> items.isEmpty() ? ContextListing.empty(<span class="s">"No contact details"</span>) : ContextListing.of(items);
+  }
+  <span class="k">public</span> ValueLookup lookup(ResourceResolver r, String path) {        <span class="c">// rendering</span>
+    <span class="k">return</span> contacts.forSite(r, path)::get;                          <span class="c">// null: reference stays</span>
+  }
+}</pre>
+    </div>
+    <div class="box">
+      <h2>Rules to keep</h2>
+      <table>
+        <tr><th>Topic</th><th>Rule</th></tr>
+        <tr><td>Namespace</td><td><code>[a-z][a-z0-9_-]{0,63}</code>, unique. Two providers with the same namespace: the higher <code>service.ranking</code> wins.</td></tr>
+        <tr><td>Key</td><td>No whitespace, <code>{</code>, <code>}</code> or <code>$</code>. <code>ContextItem.of</code> checks it.</td></tr>
+        <tr><td>path</td><td><code>/content/…</code> (page or a resource in it) or <code>/conf/…</code> (settings console).</td></tr>
+        <tr><td>isActive</td><td>Runs on every page request: keep it cheap. Return <code>false</code> when there is nothing.</td></tr>
+        <tr><td>Values</td><td>Plain text. The filter escapes them; never return markup.</td></tr>
+        <tr><td>Security</td><td>Read with the request’s resolver (the author or visitor), not a service user.</td></tr>
+        <tr><td>Off by default</td><td><code>configurationPolicy = REQUIRE</code> plus an OSGi config per run mode.</td></tr>
+        <tr><td>Browser only</td><td><code>TouchWidgetUI.contextMenu.register({id, load, resolve})</code>. Dialogs only; pages keep the reference.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>Value contexts · touch-widget-ui</span><span>Guide: docs/value-contexts.md · Example: core/…/context/example/PageValueContext.java</span></div>
+</div>
+
+</body>
+</html>

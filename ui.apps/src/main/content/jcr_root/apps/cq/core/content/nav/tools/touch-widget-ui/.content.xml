@@ -11,4 +11,11 @@
         id="touch-widget-ui-settings"
         icon="brush"
         href="/apps/touch-widget-ui/content/config.html"/>
+    <design-tokens
+        jcr:primaryType="nt:unstructured"
+        jcr:title="Design Tokens"
+        jcr:description="Design token libraries: versions, DTCG import and export, comparison"
+        id="touch-widget-ui-design-tokens"
+        icon="colorPalette"
+        href="/apps/touch-widget-ui/content/design-tokens.html"/>
 </jcr:root>

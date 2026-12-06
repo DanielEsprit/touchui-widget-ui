@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The Touch X Widget - UI section of Configuration Browser > Properties
+    (overlay: /apps/granite/configurations/content/edit). Plain script, no build step.
+-->
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
+    jcr:primaryType="cq:ClientLibraryFolder"
+    allowProxy="{Boolean}true"
+    categories="[touch-widget-ui.confbrowser]"
+    dependencies="[granite.jquery]"/>
