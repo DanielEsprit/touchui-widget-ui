@@ -17,6 +17,15 @@ export interface ServerContext {
     active?: boolean;
 }
 
+/** A transform the server has (the date of ${page:lastModified|date:d MMM yyyy}). */
+export interface ServerTransform {
+    name: string;
+    title: string;
+    /** What its argument is ("" when it takes none). */
+    argument: string;
+    description: string;
+}
+
 export interface ServerItem {
     key: string;
     reference: string;
@@ -44,23 +53,37 @@ function getJson<T>(url: string): Promise<T> {
     });
 }
 
-const lists: Record<string, Promise<ServerContext[]>> = {};
+interface ContextList {
+    contexts: ServerContext[];
+    transforms?: ServerTransform[];
+}
+
+const lists: Record<string, Promise<ContextList>> = {};
 const listings: Record<string, Promise<ServerListing>> = {};
 /** path -> reference -> value (null: none) */
 const values: Record<string, Record<string, string | null>> = {};
 
-/** The contexts there are (with path: and whether each is active for it). Cached per page load. */
-export function listContexts(path?: string | null): Promise<ServerContext[]> {
+function loadList(path?: string | null): Promise<ContextList> {
     const key = path || "";
     if (!(key in lists)) {
-        lists[key] = getJson<{ contexts: ServerContext[] }>(CONTEXT_URL + (key ? "?path=" + encodeURIComponent(key) : ""))
-            .then((r) => r.contexts || [], (err) => {
+        lists[key] = getJson<ContextList>(CONTEXT_URL + (key ? "?path=" + encodeURIComponent(key) : ""))
+            .catch((err) => {
                 log("Value contexts not loaded", err);
                 delete lists[key];
-                return [];
+                return { contexts: [] } as ContextList;
             });
     }
     return lists[key];
+}
+
+/** The contexts there are (with path: and whether each is active for it). Cached per page load. */
+export function listContexts(path?: string | null): Promise<ServerContext[]> {
+    return loadList(path).then((l) => l.contexts || []);
+}
+
+/** The transforms there are (built-in ones first). */
+export function listTransforms(path?: string | null): Promise<ServerTransform[]> {
+    return loadList(path).then((l) => l.transforms || []);
 }
 
 /** What a context offers for a piece of content. */

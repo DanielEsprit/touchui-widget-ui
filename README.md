@@ -288,7 +288,19 @@ The insert menu, the values shown over the fields and the request filter are not
 work with any **value context**: an OSGi service implementing `com.touchwidgetui.core.context.ValueContext` (exported
 by the core bundle). A context has a namespace (`${contact:phone}`), lists what authors can insert for a page, and
 gives the values when the page is rendered. Design tokens are the context `design` (`DesignTokenContext`).
-`PageValueContext` (namespace `page`, off until it has an OSGi configuration) is an example to copy.
+`PageValueContext` (namespace `page`, off until it has an OSGi configuration) is an example to copy: it offers the
+page's computed properties and every field of the page's own Page Properties dialog, read from the dialog itself.
+
+A reference can carry **transforms**, run on the server, left to right:
+
+```
+${page:lastModified|date:d MMM yyyy}            6 Dec 2026 (in the page's language)
+${page:jcr:description|default:No description|truncate:80}
+```
+
+Built-in: `date`, `upper`, `lower`, `capitalize`, `trim`, `default`, `truncate`, `prefix`, `suffix`. More are OSGi
+services implementing `ValueTransform`. In the picker, a date opens a format step (each format shown as the value
+formatted); **ƒx** (or Shift + Enter) opens the transform step for any value.
 
 - Guide, pattern and API: [docs/value-contexts.md](docs/value-contexts.md)
 - The layers, drawn: [docs/value-contexts-layers.pdf](docs/value-contexts-layers.pdf)

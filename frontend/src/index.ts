@@ -31,8 +31,9 @@ import { DEFAULT_SETTINGS, SECTION_COLORS, SECTION_IDS, SECTION_SCOPES, SECTION_
     inheritedValue, kindOf, loadSettings, resolveReferences, sectionKey, settingsReferences, themeCss, withDefaults } from "./core/settings";
 import { clearTokens, isColorValue, isReference, loadTokens, pagePath, reference, referencesIn, resolveText, toPixels, valueMap } from "./core/tokens";
 import { bindTokenLinks, contextsFor, installContextMenu, openPicker, referenceValues, registerContext, resolvedHtml, scanValues, showValues } from "./features/contextmenu";
-import { REFERENCE_SOURCE, contextReference, isContextReference, parseReferences, replaceReferences } from "./core/references";
-import { clearContexts, listContexts, loadListing, resolveValues } from "./core/contexts";
+import { REFERENCE_SOURCE, baseReference, contextReference, isContextReference, isTransformChain, parseReferences, parseTransforms,
+    replaceReferences, transformText } from "./core/references";
+import { clearContexts, listContexts, listTransforms, loadListing, resolveValues } from "./core/contexts";
 
 const api = Object.assign(TWU, {
     util,
@@ -64,8 +65,9 @@ const api = Object.assign(TWU, {
         isColor: isColorValue, toPixels, pagePath },
     contextMenu: { install: installContextMenu, open: openPicker, register: registerContext, contexts: contextsFor, values: referenceValues,
         showValues, scanValues, resolvedHtml, bindTokenLinks },
-    references: { pattern: REFERENCE_SOURCE, reference: contextReference, isReference: isContextReference, parse: parseReferences, replace: replaceReferences },
-    contexts: { list: listContexts, listing: loadListing, resolve: resolveValues, clear: clearContexts },
+    references: { pattern: REFERENCE_SOURCE, reference: contextReference, isReference: isContextReference, parse: parseReferences,
+        base: baseReference, parseTransforms, transformText, isTransformChain, replace: replaceReferences },
+    contexts: { list: listContexts, transforms: listTransforms, listing: loadListing, resolve: resolveValues, clear: clearContexts },
     settings: { defaults: DEFAULT_SETTINGS, load: loadSettings, apply: applySettings, current: currentSettings,
         applyTheme, themeCss, withDefaults, resolveReferences, references: settingsReferences, editorRules, kindOf,
         sections: { ids: SECTION_IDS, colors: SECTION_COLORS, sizes: SECTION_SIZES, scopes: SECTION_SCOPES, key: sectionKey, inherited: inheritedValue } }

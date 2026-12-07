@@ -24,7 +24,10 @@ import com.touchwidgetui.core.context.ContextListing;
 import com.touchwidgetui.core.context.ContextReferences;
 import com.touchwidgetui.core.context.ValueContext;
 import com.touchwidgetui.core.context.ValueContexts;
+import com.touchwidgetui.core.context.ContextReference;
+import com.touchwidgetui.core.context.ReferenceResolver;
 import com.touchwidgetui.core.context.ValueLookup;
+import com.touchwidgetui.core.context.ValueTransform;
 import com.touchwidgetui.core.dialog.JsonWriter;
 
 /**
@@ -98,6 +101,15 @@ public class ContextServlet extends SlingSafeMethodsServlet {
             }
             json.endObject();
         }
+        json.endArray().name("transforms").beginArray();
+        for (ValueTransform t : contexts.transforms().all()) {
+            json.beginObject()
+                    .name("name").value(t.name())
+                    .name("title").value(t.title())
+                    .name("argument").value(t.argument())
+                    .name("description").value(t.description())
+                    .endObject();
+        }
         json.endArray().endObject();
         return out.toString();
     }
@@ -145,21 +157,13 @@ public class ContextServlet extends SlingSafeMethodsServlet {
     }
 
     static String values(ValueContexts contexts, ResourceResolver resolver, String path, String[] refs) throws IOException {
-        java.util.function.Function<String, ValueLookup> lookups = path == null ? ns -> null : contexts.lookups(resolver, path);
-        Map<String, ValueLookup> asked = new LinkedHashMap<>();
+        ReferenceResolver references = path == null ? null : contexts.references(resolver, path);
         Map<String, String> values = new LinkedHashMap<>();
         for (String ref : refs) {
-            java.util.regex.Matcher m = ContextReferences.REFERENCE.matcher(ref == null ? "" : ref.trim());
-            if (!m.matches()) {
-                continue;
-            }
-            ValueLookup lookup = asked.computeIfAbsent(m.group(1), ns -> {
-                ValueLookup l = lookups.apply(ns);
-                return l == null ? ValueLookup.NONE : l;
-            });
-            String value = lookup.value(m.group(2));
+            ContextReference parsed = ContextReferences.parse(ref);
+            String value = parsed == null || references == null ? null : references.value(parsed);
             if (value != null) {
-                values.put(m.group(), value);
+                values.put(ref.trim(), value);
             }
         }
         StringWriter out = new StringWriter();

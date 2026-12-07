@@ -42,6 +42,24 @@ public class ValueContexts {
 
     private final List<Entry> entries = new CopyOnWriteArrayList<>();
 
+    private final ValueTransforms transforms = new ValueTransforms();
+
+    @Reference(service = ValueTransform.class, cardinality = ReferenceCardinality.MULTIPLE,
+            policy = ReferencePolicy.DYNAMIC, policyOption = ReferencePolicyOption.GREEDY)
+    protected void bindTransform(ValueTransform transform, Map<String, Object> props) {
+        Object ranking = props.get(SERVICE_RANKING);
+        transforms.add(transform, ranking instanceof Integer ? (Integer) ranking : 0);
+    }
+
+    protected void unbindTransform(ValueTransform transform) {
+        transforms.remove(transform);
+    }
+
+    /** The transforms (built-in and registered). */
+    public ValueTransforms transforms() {
+        return transforms;
+    }
+
     @Reference(service = ValueContext.class, cardinality = ReferenceCardinality.MULTIPLE,
             policy = ReferencePolicy.DYNAMIC, policyOption = ReferencePolicyOption.GREEDY)
     protected void bindContext(ValueContext context, Map<String, Object> props) {
@@ -100,6 +118,32 @@ public class ValueContexts {
             }
         }
         return false;
+    }
+
+    /**
+     * The values of references for one piece of content, with every transform and the content's
+     * locale (its page's language): <code>references(resolver, path).replace(text, escape)</code>.
+     */
+    public ReferenceResolver references(ResourceResolver resolver, String path) {
+        return new ReferenceResolver(lookups(resolver, path), transforms, () -> new TransformContext(localeOf(resolver, path), path));
+    }
+
+    /** The language of the page the content is on; English for /conf and anything else. */
+    static java.util.Locale localeOf(ResourceResolver resolver, String path) {
+        if (resolver == null || path == null || !path.startsWith("/content/")) {
+            return java.util.Locale.ENGLISH;
+        }
+        try {
+            com.day.cq.wcm.api.PageManager pages = resolver.adaptTo(com.day.cq.wcm.api.PageManager.class);
+            org.apache.sling.api.resource.Resource r = null;
+            for (String p = path; r == null && p.lastIndexOf('/') > 0; p = p.substring(0, p.lastIndexOf('/'))) {
+                r = resolver.getResource(p);
+            }
+            com.day.cq.wcm.api.Page page = pages == null || r == null ? null : pages.getContainingPage(r);
+            return page == null ? java.util.Locale.ENGLISH : page.getLanguage(false);
+        } catch (RuntimeException ex) {
+            return java.util.Locale.ENGLISH;
+        }
     }
 
     /** A namespace -&gt; values function for one piece of content (each context asked once, failures logged). */

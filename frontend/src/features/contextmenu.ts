@@ -17,8 +17,9 @@
  */
 import { log } from "../core/namespace";
 import { isColorValue, pagePath } from "../core/tokens";
-import { contextReference, isContextReference, parseReferences, referencePattern } from "../core/references";
-import { ServerItem, listContexts, loadListing, resolveValues } from "../core/contexts";
+import { baseReference, contextReference, isContextReference, isTransformChain, parseReferences, parseTransforms, referencePattern,
+    transformText } from "../core/references";
+import { ServerItem, listContexts, listTransforms, loadListing, resolveValues } from "../core/contexts";
 
 /** A source of values for the menu. */
 export interface ValueContext {
@@ -365,12 +366,19 @@ function showContext(context: ValueContext, path: string | null, x: number, y: n
         if (menu !== owner) {
             return;
         }
-        pane.innerHTML = "<div class='twu-Ctx-search'><input type='search' class='twu-Ctx-filter' placeholder='Filter " + esc(context.title.toLowerCase()) + "'" +
+        pane.innerHTML = "<div class='twu-Ctx-listView'><div class='twu-Ctx-search'><input type='search' class='twu-Ctx-filter' placeholder='Filter " + esc(context.title.toLowerCase()) + "'" +
             " aria-label='Filter " + esc(context.title) + "' autocomplete='off' spellcheck='false'></div>" +
             (values.source ? "<div class='twu-Ctx-source'>" + esc(values.source) + "</div>" : "") +
-            "<ul class='twu-Ctx-list' role='listbox'></ul>";
+            "<ul class='twu-Ctx-list' role='listbox'></ul>" +
+            "<div class='twu-Ctx-keys'>Enter: insert · Shift + Enter or <b>ƒx</b>: format or transform</div></div>";
+        const listView = pane.querySelector<HTMLElement>(".twu-Ctx-listView")!;
         const list = pane.querySelector<HTMLElement>(".twu-Ctx-list")!;
         const filter = pane.querySelector<HTMLInputElement>(".twu-Ctx-filter")!;
+        // the reference the picker was opened from (a value link): its item, and its transforms
+        const currentRef = current ? parseReferences(current)[0] : undefined;
+        const currentBase = currentRef ? currentRef.base : current;
+        const currentChain = currentRef ? transformText(currentRef.transforms) : "";
+        const isCurrentItem = (i: ContextItem) => !!currentBase && baseReference(i.insert) === currentBase;
         let active = 0;
         let shown: ContextItem[] = [];
         let jump = !!current; // first render: start at the current value
@@ -383,30 +391,49 @@ function showContext(context: ValueContext, path: string | null, x: number, y: n
             });
             if (jump) {
                 jump = false;
-                active = Math.max(0, shown.findIndex((i) => i.insert === current));
+                active = Math.max(0, shown.findIndex(isCurrentItem));
             }
             active = Math.min(active, Math.max(0, shown.length - 1));
             let group = "";
             list.innerHTML = shown.length ? shown.map((i, n) => {
                 const head = !q && i.group && i.group !== group ? "<li class='twu-Ctx-group' role='presentation'>" + esc(group = i.group) + "</li>" : "";
-                const isCurrent = !!current && i.insert === current;
+                const isCurrent = isCurrentItem(i);
                 return head + "<li role='option' class='twu-Ctx-option" + (n === active ? " is-active" : "") + (isCurrent ? " is-current" : "") + "' data-n='" + n + "' aria-selected='" + (n === active) + "'" +
-                    (i.description ? " title='" + esc(i.description) + "'" : "") + ">" +
+                    (i.type ? " data-type='" + esc(i.type) + "'" : "") + (i.description ? " title='" + esc(i.description) + "'" : "") + ">" +
                     swatch(i.value, i.type) + "<span class='twu-Ctx-label'>" + esc(i.label) + "</span>" +
                     (isCurrent ? "<span class='twu-Ctx-current'>current</span>" : "") +
-                    "<span class='twu-Ctx-value'>" + (isEmptyValue(i.value) ? EMPTY_PLACEHOLDER : esc(i.value)) + "</span></li>";
+                    "<span class='twu-Ctx-value'>" + (isEmptyValue(i.value) ? EMPTY_PLACEHOLDER : esc(i.value)) + "</span>" +
+                    "<button type='button' class='twu-Ctx-fx' tabindex='-1' title='Format or transform' aria-label='Format or transform " + esc(i.label) + "'>ƒx</button></li>";
             }).join("") : "<li class='twu-Ctx-empty'>" + esc(values.items.length ? "Nothing matches “" + filter.value + "”." : values.empty) + "</li>";
         };
-        const choose = (n: number) => {
+        const insert = (text: string) => {
+            close();
+            const field = restore();
+            if (field) {
+                insertText(field, text);
+            }
+        };
+        const transform = (item: ContextItem) => {
+            listView.hidden = true;
+            openTransformPanel(pane, item, path, isCurrentItem(item) ? currentChain : "", insert, () => {
+                listView.hidden = false;
+                filter.focus();
+            });
+            if (menu) {
+                place(menu, x, y);
+            }
+        };
+        // a date is formatted first; the current value (with its transforms) is edited where it was left
+        const choose = (n: number, transformIt = false) => {
             const item = shown[n];
             if (!item) {
                 return;
             }
-            close();
-            const field = restore();
-            if (field) {
-                insertText(field, item.insert);
+            if (transformIt || item.type === "date" || (isCurrentItem(item) && currentChain)) {
+                transform(item);
+                return;
             }
+            insert(item.insert);
         };
         const move = (to: number) => {
             if (!shown.length) {
@@ -432,13 +459,13 @@ function showContext(context: ValueContext, path: string | null, x: number, y: n
                 move(active + (e.key === "ArrowDown" ? 1 : -1));
             } else if (e.key === "Enter") {
                 e.preventDefault();
-                choose(active);
+                choose(active, e.shiftKey);
             }
         });
         list.addEventListener("click", (e) => {
             const option = (e.target as Element).closest<HTMLElement>(".twu-Ctx-option");
             if (option) {
-                choose(Number(option.dataset.n));
+                choose(Number(option.dataset.n), !!(e.target as Element).closest(".twu-Ctx-fx"));
             }
         });
         render();
@@ -454,6 +481,171 @@ function showContext(context: ValueContext, path: string | null, x: number, y: n
         log("Context values not loaded", err);
         pane.innerHTML = "<div class='twu-Ctx-empty'>Could not load " + esc(context.title.toLowerCase()) + ".</div>";
     });
+}
+
+// ------------------------------------------------------------------ formatting and transforming a value
+
+/** The date formats offered for a date (null: the value as stored). */
+export const DATE_FORMATS: (string | null)[] = [null, "medium", "long", "full", "short", "iso", "d MMM yyyy", "dd/MM/yyyy",
+    "MMMM yyyy", "d MMM yyyy, HH:mm", "HH:mm"];
+
+/** The reference of an item with a chain of transforms ("|date:d MMM yyyy|upper"). */
+export function withChain(insert: string, chain: string): string {
+    return insert.slice(0, -1) + chain + "}";
+}
+
+/**
+ * The step after choosing a value: its transforms. A date first offers formats (each shown as
+ * the value formatted, for this content and its language); every value offers the transforms
+ * the server has. The chain can be edited as text; the preview is the server's value.
+ */
+function openTransformPanel(pane: HTMLElement, item: ContextItem, path: string | null, chain: string,
+    insert: (reference: string) => void, back: () => void): void {
+    const panel = document.createElement("div");
+    panel.className = "twu-Ctx-fxPanel";
+    const isDate = item.type === "date";
+    panel.innerHTML = "<div class='twu-Ctx-fxHead'><button type='button' class='twu-Ctx-back' aria-label='Back to the list'>" +
+        "<coral-icon icon='chevronLeft' size='XS'></coral-icon></button><span class='twu-Ctx-fxLabel'>" + esc(item.label) + "</span>" +
+        "<span class='twu-Ctx-value'>" + (isEmptyValue(item.value) ? EMPTY_PLACEHOLDER : esc(item.value)) + "</span></div>" +
+        (isDate ? "<div class='twu-Ctx-fxSection'><div class='twu-Ctx-fxTitle'>Date format</div><div class='twu-Ctx-fxDates' role='listbox' aria-label='Date format'>" +
+            DATE_FORMATS.map((f, n) => "<button type='button' role='option' class='twu-Ctx-fxDate' data-date='" + n + "'>" +
+                "<span class='twu-Ctx-fxSample'>" + (f === null ? "As stored" : "…") + "</span><code>" + esc(f === null ? "no format" : f) + "</code></button>").join("") +
+            "</div><input type='text' class='twu-Ctx-fxPattern' placeholder='Your pattern, e.g. EEEE d MMMM yyyy' aria-label='Date pattern' spellcheck='false'></div>" : "") +
+        "<div class='twu-Ctx-fxSection'><div class='twu-Ctx-fxTitle'>Transforms</div><div class='twu-Ctx-fxChips'></div></div>" +
+        "<div class='twu-Ctx-fxSection'><label class='twu-Ctx-fxTitle'>Chain <input type='text' class='twu-Ctx-fxChain' spellcheck='false' autocomplete='off'" +
+        " placeholder='|date:d MMM yyyy|upper'></label></div>" +
+        "<div class='twu-Ctx-fxFoot'><div class='twu-Ctx-fxPreview' aria-live='polite'><code class='twu-Ctx-fxRef'></code>" +
+        "<span class='twu-Ctx-fxResult'></span></div>" +
+        "<button type='button' is='coral-button' variant='primary' class='twu-Ctx-fxInsert'>Insert</button></div>";
+    pane.appendChild(panel);
+    const chainInput = panel.querySelector<HTMLInputElement>(".twu-Ctx-fxChain")!;
+    const refEl = panel.querySelector<HTMLElement>(".twu-Ctx-fxRef")!;
+    const result = panel.querySelector<HTMLElement>(".twu-Ctx-fxResult")!;
+    const insertButton = panel.querySelector<HTMLButtonElement>(".twu-Ctx-fxInsert")!;
+    const pattern = panel.querySelector<HTMLInputElement>(".twu-Ctx-fxPattern");
+    chainInput.value = chain;
+
+    const dateStep = () => parseTransforms(chainInput.value).filter((t) => t.name === "date")[0];
+    const setDate = (format: string | null) => {
+        const steps = parseTransforms(chainInput.value).filter((t) => t.name !== "date");
+        if (format !== null) {
+            steps.unshift({ name: "date", argument: format === "medium" ? null : format });
+        }
+        chainInput.value = transformText(steps);
+        update();
+    };
+    const markDate = () => {
+        const step = dateStep();
+        const current = step ? (step.argument === null ? "medium" : step.argument) : null;
+        let known = false;
+        panel.querySelectorAll<HTMLElement>(".twu-Ctx-fxDate").forEach((b) => {
+            const on = DATE_FORMATS[Number(b.dataset.date)] === current;
+            known = known || on;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", String(on));
+        });
+        if (pattern && document.activeElement !== pattern) {
+            pattern.value = current !== null && !known ? current : "";
+        }
+    };
+
+    let timer = 0;
+    let asked = 0;
+    const update = () => {
+        markDate();
+        const text = chainInput.value.trim();
+        const valid = isTransformChain(text);
+        chainInput.classList.toggle("is-invalid", !valid);
+        insertButton.disabled = !valid;
+        const ref = withChain(item.insert, valid ? text : "");
+        refEl.textContent = valid ? ref : "Not a chain of transforms: |name or |name:argument, one after the other";
+        result.className = "twu-Ctx-fxResult";
+        result.textContent = "";
+        if (!valid) {
+            return;
+        }
+        window.clearTimeout(timer);
+        const n = ++asked;
+        timer = window.setTimeout(() => {
+            referenceValues(path, [ref]).then((values) => {
+                if (n !== asked) {
+                    return;
+                }
+                const value = values[ref];
+                if (value === undefined) {
+                    result.classList.add("is-missing");
+                    result.textContent = "Cannot apply to this value: the reference would stay as written";
+                } else if (isEmptyValue(value)) {
+                    result.innerHTML = EMPTY_PLACEHOLDER;
+                } else {
+                    result.textContent = value;
+                }
+            });
+        }, 150);
+    };
+
+    // a date: each format shown as this value formatted
+    if (isDate) {
+        const refs = DATE_FORMATS.map((f) => withChain(item.insert, f === null ? "" : "|date" + (f === "medium" ? "" : ":" + f)));
+        referenceValues(path, refs).then((values) => {
+            panel.querySelectorAll<HTMLElement>(".twu-Ctx-fxDate").forEach((b) => {
+                const v = values[refs[Number(b.dataset.date)]];
+                const sample = b.querySelector<HTMLElement>(".twu-Ctx-fxSample")!;
+                if (v === undefined) {
+                    b.hidden = Number(b.dataset.date) > 0; // a format this value cannot take (a time of a date)
+                } else if (isEmptyValue(v)) {
+                    sample.innerHTML = EMPTY_PLACEHOLDER;
+                } else {
+                    sample.textContent = v;
+                }
+            });
+        });
+        panel.querySelectorAll<HTMLElement>(".twu-Ctx-fxDate").forEach((b) => b.addEventListener("click", () => setDate(DATE_FORMATS[Number(b.dataset.date)])));
+        pattern!.addEventListener("input", () => setDate(pattern!.value.trim() ? pattern!.value : null));
+    }
+
+    // the transforms the server has (the date ones above)
+    const chips = panel.querySelector<HTMLElement>(".twu-Ctx-fxChips")!;
+    listTransforms(path).then((transforms) => {
+        chips.innerHTML = transforms.filter((t) => t.name !== "date" || !isDate).map((t) =>
+            "<button type='button' class='twu-Ctx-fxChip' data-name='" + esc(t.name) + "' data-arg='" + esc(t.argument) + "'" +
+            " title='" + esc(t.description + (t.argument ? " (|" + t.name + ":" + t.argument + ")" : " (|" + t.name + ")")) + "'>" +
+            esc(t.title) + (t.argument ? "…" : "") + "</button>").join("") || "<span class='twu-Ctx-fxNone'>No transforms installed.</span>";
+    });
+    chips.addEventListener("click", (e) => {
+        const chip = (e.target as Element).closest<HTMLElement>(".twu-Ctx-fxChip");
+        if (!chip) {
+            return;
+        }
+        const needsArgument = !!chip.dataset.arg;
+        chainInput.value = chainInput.value.trim() + "|" + chip.dataset.name + (needsArgument ? ":" : "");
+        update();
+        if (needsArgument) {
+            chainInput.focus();
+            chainInput.setSelectionRange(chainInput.value.length, chainInput.value.length);
+        }
+    });
+
+    chainInput.addEventListener("input", update);
+    const done = () => {
+        const text = chainInput.value.trim();
+        if (isTransformChain(text)) {
+            insert(withChain(item.insert, text));
+        }
+    };
+    panel.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.target as Element).tagName === "INPUT") {
+            e.preventDefault();
+            done();
+        }
+    });
+    insertButton.addEventListener("click", done);
+    panel.querySelector(".twu-Ctx-back")!.addEventListener("click", () => {
+        panel.remove();
+        back();
+    });
+    update();
+    (pattern && !chain ? panel.querySelector<HTMLElement>(".twu-Ctx-fxDate") : chainInput)?.focus();
 }
 
 // ------------------------------------------------------------------ the values behind references

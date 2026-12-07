@@ -77,8 +77,9 @@ public class ContextValueFilter implements Filter {
         }
         BufferedResponse buffered = new BufferedResponse(response);
         chain.doFilter(request, buffered);
-        buffered.finish(contexts.lookups(request.getResourceResolver(), target.contentPath),
-                target.json ? ContextValueFilter::escapeJson : ContextValueFilter::escapeHtml);
+        buffered.finish(contexts.references(request.getResourceResolver(), target.contentPath),
+                target.json ? ContextValueFilter::escapeJson : ContextValueFilter::escapeHtml,
+                target.json ? ContextValueFilter::unescapeJson : ContextValueFilter::unescapeHtml);
     }
 
     /** What to rewrite: the content path whose values apply, and whether the response is JSON. */
@@ -153,6 +154,104 @@ public class ContextValueFilter implements Filter {
     }
 
     /** For inside a JSON string (the reference itself sits in one). */
+    /**
+     * HTML text as written: entities (named ones of HTML escaping, and numeric ones) decoded. The
+     * page's own escaping reaches a reference's transform arguments (|default:&lt;none&gt;) before
+     * the filter does; they are decoded before the transforms run.
+     */
+    public static String unescapeHtml(String text) {
+        if (text == null || text.indexOf('&') < 0) {
+            return text;
+        }
+        StringBuilder sb = new StringBuilder(text.length());
+        int i = 0;
+        while (i < text.length()) {
+            char c = text.charAt(i);
+            int semi = c == '&' ? text.indexOf(';', i) : -1;
+            if (semi > i + 1 && semi - i <= 10) {
+                String entity = text.substring(i + 1, semi);
+                String decoded = null;
+                if ("amp".equals(entity)) {
+                    decoded = "&";
+                } else if ("lt".equals(entity)) {
+                    decoded = "<";
+                } else if ("gt".equals(entity)) {
+                    decoded = ">";
+                } else if ("quot".equals(entity)) {
+                    decoded = "\"";
+                } else if ("apos".equals(entity)) {
+                    decoded = "'";
+                } else if ("nbsp".equals(entity)) {
+                    decoded = "\u00a0";
+                } else if (entity.startsWith("#")) {
+                    try {
+                        int code = entity.startsWith("#x") || entity.startsWith("#X")
+                                ? Integer.parseInt(entity.substring(2), 16) : Integer.parseInt(entity.substring(1));
+                        decoded = new String(Character.toChars(code));
+                    } catch (IllegalArgumentException ex) {
+                        decoded = null;
+                    }
+                }
+                if (decoded != null) {
+                    sb.append(decoded);
+                    i = semi + 1;
+                    continue;
+                }
+            }
+            sb.append(c);
+            i++;
+        }
+        return sb.toString();
+    }
+
+    /** A JSON string's content as written: its escapes (\", \\, \n, \u003C...) decoded. */
+    public static String unescapeJson(String text) {
+        if (text == null || text.indexOf('\\') < 0) {
+            return text;
+        }
+        StringBuilder sb = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c != '\\' || i + 1 >= text.length()) {
+                sb.append(c);
+                continue;
+            }
+            char n = text.charAt(++i);
+            switch (n) {
+                case 'n':
+                    sb.append('\n');
+                    break;
+                case 't':
+                    sb.append('\t');
+                    break;
+                case 'r':
+                    sb.append('\r');
+                    break;
+                case 'b':
+                    sb.append('\b');
+                    break;
+                case 'f':
+                    sb.append('\f');
+                    break;
+                case 'u':
+                    if (i + 4 < text.length()) {
+                        try {
+                            sb.append((char) Integer.parseInt(text.substring(i + 1, i + 5), 16));
+                            i += 4;
+                            break;
+                        } catch (NumberFormatException ex) {
+                            // not an escape: as written
+                        }
+                    }
+                    sb.append('\\').append(n);
+                    break;
+                default:
+                    sb.append(n); // \" \\ \/
+            }
+        }
+        return sb.toString();
+    }
+
     public static String escapeJson(String value) {
         StringBuilder sb = new StringBuilder(value.length() + 8);
         for (int i = 0; i < value.length(); i++) {
@@ -275,10 +374,10 @@ public class ContextValueFilter implements Filter {
         }
 
         /** Write the held body, with the references replaced when it is text. */
-        void finish(Function<String, ValueLookup> values, Function<String, String> escape) throws IOException {
+        void finish(ReferenceResolver values, Function<String, String> escape, Function<String, String> unescape) throws IOException {
             if (writer != null) {
                 writer.flush();
-                String body = ContextReferences.replace(chars.toString(), values, escape);
+                String body = values.replace(chars.toString(), escape, unescape);
                 response.getWriter().write(body);
                 response.getWriter().flush();
             } else if (bytes != null) {
@@ -292,7 +391,7 @@ public class ContextValueFilter implements Filter {
                         body = bytes.toString(StandardCharsets.UTF_8.name());
                         charset = StandardCharsets.UTF_8.name();
                     }
-                    String replaced = ContextReferences.replace(body, values, escape);
+                    String replaced = values.replace(body, escape, unescape);
                     if (replaced != body) {
                         OutputStreamWriter out = new OutputStreamWriter(response.getOutputStream(), charset);
                         out.write(replaced);

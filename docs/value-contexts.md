@@ -5,12 +5,15 @@ Authors can insert a value from a *context* into any text field of a dialog: rig
 
 ```
 ${namespace:key}          ${design:token.forms.title.padding}     ${page:title}
+${namespace:key|transform:argument|transform}      ${page:lastModified|date:d MMM yyyy}
 ```
 
 When the page is rendered, the server replaces each reference with its value. Design tokens are one
 context (namespace `design`). The set of contexts is open: any OSGi service that implements
 `com.touchwidgetui.core.context.ValueContext` adds a tab to the menu and its values to rendered pages.
-You do not touch the menu, the filter or the servlet.
+You do not touch the menu, the filter or the servlet. A value can be **formatted or transformed** on the way out
+(a date's format, upper case, a default for an empty value...), with transforms that are just as open: any OSGi
+service that implements `ValueTransform` adds one.
 
 The layers are drawn in [value-contexts-layers.pdf](value-contexts-layers.pdf).
 
@@ -18,15 +21,15 @@ The layers are drawn in [value-contexts-layers.pdf](value-contexts-layers.pdf).
  Dialog field ──right-click──> Insert menu (contextmenu.ts)
      │                              │  GET /bin/touch-widget-ui/context.json[?path=]                     which contexts
      │                              │  GET /bin/touch-widget-ui/context.json?namespace=<ns>&path=<page>   what one offers
-     │  saves ${ns:key}             ▼
+     │  saves ${ns:key|transforms}  ▼
      │                         ContextServlet ──> ValueContexts (registry) ──> your ValueContext.list()
      ▼
  /content/... (the reference is stored)
      │
      │  GET /content/....html | .model.json | /bin/touch-widget-ui/config.json?path=
      ▼
- ContextValueFilter ──> ValueContexts.lookups() ──> your ValueContext.lookup().value(key)
-     │
+ ContextValueFilter ──> ValueContexts.references() ──> your ValueContext.lookup().value(key)
+     │                                                └─> each ValueTransform of the chain, in order
      ▼
  HTML / JSON with the value (escaped for HTML or JSON)
 ```
@@ -36,16 +39,87 @@ The layers are drawn in [value-contexts-layers.pdf](value-contexts-layers.pdf).
 | Part | Rule | Examples |
 |------|------|----------|
 | namespace | a lowercase letter, then up to 63 lowercase letters, digits, `-` or `_` | `design`, `page`, `product-info`, `dam_meta` |
-| key | at least one character, none of them whitespace, `{`, `}` or `$` | `title`, `token.color.brand.primary`, `sku/1234`, `price:EUR` |
+| key | at least one character, none of them whitespace, `{`, `}`, `$` or `|` | `title`, `token.color.brand.primary`, `sku/1234`, `jcr:title` |
+| transforms (optional) | `|name` or `|name:argument`, any number, run left to right | `|upper`, `|date:d MMM yyyy`, `|default:Untitled|truncate:40` |
+| transform name | a lowercase letter, then letters, digits, `-` or `_` | `date`, `truncate`, `toSlug` |
+| argument | everything after the first `:` up to the next `|` or `}`: spaces and `:` included, no `{`, `}`, `$` or `|` | `d MMM yyyy, HH:mm`, ` – ` |
 
-The pattern, in Java (`ContextReferences.REFERENCE`) and in the browser (`TouchWidgetUI.references.pattern`):
+The pattern, in Java (`ContextReferences.REFERENCE`) and in the browser (`TouchWidgetUI.references.pattern`).
+Group 1 is the namespace, group 2 the key, group 3 the transforms:
 
 ```
-\$\{([a-z][a-z0-9_-]{0,63}):([^{}$\s]+?)\}
+\$\{([a-z][a-z0-9_-]{0,63}):([^{}$\s|]+)((?:\|[a-z][a-zA-Z0-9_-]{0,63}(?::[^{}$|]*)?)*)\}
 ```
 
-A reference with no value (unknown namespace, unknown key, a context that returns `null`) stays in the output as
-written. Dialogs show it in red, so authors can see it.
+A reference with no value (unknown namespace, unknown key, a context that returns `null`, an unknown transform or
+one that cannot apply) stays in the output as written. Dialogs show it in red, so authors can see it. A value that
+is empty shows as a grey **empty** placeholder in dialogs.
+
+## Transforms: formatting a value
+
+```
+${page:lastModified|date:d MMM yyyy}                     6 Dec 2026
+${page:lastModified|date:full}                           Sunday, December 6, 2026   (in the page's language)
+${page:jcr:description|default:No description|truncate:80}
+${page:subtitle|prefix: – }                              " – Our story", or nothing when there is no subtitle
+${design:token.color.brand.primary|upper}                #1D4ED8
+```
+
+Transforms run **on the server**, in order: in rendered pages, in the values dialogs show over fields, and in
+the picker's preview. So all three always agree. Each transform gets the value so far and the content's
+**locale** (the language of the page the content is on, English for `/conf`).
+
+### Built-in transforms
+
+| Transform | Argument | Does |
+|-----------|----------|------|
+| `date` | `short`, `medium` (default), `long`, `full`, `iso`, `iso-datetime`, or a [`DateTimeFormatter` pattern](https://docs.oracle.com/javase/8/docs/api/java/time/format/DateTimeFormatter.html#patterns) (`d MMM yyyy`, `dd/MM/yyyy HH:mm`, `EEEE`) | Formats an ISO-8601 date or date-time (with or without an offset) or epoch milliseconds, in the page's language. An empty value stays empty. A value that is not a date, or a time pattern on a date without a time, cannot apply. |
+| `upper`, `lower` | | Letter case, in the page's language. |
+| `capitalize` | | The first letter upper case. |
+| `trim` | | Spaces around the value removed. |
+| `default` | text | The text when the value is empty (or only spaces). |
+| `truncate` | a number | At most that many characters, ending in `…` when cut. |
+| `prefix`, `suffix` | text | Text before / after the value, only when the value is not empty. |
+
+### In the picker
+
+Choosing a **date** (an item of type `date`) opens the **format** step: every format, shown as this value
+formatted for this page (`6 Dec 2026`, `December 6, 2026`, `06/12/2026`...), plus a field for a pattern of your
+own. Any other value goes in directly; its **ƒx** button (or Shift + Enter) opens the same step without the
+dates. There, the server's transforms are chips (**Upper case**, **Default…**), the chain can be edited as text
+(`|date:d MMM yyyy|upper`), and the bottom shows the reference that will be inserted and its value.
+
+Clicking a value link in a field opens the picker at that value. When the reference has transforms, choosing it
+again opens the step with its chain, to change the format.
+
+### Writing a transform
+
+One class, like a context. It works in every namespace and shows up in the picker:
+
+```java
+@Component(service = ValueTransform.class)
+public class SlugTransform implements ValueTransform {
+    @Override public String name()        { return "slug"; }              // ${page:title|slug}
+    @Override public String title()       { return "Slug"; }              // the chip
+    @Override public String argument()    { return ""; }                  // what the argument is, "" for none
+    @Override public String description() { return "lower-case-with-dashes"; }
+
+    @Override
+    public String apply(String value, String argument, TransformContext context) {
+        // value: never null, may be empty; argument: null when there is none
+        // context.locale(): the page's language; context.path(): the content
+        return value.trim().toLowerCase(context.locale()).replaceAll("[^\\p{L}\\p{N}]+", "-");
+        // return null when it cannot apply: the reference then stays as written
+    }
+}
+```
+
+A service with the name of a built-in transform replaces it (between services, the higher `service.ranking`
+wins). Exceptions are logged and treated as "cannot apply".
+
+**Escaping.** An argument written in a dialog (`|default:<none>`) reaches the filter escaped the way the page
+escaped it (`&lt;none&gt;` in HTML, `\u003Cnone\u003E` in JSON). The filter decodes it before the transforms run,
+and escapes the result once.
 
 ## Writing a context: the pattern
 
@@ -99,7 +173,7 @@ public class ContactValueContext implements ValueContext {
                 ContextItem.of(key, value)          // inserts ${contact:<key>}
                         .label(key)                 // shown in the list (default: the key)
                         .group("Support")           // a heading in the list (optional)
-                        .type("text")               // "color" shows a swatch (optional)
+                        .type("text")               // "color" shows a swatch, "date" offers formats (optional)
                         .description("...")));      // a tooltip (optional)
         return ContextListing.of(items).source("Support desk");          // the line above the list
     }
@@ -160,11 +234,41 @@ cached.
       com.touchwidgetui.core.context.example.PageValueContext.cfg.json      {}
   ```
 
-  or add it in the Web Console (`/system/console/configMgr`). The menu then has a **Page properties** tab with
-  `${page:title}`, `${page:navTitle}`, `${page:description}`, `${page:name}`, `${page:path}`, `${page:language}`
-  and `${page:lastModified}`.
+  or add it in the Web Console (`/system/console/configMgr`). The menu then has a **Page properties** tab: see
+  [The example: page properties](#the-example-page-properties).
 - **Per site**: return `false` from `isActive` for sites that should not have it. Design tokens are active only
   for sites with a library chosen in the Configuration Browser.
+
+## The example: page properties
+
+`PageValueContext` (namespace `page`) is the pattern to copy, and useful as it is. Its keys come from two places:
+
+| Group | Keys | Where from |
+|-------|------|------------|
+| **Page** | `title`, `navTitle`, `description`, `name`, `path`, `language`, `lastModified` (a date) | computed from the page, with fallbacks (`navTitle` falls back to the title) |
+| one per tab of the page's dialog: **Basic**, **Advanced**, **Images**... | the property each field saves: `jcr:title`, `pageTitle`, `subtitle`, `onTime`, `cq:tags`, `cq:featuredimage/alt`... | **the page's own Page Properties dialog**, read programmatically |
+
+The dialog is read for the menu only:
+
+1. The page component is the page's `jcr:content` `sling:resourceType` (for example `mysite/components/page`).
+2. Its dialog is read as the Sling Resource Merger serves it, `/mnt/override/apps/mysite/components/page/cq:dialog`,
+   so fields from the super types (`core/wcm/components/page/v3/page`, the foundation page) and your overlays are
+   all there. Then the `cq:dialog` of each type in the `sling:resourceSuperType` chain is read as well. This covers
+   what the merger leaves out, and everything where there is no merger, such as in tests.
+3. Every field with a `name` of `./...` becomes a key (`./jcr:title` → `${page:jcr:title}`). Its label is the
+   field's `fieldLabel`, its group is its tab's title, and its type comes from the field: a date picker gives
+   `date` (so the picker offers formats), and the others give `boolean`, `number`, `path`, `tags`, `choice` or
+   `text`.
+4. Includes (`granite/ui/components/coral/foundation/include`, and tabs that point at their fields with `path`)
+   are followed. Hidden fields, file uploads, `@TypeHint`-style names and data sources are skipped.
+
+Add a field to your page component's dialog and it is in the menu, with no code.
+
+When the page is rendered, any property path under the page's `jcr:content` is read with the request's resolver.
+The dialog is not needed then, so visitors who cannot read `/apps` still get the values. A property the page does
+not have is an **empty value**, so `|default:...` and `|prefix:...` work for optional fields. Dates are ISO-8601
+(format them with `|date`). Multiple values are joined with `, `. Keys may not start with `/` or contain `.` or
+`..` segments.
 
 ## Where references are replaced
 
@@ -184,9 +288,10 @@ In Java code of your own, for example a Sling Model that needs the value itself:
 ```java
 @OSGiService ValueContexts contexts;
 
-String text = ContextReferences.replace(raw,
-        contexts.lookups(resolver, page.getPath()),
-        Function.identity());          // or ContextValueFilter::escapeHtml
+String text = contexts.references(resolver, page.getPath())   // every context and transform, the page's locale
+        .replace(raw, Function.identity());                       // or ContextValueFilter::escapeHtml
+
+String one = contexts.references(resolver, page.getPath()).value("${page:onTime|date:long}");   // null: no value
 ```
 
 ## The HTTP API
@@ -195,7 +300,8 @@ All are `GET` with `Cache-Control: no-store`. `path` must start with `/content/`
 
 ```
 /bin/touch-widget-ui/context.json
-    {"contexts":[{"namespace":"design","title":"Design tokens","icon":"colorPalette","description":"..."}]}
+    {"contexts":[{"namespace":"design","title":"Design tokens","icon":"colorPalette","description":"..."}],
+     "transforms":[{"name":"date","title":"Date format","argument":"pattern","description":"..."}, ...]}
 
 /bin/touch-widget-ui/context.json?path=/content/mysite/en
     the same, each with "active": true|false for that content
@@ -206,8 +312,9 @@ All are `GET` with `Cache-Control: no-store`. `path` must start with `/content/`
                "value":"16px","label":"forms.title.padding","type":"dimension","description":"","group":"forms"}]}
     404 for an unknown namespace
 
-/bin/touch-widget-ui/context.json?path=/content/mysite/en&ref=${design:token.a}&ref=${page:title}
-    {"values":{"${design:token.a}":"4px","${page:title}":"Home"}}      (references without a value are left out)
+/bin/touch-widget-ui/context.json?path=/content/mysite/en&ref=${design:token.a}&ref=${page:lastModified|date:d MMM yyyy}
+    {"values":{"${design:token.a}":"4px","${page:lastModified|date:d MMM yyyy}":"6 Dec 2026"}}
+    (references without a value, or whose transforms cannot apply, are left out; URL-encode each ref)
 ```
 
 ## In the browser (optional)
@@ -234,11 +341,13 @@ TouchWidgetUI.contextMenu.register({
 ```
 
 A browser-only context is shown in dialogs, but rendered pages keep the reference unless a server-side context
-with the same namespace exists. Use it for prototypes and authoring aids. Use a `ValueContext` service for
+with the same namespace exists. Its `resolve` gets references as written, transforms included: apply them
+yourself, or leave such references out (they then show as missing). Use it for prototypes and authoring aids. Use a `ValueContext` service for
 anything that must reach visitors.
 
-Other helpers: `TouchWidgetUI.references` (`pattern`, `reference(ns, key)`, `isReference`, `parse`, `replace`)
-and `TouchWidgetUI.contexts` (`list`, `listing`, `resolve`, `clear`, the cached HTTP calls above).
+Other helpers: `TouchWidgetUI.references` (`pattern`, `reference(ns, key, transforms?)`, `isReference`, `parse`,
+`base`, `parseTransforms`, `transformText`, `isTransformChain`, `replace`) and `TouchWidgetUI.contexts` (`list`,
+`transforms`, `listing`, `resolve`, `clear`, the cached HTTP calls above).
 
 ## Opting fields in and out
 
@@ -259,7 +368,13 @@ ValueContexts contexts = new ValueContexts();
 contexts.add(new ContactValueContext(fakeService), 0);
 
 assertEquals("Call 0800 123",
-        ContextReferences.replace("Call ${contact:phone}", contexts.lookups(resolver, "/content/mysite/en"), t -> t));
+        contexts.references(resolver, "/content/mysite/en").replace("Call ${contact:phone}", null));
+assertEquals("0800 123", contexts.references(resolver, "/content/mysite/en").value("${contact:phone|trim}"));
+
+// a transform on its own
+ReferenceResolver refs = new ReferenceResolver(ns -> values::get, new ValueTransforms(),
+        () -> new TransformContext(Locale.GERMAN, null));
+assertEquals("6. Dezember 2026", refs.value("${x:when|date:d. MMMM yyyy}"));
 
 ContextListing listing = new ContactValueContext(fakeService).list(resolver, "/content/mysite/en");
 assertEquals("${contact:phone}", ContextReferences.reference("contact", listing.items().get(0).key()));
