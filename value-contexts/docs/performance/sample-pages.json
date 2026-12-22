@@ -1,0 +1,302 @@
+{
+  "jcr:primaryType": "cq:Page",
+  "jcr:content": {
+    "jcr:primaryType": "cq:PageContent",
+    "jcr:title": "Value contexts sample",
+    "cq:conf": "/conf/value-contexts-sample"
+  },
+  "references-100": {
+    "jcr:primaryType": "cq:Page",
+    "jcr:content": {
+      "jcr:primaryType": "cq:PageContent",
+      "jcr:title": "100 references",
+      "cq:template": "/conf/mysite/settings/wcm/templates/page-content",
+      "sling:resourceType": "mysite/components/page",
+      "root": {
+        "jcr:primaryType": "nt:unstructured",
+        "layout": "responsiveGrid",
+        "sling:resourceType": "mysite/components/container",
+        "container": {
+          "jcr:primaryType": "nt:unstructured",
+          "sling:resourceType": "mysite/components/container",
+          "title": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "mysite/components/title"
+          },
+          "container": {
+            "jcr:primaryType": "nt:unstructured",
+            "layout": "responsiveGrid",
+            "sling:resourceType": "mysite/components/container",
+            "text0": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.space.s0} Light layers and bright colours for the new  ${design:token.color.c1} Light layers and bright colours for the new  ${design:token.space.s2} Light layers and bright colours for the new  ${design:token.color.c3} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text1": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s6} Light layers and bright colours for the new  ${design:token.color.c7} Light layers and bright colours for the new  ${design:token.space.s8} Light layers and bright colours for the new  ${design:token.color.c9} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text2": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s12} Light layers and bright colours for the new  ${design:token.color.c13} Light layers and bright colours for the new  ${design:token.space.s14} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text3": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.color.c15} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s18} Light layers and bright colours for the new  ${design:token.color.c19} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text4": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.space.s20} Light layers and bright colours for the new  ${design:token.color.c21} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s24} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text5": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.color.c25} Light layers and bright colours for the new  ${design:token.space.s26} Light layers and bright colours for the new  ${design:token.color.c27} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text6": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.space.s30} Light layers and bright colours for the new  ${design:token.color.c31} Light layers and bright colours for the new  ${design:token.space.s32} Light layers and bright colours for the new  ${design:token.color.c33} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text7": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s36} Light layers and bright colours for the new  ${design:token.color.c37} Light layers and bright colours for the new  ${design:token.space.s38} Light layers and bright colours for the new  ${design:token.color.c39} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text8": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s42} Light layers and bright colours for the new  ${design:token.color.c43} Light layers and bright colours for the new  ${design:token.space.s44} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text9": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.color.c45} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s48} Light layers and bright colours for the new  ${design:token.color.c49} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text10": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.space.s50} Light layers and bright colours for the new  ${design:token.color.c51} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s54} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text11": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.color.c55} Light layers and bright colours for the new  ${design:token.space.s56} Light layers and bright colours for the new  ${design:token.color.c57} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text12": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.space.s60} Light layers and bright colours for the new  ${design:token.color.c61} Light layers and bright colours for the new  ${design:token.space.s62} Light layers and bright colours for the new  ${design:token.color.c63} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text13": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s66} Light layers and bright colours for the new  ${design:token.color.c67} Light layers and bright colours for the new  ${design:token.space.s68} Light layers and bright colours for the new  ${design:token.color.c69} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text14": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s72} Light layers and bright colours for the new  ${design:token.color.c73} Light layers and bright colours for the new  ${design:token.space.s74} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text15": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.color.c75} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s78} Light layers and bright colours for the new  ${design:token.color.c79} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text16": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.space.s80} Light layers and bright colours for the new  ${design:token.color.c81} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s84} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text17": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.color.c85} Light layers and bright colours for the new  ${design:token.space.s86} Light layers and bright colours for the new  ${design:token.color.c87} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text18": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${design:token.space.s90} Light layers and bright colours for the new  ${design:token.color.c91} Light layers and bright colours for the new  ${design:token.space.s92} Light layers and bright colours for the new  ${design:token.color.c93} Light layers and bright colours for the new  ${page:title} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text19": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  ${page:jcr:created|date:d MMM yyyy} Light layers and bright colours for the new  ${design:token.space.s96} Light layers and bright colours for the new  ${design:token.color.c97} Light layers and bright colours for the new  ${design:token.space.s98} Light layers and bright colours for the new  ${design:token.color.c99} Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            }
+          }
+        }
+      }
+    }
+  },
+  "plain-100": {
+    "jcr:primaryType": "cq:Page",
+    "jcr:content": {
+      "jcr:primaryType": "cq:PageContent",
+      "jcr:title": "100 plain values",
+      "cq:template": "/conf/mysite/settings/wcm/templates/page-content",
+      "sling:resourceType": "mysite/components/page",
+      "root": {
+        "jcr:primaryType": "nt:unstructured",
+        "layout": "responsiveGrid",
+        "sling:resourceType": "mysite/components/container",
+        "container": {
+          "jcr:primaryType": "nt:unstructured",
+          "sling:resourceType": "mysite/components/container",
+          "title": {
+            "jcr:primaryType": "nt:unstructured",
+            "sling:resourceType": "mysite/components/title"
+          },
+          "container": {
+            "jcr:primaryType": "nt:unstructured",
+            "layout": "responsiveGrid",
+            "sling:resourceType": "mysite/components/container",
+            "text0": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  1px Light layers and bright colours for the new  #204f89 Light layers and bright colours for the new  3px Light layers and bright colours for the new  #3c5fd7 Light layers and bright colours for the new  Bench Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text1": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  22 Dec 2026 Light layers and bright colours for the new  7px Light layers and bright colours for the new  #c25ced Light layers and bright colours for the new  9px Light layers and bright colours for the new  #300e5d Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text2": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  13px Light layers and bright colours for the new  #dd93a5 Light layers and bright colours for the new  15px Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text3": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  #e409ca Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  19px Light layers and bright colours for the new  #a28623 Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text4": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  21px Light layers and bright colours for the new  #0b6dcd Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  25px Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text5": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  #6ee61d Light layers and bright colours for the new  27px Light layers and bright colours for the new  #0ede6f Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text6": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  31px Light layers and bright colours for the new  #7756d8 Light layers and bright colours for the new  33px Light layers and bright colours for the new  #763423 Light layers and bright colours for the new  Bench Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text7": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  22 Dec 2026 Light layers and bright colours for the new  37px Light layers and bright colours for the new  #0b00b2 Light layers and bright colours for the new  39px Light layers and bright colours for the new  #33333c Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text8": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  43px Light layers and bright colours for the new  #aa5705 Light layers and bright colours for the new  45px Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text9": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  #6133fb Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  49px Light layers and bright colours for the new  #c965a5 Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text10": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  51px Light layers and bright colours for the new  #f5e04f Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  55px Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text11": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  #58946d Light layers and bright colours for the new  57px Light layers and bright colours for the new  #bfd913 Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text12": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  61px Light layers and bright colours for the new  #53d043 Light layers and bright colours for the new  63px Light layers and bright colours for the new  #bdb525 Light layers and bright colours for the new  Bench Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text13": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  22 Dec 2026 Light layers and bright colours for the new  67px Light layers and bright colours for the new  #1643f7 Light layers and bright colours for the new  69px Light layers and bright colours for the new  #c985e5 Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text14": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  73px Light layers and bright colours for the new  #064c64 Light layers and bright colours for the new  75px Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text15": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  #76dfca Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  79px Light layers and bright colours for the new  #eb1350 Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text16": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  81px Light layers and bright colours for the new  #02ec4e Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new  85px Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text17": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  #da288e Light layers and bright colours for the new  87px Light layers and bright colours for the new  #f652fa Light layers and bright colours for the new  Bench Light layers and bright colours for the new  22 Dec 2026 Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text18": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  91px Light layers and bright colours for the new  #f8481a Light layers and bright colours for the new  93px Light layers and bright colours for the new  #d42f73 Light layers and bright colours for the new  Bench Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            },
+            "text19": {
+              "jcr:primaryType": "nt:unstructured",
+              "text": "<p>Light layers and bright colours for the new season, made to be worn together or apart. Light layers and bright colours for the new season, made to be worn together or apart.  22 Dec 2026 Light layers and bright colours for the new  97px Light layers and bright colours for the new  #ea9237 Light layers and bright colours for the new  99px Light layers and bright colours for the new  #758eca Light layers and bright colours for the new </p>",
+              "sling:resourceType": "mysite/components/text",
+              "textIsRich": "true"
+            }
+          }
+        }
+      }
+    }
+  }
+}

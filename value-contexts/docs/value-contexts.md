@@ -280,7 +280,7 @@ not have is an **empty value**, so `|default:...` and `|prefix:...` work for opt
 
 Plain JSON (`.json`, `.infinity.json`) is left alone, so dialogs load the references and not the values.
 Responses are only buffered when some context is active for the content, and only replaced when they contain
-`${`.
+`${`. What that costs: [performance.md](performance.md).
 
 In Java code of your own, for example a Sling Model that needs the value itself:
 

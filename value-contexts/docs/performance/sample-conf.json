@@ -1,0 +1,12 @@
+{
+  "jcr:primaryType": "sling:Folder",
+  "jcr:title": "Value contexts sample",
+  "settings": {
+    "jcr:primaryType": "sling:Folder",
+    "twu-design-tokens": {
+      "jcr:primaryType": "nt:unstructured",
+      "designTokenLibrary": "value-contexts-sample",
+      "designTokenVersion": "latest"
+    }
+  }
+}

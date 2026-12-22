@@ -64,6 +64,15 @@ instance without it, pages show the raw `${...}`.
 The full guide, with the contract, caching, the HTTP and browser APIs and testing:
 [docs/value-contexts.md](docs/value-contexts.md). The layers, drawn: [docs/value-contexts-layers.pdf](docs/value-contexts-layers.pdf).
 
+## Performance
+
+Replacing up to 100 references adds under 1 ms to a request, and 1,000 add about 3 ms (local author instance).
+
+[![Median time added per request, for HTML and JSON, by number of references](docs/performance/added-time.svg)](docs/performance.md)
+
+The figures, how they were measured, and a sample page with 100 references to try:
+[docs/performance.md](docs/performance.md).
+
 ## Page properties
 
 The bundle includes one context, `page`, which offers the page's properties and every field of its Page Properties dialog.

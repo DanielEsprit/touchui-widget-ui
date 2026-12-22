@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 456" width="860" height="456" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Time added to a request by replacing references</title>
+<desc id="d">Median milliseconds added, HTML then JSON. No context applies: 0.05 and 0.05; 0 references (13 KB page): 0.41 and 0.15; 0 references (93 KB page): 0.46 and 0.35; 10 references: 0.60 and 0.39; 100 references: 0.78 and 0.62; 1,000 references: 2.95 and 2.58.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="34" font-size="18" font-weight="600" fill="#191919">Replacing up to 100 references adds under 1 ms to a request</text>
+<text x="24" y="56" font-size="13" fill="#666666">Median time added per request, in milliseconds. Whole requests took 19 to 71 ms.</text>
+<rect x="24" y="74" width="12" height="12" rx="2" fill="#257de0"/><text x="42" y="84.5" font-size="13" fill="#666666">HTML</text>
+<rect x="96" y="74" width="12" height="12" rx="2" fill="#f47230"/><text x="114" y="84.5" font-size="13" fill="#666666">JSON (.model.json)</text>
+<line x1="56" x2="836" y1="376.0" y2="376.0" stroke="#999999"/><text x="46" y="380.0" font-size="12" text-anchor="end" fill="#666666">0</text>
+<line x1="56" x2="836" y1="300.6" y2="300.6" stroke="#e7e7e7"/><text x="46" y="304.6" font-size="12" text-anchor="end" fill="#666666">1</text>
+<line x1="56" x2="836" y1="225.1" y2="225.1" stroke="#e7e7e7"/><text x="46" y="229.1" font-size="12" text-anchor="end" fill="#666666">2</text>
+<line x1="56" x2="836" y1="149.7" y2="149.7" stroke="#e7e7e7"/><text x="46" y="153.7" font-size="12" text-anchor="end" fill="#666666">3</text>
+<path d="M96.0 376.0V374.3q0 -1.7 1.7 -1.7h20.5q1.7 0 1.7 1.7V376.0z" fill="#257de0"/>
+<text x="105.0" y="366.5" font-size="12" text-anchor="middle" fill="#191919">0.05</text>
+<path d="M122.0 376.0V374.1q0 -1.9 1.9 -1.9h20.2q1.9 0 1.9 1.9V376.0z" fill="#f47230"/>
+<text x="137.0" y="366.2" font-size="12" text-anchor="middle" fill="#191919">0.05</text>
+<text x="121.0" y="396" font-size="12" text-anchor="middle" fill="#666666">No context</text>
+<text x="121.0" y="412" font-size="12" text-anchor="middle" fill="#666666">applies</text>
+<path d="M226.0 376.0V349.1q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#257de0"/>
+<text x="235.0" y="339.1" font-size="12" text-anchor="middle" fill="#191919">0.41</text>
+<path d="M252.0 376.0V368.7q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#f47230"/>
+<text x="267.0" y="358.7" font-size="12" text-anchor="middle" fill="#191919">0.15</text>
+<text x="251.0" y="396" font-size="12" text-anchor="middle" fill="#666666">0 references</text>
+<text x="251.0" y="412" font-size="12" text-anchor="middle" fill="#666666">(13 KB page)</text>
+<path d="M356.0 376.0V345.3q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#257de0"/>
+<text x="365.0" y="335.3" font-size="12" text-anchor="middle" fill="#191919">0.46</text>
+<path d="M382.0 376.0V353.6q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#f47230"/>
+<text x="397.0" y="343.6" font-size="12" text-anchor="middle" fill="#191919">0.35</text>
+<text x="381.0" y="396" font-size="12" text-anchor="middle" fill="#666666">0 references</text>
+<text x="381.0" y="412" font-size="12" text-anchor="middle" fill="#666666">(93 KB page)</text>
+<path d="M486.0 376.0V334.7q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#257de0"/>
+<text x="495.0" y="324.7" font-size="12" text-anchor="middle" fill="#191919">0.60</text>
+<path d="M512.0 376.0V350.6q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#f47230"/>
+<text x="527.0" y="340.6" font-size="12" text-anchor="middle" fill="#191919">0.39</text>
+<text x="511.0" y="396" font-size="12" text-anchor="middle" fill="#666666">10</text>
+<text x="511.0" y="412" font-size="12" text-anchor="middle" fill="#666666">references</text>
+<path d="M616.0 376.0V321.2q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#257de0"/>
+<text x="625.0" y="311.2" font-size="12" text-anchor="middle" fill="#191919">0.78</text>
+<path d="M642.0 376.0V333.2q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#f47230"/>
+<text x="657.0" y="323.2" font-size="12" text-anchor="middle" fill="#191919">0.62</text>
+<text x="641.0" y="396" font-size="12" text-anchor="middle" fill="#666666">100</text>
+<text x="641.0" y="412" font-size="12" text-anchor="middle" fill="#666666">references</text>
+<path d="M746.0 376.0V157.5q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#257de0"/>
+<text x="755.0" y="147.5" font-size="12" text-anchor="middle" fill="#191919">2.95</text>
+<path d="M772.0 376.0V185.4q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0V376.0z" fill="#f47230"/>
+<text x="787.0" y="175.4" font-size="12" text-anchor="middle" fill="#191919">2.58</text>
+<text x="771.0" y="396" font-size="12" text-anchor="middle" fill="#666666">1,000</text>
+<text x="771.0" y="412" font-size="12" text-anchor="middle" fill="#666666">references</text>
+<text x="24" y="440" font-size="11" fill="#666666">AEM&#8217;s own filter timings, local author instance, one request at a time, 45 to 60 requests per bar. 22 December 2026.</text></svg>
