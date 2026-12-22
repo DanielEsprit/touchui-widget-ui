@@ -1,5 +1,6 @@
 /*
- * Tools > Touch X Widget - UI console: the settings form on the left, the live preview on the right.
+ * Tools > Touch UI + Plus > Dialog Designs: the open design, its settings and the live preview. The side panel
+ * and the header are the frame every console shares (shared/frontend/console.css).
  * The preview dialog itself is styled by the main bundle's theme, exactly as in the page editor.
  */
 
@@ -11,15 +12,29 @@
 
 .twu-Config {
     display: grid;
-    grid-template-columns: minmax(400px, 480px) minmax(0, 1fr);
-    height: 100%;
-    box-sizing: border-box;
+    grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    border-top: 1px solid #e1e1e1;
     color: #2c2c2c;
 }
 
 .twu-Config-loading {
     position: relative;
     height: 100%;
+}
+
+/* ------------------------------------------------------------------ the name dialog */
+
+.twu-Config-name input {
+    width: 100%;
+    min-width: 320px;
+}
+
+.twu-Config-nameError {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #c9252d;
 }
 
 /* ------------------------------------------------------------------ form */
@@ -29,29 +44,6 @@
     padding: 16px 20px 40px;
     background: #fafafa;
     border-right: 1px solid #e1e1e1;
-}
-
-.twu-Config-status {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 24px;
-    margin-bottom: 12px;
-    font-size: 12px;
-    color: #6e6e6e;
-}
-
-.twu-Config-dirty {
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: #fff1d6;
-    color: #7a4b00;
-    font-weight: 600;
-}
-
-.twu-Config-path {
-    margin-left: auto;
 }
 
 .twu-Config-section {
@@ -630,7 +622,6 @@
 
 .twu-Config-scopeSelect { flex: 1; min-width: 0; }
 .twu-Config-scope .twu-Config-help { margin: 8px 0 0; }
-.twu-Config-scopeLinks { margin: 8px 0 0; font-size: 12px; }
 
 /* the value a token reference stands for, under the field */
 .twu-Config-ref {
@@ -643,3 +634,11 @@
 }
 
 .twu-Config-ref { margin-top: 4px; font-family: inherit; color: #6e6e6e; }
+
+/* no room for three columns: the preview goes under the settings */
+@media (max-width: 1100px) {
+    .twu-Config {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}

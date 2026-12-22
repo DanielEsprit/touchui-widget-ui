@@ -58,7 +58,7 @@ export interface Config {
     /** Inject the bundled stylesheet into the page (turn off to ship your own). */
     injectStyles: boolean;
     /**
-     * Central settings (Tools > Touch X Widget - UI), loaded when the bundle starts. They set
+     * The settings of the site's dialog design (Tools > Touch UI + Plus), loaded when the bundle starts. They set
      * editorConfig, navTabs/search/resizable and the theme. "" keeps the built-in defaults.
      */
     settingsUrl: string;

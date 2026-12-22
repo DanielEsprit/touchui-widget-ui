@@ -123,7 +123,7 @@ and escapes the result once.
 
 ## Writing a context: the pattern
 
-One class in your project's core bundle, with `com.touchuiplus:touch-ui-plus-value-contexts.core` as a `provided` dependency. Copy
+One class in your project's core bundle, with `com.touchuiplus:touch-ui-plus.value-contexts.core` as a `provided` dependency. Copy
 the [sample](../sample) (a small context, a transform and their test, built with this project) or
 `com.touchuiplus.contexts.example.PageValueContext` (a full one), or start from this outline:
 

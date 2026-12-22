@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <workspaceFilter version="1.0">
+    <filter root="/apps/touch-ui-plus/design-tokens"/>
+    <!--
+        Its entry in the "Touch UI + Plus" Tools category, and in that section of Configuration Browser > Properties.
+        The category and the section are shared by the products: every package brings the same parent nodes, which are
+        created when they are not there yet and otherwise left alone. (No include rules on the parents instead: application
+        packages may not have them, and the projects that embed this package would fail validation too.)
+    -->
+    <filter root="/apps/cq/core/content/nav/tools/touch-widget-ui/designTokens"/>
+    <filter root="/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/touchWidgetUi/items/designTokens"/>
+    <!-- where earlier versions had them: removed when this one is installed -->
     <filter root="/apps/twu-design-tokens"/>
-    <!-- Tools navigation entry; only this node, the rest of the overlay tree is left alone -->
     <filter root="/apps/cq/core/content/nav/tools/twu-design-tokens"/>
-    <!-- Configuration Browser > Properties: only this product's section -->
     <filter root="/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/twuDesignTokens"/>
 </workspaceFilter>

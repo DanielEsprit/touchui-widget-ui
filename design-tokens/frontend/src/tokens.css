@@ -1,5 +1,6 @@
 /*
- * Tools > Touch X Widget - UI > Design Tokens: libraries on the left, the open version on the right.
+ * Tools > Touch UI + Plus > Design Tokens: the open version. The side panel and the header are the
+ * frame every console shares (shared/frontend/console.css).
  */
 
 #twu-tokens-app {
@@ -8,101 +9,14 @@
     overflow: hidden;
 }
 
-.twu-Tokens {
-    display: grid;
-    grid-template-columns: 280px minmax(0, 1fr);
-    height: 100%;
-    color: #2c2c2c;
-    font-size: 14px;
-}
-
 .twu-Tokens-loading { position: relative; height: 100%; }
-.twu-Tokens code, .twu-Tokens-code { font-family: "Source Code Pro", Consolas, monospace; font-size: 12px; }
+#twu-tokens-app code, .twu-Tokens-code { font-family: "Source Code Pro", Consolas, monospace; font-size: 12px; }
 .twu-Tokens-muted, .twu-Tokens-help, .twu-Tokens-meta, .twu-Tokens-diffMeta { color: #6e6e6e; font-size: 12px; }
 .twu-Tokens-empty { color: #6e6e6e; padding: 12px; }
 
-/* ------------------------------------------------------------------ libraries */
+/* ------------------------------------------------------------------ tabs */
 
-.twu-Tokens-side {
-    overflow-y: auto;
-    padding: 16px 12px;
-    background: #fafafa;
-    border-right: 1px solid #e1e1e1;
-}
-
-.twu-Tokens-sideHead {
-    margin: 0 8px 8px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: #6e6e6e;
-}
-
-.twu-Tokens-libs, .twu-Tokens-versions { list-style: none; margin: 0; padding: 0; }
-.twu-Tokens-lib { margin-bottom: 4px; border-radius: 6px; }
-.twu-Tokens-lib.is-active { background: #fff; box-shadow: 0 0 0 1px #e1e1e1; }
-
-.twu-Tokens-libHead, .twu-Tokens-ver {
-    display: flex;
-    width: 100%;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    border-radius: 6px;
-}
-
-.twu-Tokens-libHead { flex-direction: column; padding: 8px 10px; }
-.twu-Tokens-libHead:hover, .twu-Tokens-ver:hover { background: #f0f0f0; }
-.twu-Tokens-libTitle { font-weight: 700; }
-.twu-Tokens-libId { font-size: 12px; color: #6e6e6e; }
-.twu-Tokens-versions { padding: 0 6px 6px; }
-.twu-Tokens-ver { align-items: center; justify-content: space-between; gap: 6px; padding: 5px 10px 5px 18px; font-size: 13px; }
-.twu-Tokens-ver.is-active { background: #e5efff; color: #0d66d0; font-weight: 600; }
-.twu-Tokens-sideAdd { margin: 12px 8px 0; }
-
-.twu-Tokens-badge {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 0 6px;
-    border-radius: 8px;
-    background: #e0f2e9;
-    color: #12805c;
-    font-size: 11px;
-    font-weight: 600;
-    vertical-align: middle;
-}
-
-/* ------------------------------------------------------------------ main */
-
-.twu-Tokens-main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
-.twu-Tokens-blank { max-width: 560px; margin: 64px auto; text-align: center; color: #4b4b4b; }
-
-.twu-Tokens-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 16px 24px 8px;
-}
-
-.twu-Tokens-headText { flex: 1; min-width: 0; }
-.twu-Tokens-title { margin: 0; font-size: 20px; }
-.twu-Tokens-titleVer { font-weight: 400; color: #6e6e6e; }
 .twu-Tokens-meta { margin: 4px 0 0; }
-.twu-Tokens-headActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-
-.twu-Tokens-dirty {
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: #fff1d6;
-    color: #7a4b00;
-    font-size: 12px;
-    font-weight: 600;
-}
-
 .twu-Tokens-tabs, .twu-Tokens-diffFilter { display: flex; gap: 4px; align-items: center; }
 .twu-Tokens-tabs { padding: 0 24px; border-bottom: 1px solid #e1e1e1; }
 
@@ -312,7 +226,6 @@ textarea.twu-Tokens-code { font-family: "Source Code Pro", Consolas, monospace; 
 .twu-Tokens-preview .twu-Tokens-diff { font-size: 13px; }
 
 @media (max-width: 1100px) {
-    .twu-Tokens { grid-template-columns: 220px minmax(0, 1fr); }
     .twu-Tokens-browse { grid-template-columns: minmax(0, 1fr); height: auto; }
     .twu-Tokens-tree { max-height: 60vh; }
 }

@@ -26,7 +26,7 @@ import org.apache.sling.api.resource.ResourceResolver;
  *
  * <p>Every method gets the requesting user's resource resolver and the <b>path</b> of the content
  * the values are for: a page or a resource under /content, or a configuration (/conf/...) when
- * the Touch X Widget - UI settings console asks. Return values as plain text: the filter escapes
+ * the Touch UI + Plus settings console asks. Return values as plain text: the filter escapes
  * them for HTML or JSON.</p>
  *
  * <p>Performance: {@link #lookup} runs for every response that holds a reference of the

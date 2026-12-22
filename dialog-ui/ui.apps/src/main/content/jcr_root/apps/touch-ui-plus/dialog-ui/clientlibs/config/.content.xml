@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    The Tools > Touch X Widget - UI settings console (frontend/src/config/app.ts), loaded by
-    /apps/touch-widget-ui/content/config. It renders its live preview with the main bundle.
+    The Tools > Touch UI + Plus settings console (frontend/src/config/app.ts), loaded by
+    /apps/touch-ui-plus/dialog-ui/content/console. It renders its live preview with the main bundle.
 -->
 <jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
     jcr:primaryType="cq:ClientLibraryFolder"

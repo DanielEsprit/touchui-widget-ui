@@ -1,5 +1,6 @@
 /*
- * Central settings: Tools > Touch X Widget - UI (stored at /conf/touch-widget-ui/settings).
+ * The settings of a dialog design: Tools > Touch UI + Plus > Dialog Designs (stored below
+ * /conf/touch-widget-ui/dialog-designs; each site chooses one in the Configuration Browser).
  *
  * The bundle fetches them once when it loads (config.settingsUrl) and applies them:
  *   - enabled + the component rules  -> editorConfig (which dialogs are rendered client-side)
@@ -160,15 +161,20 @@ export interface Settings extends ThemeSettings, SectionSettings {
     excludeGroups: string[];
 }
 
+/** A named set of settings, and the configurations (/conf/mysite) that have chosen it. */
+export interface DialogDesign {
+    id: string;
+    title: string;
+    modified?: string | null;
+    modifiedBy?: string;
+    usedBy: { path: string; title: string }[];
+}
+
 /** What GET /bin/touch-widget-ui/config.json returns. */
 export interface SettingsPayload {
     path?: string;
-    /** "global" (/conf/touch-widget-ui/settings) or "site" (a configuration's own settings). */
-    scope?: "global" | "site";
-    /** For a configuration: true when it has its own settings (else these are the global ones). */
-    own?: boolean;
-    conf?: string;
-    site?: { dialogSettings: boolean; designTokenLibrary: string; designTokenVersion: string };
+    /** The design the settings are from; none when the page's site has not chosen one (the defaults). */
+    design?: DialogDesign;
     settings: Partial<Settings>;
     /** The component rules with groups already resolved to resource types by the server. */
     editor?: { enabledResourceTypes?: string[]; disabledResourceTypes?: string[] };

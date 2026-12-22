@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <workspaceFilter version="1.0">
+    <filter root="/apps/touch-ui-plus/dialog-ui"/>
+    <!--
+        Its entry in the "Touch UI + Plus" Tools category, and in that section of Configuration Browser > Properties.
+        The category and the section are shared by the products: every package brings the same parent nodes, which are
+        created when they are not there yet and otherwise left alone. (No include rules on the parents instead: application
+        packages may not have them, and the projects that embed this package would fail validation too.)
+    -->
+    <filter root="/apps/cq/core/content/nav/tools/touch-widget-ui/settings"/>
+    <filter root="/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/touchWidgetUi/items/dialogDesign"/>
+    <!-- where earlier versions had them: removed when this one is installed -->
     <filter root="/apps/touch-widget-ui"/>
-    <!-- Tools navigation entry; only this node, the rest of the overlay tree is left alone -->
-    <filter root="/apps/cq/core/content/nav/tools/touch-widget-ui"/>
-    <!-- Configuration Browser > Properties: only this product's section -->
-    <filter root="/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/touchWidgetUi"/>
+    <filter root="/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/touchWidgetUi/items/dialogSettings"/>
+    <filter root="/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/touchWidgetUi/items/links"/>
 </workspaceFilter>

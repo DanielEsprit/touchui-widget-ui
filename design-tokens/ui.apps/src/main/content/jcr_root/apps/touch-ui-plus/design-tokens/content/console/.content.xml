@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Tools > Design Tokens: /apps/twu-design-tokens/content/console.html
+    Tools > Design Tokens: /apps/touch-ui-plus/design-tokens/content/console.html
 
     A Granite shell page. The console is built in the browser by the "twu-design-tokens.console"
     clientlib into #twu-tokens-app: design token libraries (/conf/touch-widget-ui/design-tokens),

@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.touchuiplus</groupId>
-        <artifactId>touch-ui-plus-value-contexts</artifactId>
+        <artifactId>touch-ui-plus.value-contexts</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>touch-ui-plus-value-contexts.core</artifactId>
+    <artifactId>touch-ui-plus.value-contexts.core</artifactId>
     <packaging>jar</packaging>
     <name>Value Contexts - Core</name>
 
@@ -60,7 +60,7 @@ Export-Package: com.touchuiplus.contexts;version=1.0.0
     <dependencies>
         <dependency>
             <groupId>com.touchuiplus</groupId>
-            <artifactId>touch-ui-plus-shared</artifactId>
+            <artifactId>touch-ui-plus.shared</artifactId>
         </dependency>
         <dependency>
             <groupId>com.adobe.aem</groupId>

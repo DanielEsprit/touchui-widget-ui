@@ -70,7 +70,7 @@ describe("values and pages", () => {
         expect(isColorValue("#1d4ed8")).toBe(true);
         expect(isColorValue("16px")).toBe(false);
         expect(pagePath({ pathname: "/editor.html/content/site/en/page.html" })).toBe("/content/site/en/page");
-        expect(pagePath({ pathname: "/apps/touch-widget-ui/content/config.html" })).toBeNull();
+        expect(pagePath({ pathname: "/apps/touch-ui-plus/dialog-ui/content/console.html" })).toBeNull();
     });
 });
 

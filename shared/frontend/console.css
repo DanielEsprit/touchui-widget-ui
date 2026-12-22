@@ -1,0 +1,101 @@
+/*
+ * The frame of the Tools > Touch UI + Plus consoles: what was created on the left, the open one on the right.
+ */
+
+.twu-Console {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    height: 100%;
+    color: #2c2c2c;
+    font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ side panel */
+
+.twu-Console-side {
+    overflow-y: auto;
+    padding: 16px 12px;
+    background: #fafafa;
+    border-right: 1px solid #e1e1e1;
+}
+
+.twu-Console-sideHead {
+    margin: 0 8px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #6e6e6e;
+}
+
+.twu-Console-items, .twu-Console-children { list-style: none; margin: 0; padding: 0; }
+.twu-Console-item { margin-bottom: 4px; border-radius: 6px; }
+.twu-Console-item.is-active { background: #fff; box-shadow: 0 0 0 1px #e1e1e1; }
+
+.twu-Console-itemHead, .twu-Console-child {
+    display: flex;
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.twu-Console-itemHead { flex-direction: column; padding: 8px 10px; }
+.twu-Console-itemHead:hover, .twu-Console-child:hover { background: #f0f0f0; }
+.twu-Console-itemTitle { font-weight: 700; overflow-wrap: anywhere; }
+.twu-Console-itemNote { font-size: 12px; color: #6e6e6e; }
+.twu-Console-children { padding: 0 6px 6px; }
+.twu-Console-child { align-items: center; justify-content: space-between; gap: 6px; padding: 5px 10px 5px 18px; font-size: 13px; }
+.twu-Console-child.is-active { background: #e5efff; color: #0d66d0; font-weight: 600; }
+.twu-Console-add { margin: 12px 8px 0; }
+.twu-Console-empty { margin: 0; padding: 12px; color: #6e6e6e; }
+
+.twu-Console-itemHead:focus-visible, .twu-Console-child:focus-visible { outline: 2px solid #1473e6; outline-offset: -2px; }
+
+.twu-Console-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: #e0f2e9;
+    color: #12805c;
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+/* ------------------------------------------------------------------ what is open */
+
+.twu-Console-main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.twu-Console-blank { max-width: 560px; margin: 64px auto; text-align: center; color: #4b4b4b; }
+
+.twu-Console-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 24px 8px;
+}
+
+.twu-Console-headText { flex: 1 1 320px; min-width: 0; }
+.twu-Console-title { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.twu-Console-titleNote { font-weight: 400; color: #6e6e6e; }
+.twu-Console-meta { margin: 4px 0 0; font-size: 12px; color: #6e6e6e; }
+.twu-Console-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.twu-Console-dirty {
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #fff1d6;
+    color: #7a4b00;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+    .twu-Console { grid-template-columns: 220px minmax(0, 1fr); }
+}

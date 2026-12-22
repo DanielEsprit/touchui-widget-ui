@@ -13,16 +13,20 @@ public final class SettingsServletAccess {
     private SettingsServletAccess() {
     }
 
-    public static String config(ResourceResolver resolver) throws IOException {
-        return SettingsServlet.config(resolver, null);
-    }
-
-    public static String config(ResourceResolver resolver, String conf) throws IOException {
-        return SettingsServlet.config(resolver, conf);
+    public static String config(ResourceResolver resolver, String design) throws IOException {
+        return SettingsServlet.config(resolver, design);
     }
 
     public static String configForPath(ResourceResolver resolver, String path) throws IOException {
         return SettingsServlet.configForPath(resolver, path);
+    }
+
+    public static String designs(ResourceResolver resolver) throws IOException {
+        return SettingsServlet.designs(resolver);
+    }
+
+    public static String site(ResourceResolver resolver, String conf) throws IOException {
+        return SettingsServlet.site(resolver, conf);
     }
 
     public static String sites(ResourceResolver resolver) throws IOException {

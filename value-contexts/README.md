@@ -17,10 +17,10 @@ instance without it, pages show the raw `${...}`.
 
 | Module | Artifact | What it is |
 |--------|----------|------------|
-| `core` | `touch-ui-plus-value-contexts.core` | OSGi bundle: the API (`com.touchuiplus.contexts`), the registry, the request filter, the servlet, the built-in transforms |
-| `frontend` | `touch-ui-plus-value-contexts.frontend` | The menu, the picker and the values shown over fields; publishes `window.ValueContexts` |
-| `ui.apps` | `touch-ui-plus-value-contexts.ui.apps` | The clientlibs under `/apps/twu-value-contexts` |
-| `all` | `touch-ui-plus-value-contexts.all` | Container package with the bundle and `ui.apps`. **This is what projects depend on.** |
+| `core` | `touch-ui-plus.value-contexts.core` | OSGi bundle: the API (`com.touchuiplus.contexts`), the registry, the request filter, the servlet, the built-in transforms |
+| `frontend` | `touch-ui-plus.value-contexts.frontend` | The menu, the picker and the values shown over fields; publishes `window.ValueContexts` |
+| `ui.apps` | `touch-ui-plus.value-contexts.ui.apps` | The clientlibs under `/apps/touch-ui-plus/value-contexts` |
+| `all` | `touch-ui-plus.value-contexts.all` | Container package with the bundle and `ui.apps`. **This is what projects depend on.** |
 | `sample` | not installed | A context and a transform with their test, to copy |
 
 ## Use it in an AEM project
@@ -29,7 +29,7 @@ instance without it, pages show the raw `${...}`.
 <!-- root pom.xml, dependencyManagement -->
 <dependency>
   <groupId>com.touchuiplus</groupId>
-  <artifactId>touch-ui-plus-value-contexts.all</artifactId>
+  <artifactId>touch-ui-plus.value-contexts.all</artifactId>
   <type>zip</type>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -37,7 +37,7 @@ instance without it, pages show the raw `${...}`.
 <!-- all/pom.xml, <embeddeds> (plus the same dependency without the version) -->
 <embedded>
   <groupId>com.touchuiplus</groupId>
-  <artifactId>touch-ui-plus-value-contexts.all</artifactId>
+  <artifactId>touch-ui-plus.value-contexts.all</artifactId>
   <type>zip</type>
   <target>/apps/mysite-vendor-packages/application/install</target>
 </embedded>
@@ -50,7 +50,7 @@ instance without it, pages show the raw `${...}`.
    ```xml
    <dependency>
      <groupId>com.touchuiplus</groupId>
-     <artifactId>touch-ui-plus-value-contexts.core</artifactId>
+     <artifactId>touch-ui-plus.value-contexts.core</artifactId>
      <version>1.0.0-SNAPSHOT</version>
      <scope>provided</scope>
    </dependency>

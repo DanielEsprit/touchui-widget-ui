@@ -8,7 +8,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.touchuiplus</groupId>
-    <artifactId>touch-ui-plus-parent</artifactId>
+    <artifactId>touch-ui-plus.parent</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>touch-ui-plus - Parent</name>
@@ -239,7 +239,7 @@
             <!-- compiled into each bundle that uses it (bnd -conditionalpackage); never installed on its own -->
             <dependency>
                 <groupId>com.touchuiplus</groupId>
-                <artifactId>touch-ui-plus-shared</artifactId>
+                <artifactId>touch-ui-plus.shared</artifactId>
                 <version>${touch-ui-plus-shared.version}</version>
                 <scope>provided</scope>
             </dependency>

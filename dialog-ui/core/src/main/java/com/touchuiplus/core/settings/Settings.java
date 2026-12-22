@@ -13,8 +13,8 @@ import java.util.regex.Pattern;
 import org.apache.sling.api.resource.ValueMap;
 
 /**
- * The central touch-widget-ui settings, stored as properties of one node
- * ({@link #PATH}) and edited in Tools &gt; Touch X Widget - UI.
+ * The settings of a dialog design, stored as properties of its node (see {@link DialogDesigns})
+ * and edited in Tools &gt; Touch UI + Plus &gt; Dialog Designs.
  *
  * Only the properties listed here are read or written. Each has a kind that decides how a
  * submitted value is checked: theme colours and sizes end up in a stylesheet, so they are
@@ -25,9 +25,6 @@ import org.apache.sling.api.resource.ValueMap;
  * a property that is not stored means "use the default".
  */
 public final class Settings {
-
-    /** Where the settings are stored. */
-    public static final String PATH = "/conf/touch-widget-ui/settings";
 
     enum Kind { BOOLEAN, COLOR, SIZE, TYPES, GROUPS }
 

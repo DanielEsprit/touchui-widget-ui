@@ -2,19 +2,19 @@
 <!--
     Container package: the core bundle and the ui.apps package, installed under
     /apps/touch-ui-plus-design-tokens-packages. This is the artifact AEM projects depend on and embed
-    (com.touchuiplus:touch-ui-plus-design-tokens.all, type zip), or install on its own.
+    (com.touchuiplus:touch-ui-plus.design-tokens.all, type zip), or install on its own.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.touchuiplus</groupId>
-        <artifactId>touch-ui-plus-design-tokens</artifactId>
+        <artifactId>touch-ui-plus.design-tokens</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>touch-ui-plus-design-tokens.all</artifactId>
+    <artifactId>touch-ui-plus.design-tokens.all</artifactId>
     <packaging>content-package</packaging>
     <name>Design Tokens - All</name>
 
@@ -25,7 +25,7 @@
                 <artifactId>filevault-package-maven-plugin</artifactId>
                 <configuration>
                     <group>touch-ui-plus</group>
-                    <name>touch-ui-plus-design-tokens.all</name>
+                    <name>touch-ui-plus.design-tokens.all</name>
                     <packageType>container</packageType>
                     <properties>
                         <cloudManagerTarget>none</cloudManagerTarget>
@@ -33,13 +33,13 @@
                     <embeddeds>
                         <embedded>
                             <groupId>com.touchuiplus</groupId>
-                            <artifactId>touch-ui-plus-design-tokens.ui.apps</artifactId>
+                            <artifactId>touch-ui-plus.design-tokens.ui.apps</artifactId>
                             <type>zip</type>
                             <target>/apps/touch-ui-plus-design-tokens-packages/application/install</target>
                         </embedded>
                         <embedded>
                             <groupId>com.touchuiplus</groupId>
-                            <artifactId>touch-ui-plus-design-tokens.core</artifactId>
+                            <artifactId>touch-ui-plus.design-tokens.core</artifactId>
                             <target>/apps/touch-ui-plus-design-tokens-packages/application/install</target>
                         </embedded>
                     </embeddeds>
@@ -56,12 +56,12 @@
     <dependencies>
         <dependency>
             <groupId>com.touchuiplus</groupId>
-            <artifactId>touch-ui-plus-design-tokens.ui.apps</artifactId>
+            <artifactId>touch-ui-plus.design-tokens.ui.apps</artifactId>
             <type>zip</type>
         </dependency>
         <dependency>
             <groupId>com.touchuiplus</groupId>
-            <artifactId>touch-ui-plus-design-tokens.core</artifactId>
+            <artifactId>touch-ui-plus.design-tokens.core</artifactId>
         </dependency>
     </dependencies>
 </project>

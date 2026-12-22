@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.touchuiplus</groupId>
-        <artifactId>touch-ui-plus-parent</artifactId>
+        <artifactId>touch-ui-plus.parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../parent/pom.xml</relativePath>
     </parent>
 
-    <artifactId>touch-ui-plus-value-contexts</artifactId>
+    <artifactId>touch-ui-plus.value-contexts</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Value Contexts</name>
@@ -28,18 +28,18 @@
         <dependencies>
                 <dependency>
                     <groupId>com.touchuiplus</groupId>
-                    <artifactId>touch-ui-plus-value-contexts.frontend</artifactId>
+                    <artifactId>touch-ui-plus.value-contexts.frontend</artifactId>
                     <version>${project.version}</version>
                     <type>pom</type>
                 </dependency>
                 <dependency>
                     <groupId>com.touchuiplus</groupId>
-                    <artifactId>touch-ui-plus-value-contexts.core</artifactId>
+                    <artifactId>touch-ui-plus.value-contexts.core</artifactId>
                     <version>${project.version}</version>
                 </dependency>
                 <dependency>
                     <groupId>com.touchuiplus</groupId>
-                    <artifactId>touch-ui-plus-value-contexts.ui.apps</artifactId>
+                    <artifactId>touch-ui-plus.value-contexts.ui.apps</artifactId>
                     <version>${project.version}</version>
                     <type>zip</type>
                 </dependency>

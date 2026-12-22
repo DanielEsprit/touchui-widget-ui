@@ -9,12 +9,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.touchuiplus</groupId>
-        <artifactId>touch-ui-plus-design-tokens</artifactId>
+        <artifactId>touch-ui-plus.design-tokens</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>touch-ui-plus-design-tokens.frontend</artifactId>
+    <artifactId>touch-ui-plus.design-tokens.frontend</artifactId>
     <packaging>pom</packaging>
     <name>Design Tokens - Frontend</name>
 

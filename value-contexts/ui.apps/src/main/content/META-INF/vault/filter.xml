@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <workspaceFilter version="1.0">
+    <filter root="/apps/touch-ui-plus/value-contexts"/>
+    <!-- where earlier versions had them: removed when this one is installed -->
     <filter root="/apps/twu-value-contexts"/>
 </workspaceFilter>

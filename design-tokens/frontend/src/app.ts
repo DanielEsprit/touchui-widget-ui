@@ -1,7 +1,7 @@
 /*
  * Tools > Design Tokens (dist/twu-design-tokens.js).
  *
- * Runs on /apps/twu-design-tokens/content/console.html. Everything is stored by the core
+ * Runs on /apps/touch-ui-plus/design-tokens/content/console.html. Everything is stored by the core
  * bundle (DesignTokensServlet, /bin/twu-design-tokens/tokens.json):
  *   /conf/touch-widget-ui/design-tokens/<library>/v<n>   one DTCG document per version
  *
@@ -13,6 +13,7 @@
 import css from "./tokens.css?inline";
 import { contextReference } from "@shared/references";
 import { isColorValue } from "@shared/values";
+import { badge, drawBlank, drawConsole, drawSidePanel, headerHtml, showUnsaved } from "@shared/console";
 
 const URL_TOKENS = "/bin/twu-design-tokens/tokens.json";
 const CSRF_URL = "/libs/granite/csrf/token.json";
@@ -427,51 +428,52 @@ class TokensApp {
     // ------------------------------------------------------------------ layout
 
     private render(): void {
-        const libs = this.libraries.map((l) => {
-            const active = this.lib && this.lib.id === l.id;
-            return "<li class='twu-Tokens-lib" + (active ? " is-active" : "") + "'>" +
-                "<button type='button' class='twu-Tokens-libHead' data-lib='" + esc(l.id) + "'>" +
-                "<span class='twu-Tokens-libTitle'>" + esc(l.title || l.id) + "</span>" +
-                "<span class='twu-Tokens-libId'>" + esc(l.id) + " · " + l.versions.length + " version" + (l.versions.length === 1 ? "" : "s") + "</span></button>" +
-                (active ? "<ul class='twu-Tokens-versions'>" + l.versions.slice().reverse().map((v) =>
-                    "<li><button type='button' class='twu-Tokens-ver" + (this.data && this.data.version.name === v.name ? " is-active" : "") + "'" +
-                    " data-lib='" + esc(l.id) + "' data-ver='" + esc(v.name) + "'><span>" + esc(v.name) + (v.title ? " · " + esc(v.title) : "") + "</span>" +
-                    (v.name === l.latest ? "<span class='twu-Tokens-badge'>latest</span>" : "") + "</button></li>").join("") + "</ul>" : "") +
-                "</li>";
-        }).join("");
+        const main = drawConsole(this.root);
+        const add = () => this.newLibrary();
+        const failed = (err: Error) => notify(err.message, "error");
+        drawSidePanel(this.root, {
+            title: "Libraries",
+            items: this.libraries.map((l) => ({
+                id: l.id,
+                title: l.title || l.id,
+                note: l.id + " · " + l.versions.length + " version" + (l.versions.length === 1 ? "" : "s"),
+                children: l.versions.slice().reverse().map((v) => ({
+                    id: v.name,
+                    title: v.name + (v.title ? " · " + v.title : ""),
+                    badge: v.name === l.latest ? "latest" : ""
+                }))
+            })),
+            active: this.lib && this.lib.id,
+            activeChild: this.data && this.data.version.name,
+            empty: "No design token libraries yet.",
+            add: "New library"
+        }, {
+            open: (id) => this.openVersion(id, this.libraries.find((l) => l.id === id)?.latest || "latest").catch(failed),
+            openChild: (id, version) => this.openVersion(id, version, true).catch(failed),
+            add
+        });
 
-        const side = "<aside class='twu-Tokens-side'><h2 class='twu-Tokens-sideHead'>Libraries</h2>" +
-            (libs ? "<ul class='twu-Tokens-libs'>" + libs + "</ul>"
-                : "<p class='twu-Tokens-empty'>No design token libraries yet.</p>") +
-            "<button is='coral-button' icon='add' class='twu-Tokens-sideAdd' data-action='newLibrary'>New library</button></aside>";
-
-        let main: string;
         if (!this.data) {
-            main = "<div class='twu-Tokens-blank'><h2>Design tokens</h2><p>A library holds design tokens (colours, sizes, type...) " +
+            drawBlank(main, "Design tokens", "A library holds design tokens (colours, sizes, type...) " +
                 "in versions. Sites choose a library and a version in the Configuration Browser; dialogs insert " +
-                "<code>${design:token.path}</code> references, which pages show as the token's value.</p>" +
-                "<button is='coral-button' variant='cta' icon='add' data-action='newLibrary'>Create a library</button></div>";
+                "<code>${design:token.path}</code> references, which pages show as the token's value.", "Create a library", add);
         } else {
             const d = this.data;
             const v = d.version;
             const meta = [v.source === "import" ? "imported" : v.source === "copy" ? "copied from " + (v.basedOn || "") : "created",
                 date(v.created) + (v.createdBy ? " by " + v.createdBy : "")].filter(Boolean).join(" ");
-            main = "<header class='twu-Tokens-head'><div class='twu-Tokens-headText'>" +
-                "<h2 class='twu-Tokens-title'>" + esc(d.library.title || d.library.id) + " <span class='twu-Tokens-titleVer'>" + esc(v.name) +
-                (v.title ? " · " + esc(v.title) : "") + "</span>" + (v.name === d.library.latest ? "<span class='twu-Tokens-badge'>latest</span>" : "") + "</h2>" +
-                "<p class='twu-Tokens-meta'>" + esc(d.library.description) + (d.library.description ? " · " : "") + esc(meta) +
-                (v.modified ? " · saved " + esc(date(v.modified)) + (v.modifiedBy ? " by " + esc(v.modifiedBy) : "") : "") + "</p></div>" +
-                "<div class='twu-Tokens-headActions'>" +
-                "<span class='twu-Tokens-dirty' hidden>Unsaved changes</span>" +
+            main.innerHTML = headerHtml(
+                esc(d.library.title || d.library.id) + " <span class='twu-Console-titleNote'>" + esc(v.name) +
+                (v.title ? " · " + esc(v.title) : "") + "</span>" + (v.name === d.library.latest ? badge("latest") : ""),
+                esc(d.library.description) + (d.library.description ? " · " : "") + esc(meta) +
+                (v.modified ? " · saved " + esc(date(v.modified)) + (v.modifiedBy ? " by " + esc(v.modifiedBy) : "") : ""),
                 "<button is='coral-button' variant='primary' icon='saveFloppy' data-action='save'>Save version</button>" +
                 "<button is='coral-button' icon='layers' data-action='newVersion'>New version</button>" +
-                "<button is='coral-button' variant='quiet' icon='download' data-action='download' title='Download as a DTCG file'>Export</button>" +
-                "</div></header>" +
+                "<button is='coral-button' variant='quiet' icon='download' data-action='download' title='Download as a DTCG file'>Export</button>") +
                 "<nav class='twu-Tokens-tabs'>" + ([["tokens", "Tokens"], ["versions", "Versions & library"], ["compare", "Compare"]] as [View, string][])
                     .map(([id, text]) => "<button type='button' class='twu-Tokens-tab" + (this.view === id ? " is-active" : "") + "' data-view='" + id + "'>" + text + "</button>").join("") +
                 "</nav><div class='twu-Tokens-body'></div>";
         }
-        this.root.innerHTML = "<div class='twu-Tokens'>" + side + "<main class='twu-Tokens-main'>" + main + "</main></div>";
         this.bindLayout();
         this.renderBody();
         this.updateDirty();
@@ -480,20 +482,10 @@ class TokensApp {
     private bindLayout(): void {
         this.root.querySelectorAll<HTMLElement>("[data-action]").forEach((b) => b.addEventListener("click", () => {
             switch (b.dataset.action) {
-                case "newLibrary": this.newLibrary(); break;
                 case "save": this.saveVersion(); break;
                 case "newVersion": this.newVersion(); break;
                 case "download": this.download(); break;
             }
-        }));
-        this.root.querySelectorAll<HTMLElement>(".twu-Tokens-libHead").forEach((b) => b.addEventListener("click", () => {
-            const lib = this.libraries.find((l) => l.id === b.dataset.lib);
-            if (lib && (!this.lib || this.lib.id !== lib.id)) {
-                this.openVersion(lib.id, lib.latest || "latest").catch((err) => notify(err.message, "error"));
-            }
-        }));
-        this.root.querySelectorAll<HTMLElement>(".twu-Tokens-ver").forEach((b) => b.addEventListener("click", () => {
-            this.openVersion(b.dataset.lib || "", b.dataset.ver || "", true).catch((err) => notify(err.message, "error"));
         }));
         this.root.querySelectorAll<HTMLElement>(".twu-Tokens-tabs [data-view]").forEach((b) => b.addEventListener("click", () => {
             this.view = b.dataset.view as View;
@@ -503,10 +495,7 @@ class TokensApp {
     }
 
     private updateDirty(): void {
-        const el = this.root.querySelector<HTMLElement>(".twu-Tokens-dirty");
-        if (el) {
-            el.hidden = !this.dirty();
-        }
+        showUnsaved(this.root, this.dirty());
     }
 
     private renderBody(): void {
@@ -996,7 +985,7 @@ class TokensApp {
             "<table class='twu-Tokens-table'><thead><tr><th>Version</th><th>Tokens</th><th>Origin</th><th>Created</th><th>Last saved</th><th></th></tr></thead><tbody>" +
             lib.versions.slice().reverse().map((v) =>
                 "<tr" + (v.name === d.version.name ? " class='is-current'" : "") + "><td><strong>" + esc(v.name) + "</strong>" + (v.title ? " · " + esc(v.title) : "") +
-                (v.name === lib.latest ? " <span class='twu-Tokens-badge'>latest</span>" : "") +
+                (v.name === lib.latest ? badge("latest") : "") +
                 (v.description ? "<div class='twu-Tokens-diffMeta'>" + esc(v.description) + "</div>" : "") + "</td>" +
                 "<td>" + v.tokenCount + "</td><td>" + esc(v.source === "copy" ? "copy of " + (v.basedOn || "") : v.source === "import" ? "import" + (v.basedOn ? " over " + v.basedOn : "") : "new") + "</td>" +
                 "<td>" + esc(date(v.created)) + "<div class='twu-Tokens-diffMeta'>" + esc(v.createdBy) + "</div></td>" +

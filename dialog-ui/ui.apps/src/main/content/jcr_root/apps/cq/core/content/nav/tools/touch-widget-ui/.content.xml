@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tools navigation (/aem/start.html > Tools): a "Touch X Widget - UI" category, overlaying /libs/cq/core/content/nav/tools. -->
-<jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0"
+<!--
+    Tools navigation (/aem/start.html > Tools): this product's card in the "Touch UI + Plus" category, overlaying
+    /libs/cq/core/content/nav/tools. Every Touch UI + Plus product installs on its own, so each package brings the
+    category node (the same one) and its own card; see filter.xml.
+-->
+<jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
     jcr:primaryType="nt:unstructured"
-    jcr:title="Touch X Widget - UI"
+    jcr:title="Touch UI + Plus"
     id="touch-widget-ui">
     <settings
         jcr:primaryType="nt:unstructured"
-        jcr:title="Dialog Settings"
-        jcr:description="Theme, features and components for the Touch X Widget - UI component dialogs"
+        jcr:title="Dialog Designs"
+        jcr:description="Theme, features and components of the component dialogs; each site chooses a design"
+        sling:orderBefore="designTokens"
         id="touch-widget-ui-settings"
         icon="brush"
-        href="/apps/touch-widget-ui/content/config.html"/>
+        href="/apps/touch-ui-plus/dialog-ui/content/console.html"/>
 </jcr:root>

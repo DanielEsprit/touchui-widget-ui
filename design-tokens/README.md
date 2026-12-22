@@ -10,20 +10,20 @@ The [dialog UI](../dialog-ui/README.md) is optional; with it, dialog themes can 
 
 | Module | Artifact | What it is |
 |--------|----------|------------|
-| `core` | `touch-ui-plus-design-tokens.core` | OSGi bundle: DTCG parsing and diffs, the library store, site configuration, the value context `design`, the servlet |
-| `frontend` | `touch-ui-plus-design-tokens.frontend` | The console (TypeScript + Vite) |
-| `ui.apps` | `touch-ui-plus-design-tokens.ui.apps` | The console page under `/apps/twu-design-tokens`, the Tools entry and the Configuration Browser section |
-| `all` | `touch-ui-plus-design-tokens.all` | Container package with the bundle and `ui.apps`. **This is what projects depend on**, next to `touch-ui-plus-value-contexts.all`. |
+| `core` | `touch-ui-plus.design-tokens.core` | OSGi bundle: DTCG parsing and diffs, the library store, site configuration, the value context `design`, the servlet |
+| `frontend` | `touch-ui-plus.design-tokens.frontend` | The console (TypeScript + Vite) |
+| `ui.apps` | `touch-ui-plus.design-tokens.ui.apps` | The console page under `/apps/touch-ui-plus/design-tokens`, the Tools entry and the Configuration Browser section |
+| `all` | `touch-ui-plus.design-tokens.all` | Container package with the bundle and `ui.apps`. **This is what projects depend on**, next to `touch-ui-plus.value-contexts.all`. |
 
 ## Use it in an AEM project
 
-Do the same for `touch-ui-plus-value-contexts.all`:
+Do the same for `touch-ui-plus.value-contexts.all`:
 
 ```xml
 <!-- root pom.xml, dependencyManagement -->
 <dependency>
   <groupId>com.touchuiplus</groupId>
-  <artifactId>touch-ui-plus-design-tokens.all</artifactId>
+  <artifactId>touch-ui-plus.design-tokens.all</artifactId>
   <type>zip</type>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -31,7 +31,7 @@ Do the same for `touch-ui-plus-value-contexts.all`:
 <!-- all/pom.xml, <embeddeds> (plus the same dependency without the version) -->
 <embedded>
   <groupId>com.touchuiplus</groupId>
-  <artifactId>touch-ui-plus-design-tokens.all</artifactId>
+  <artifactId>touch-ui-plus.design-tokens.all</artifactId>
   <type>zip</type>
   <target>/apps/mysite-vendor-packages/application/install</target>
 </embedded>
@@ -39,7 +39,7 @@ Do the same for `touch-ui-plus-value-contexts.all`:
 
 ## The console
 
-**Tools > Design Tokens** (`/apps/twu-design-tokens/content/console.html`) manages the libraries. Each library has
+**Tools > Touch UI + Plus > Design Tokens** (`/apps/touch-ui-plus/design-tokens/content/console.html`) manages the libraries. Each library has
 numbered versions; each version is one DTCG document, stored at `/conf/touch-widget-ui/design-tokens/<library>/v<n>`
 (property `tokens`, plus who created and last saved it).
 
@@ -56,7 +56,7 @@ numbered versions; each version is one DTCG document, stored at `/conf/touch-wid
 ## Per site: the Configuration Browser
 
 **Tools > General > Configuration Browser** > a configuration > **Properties**
-(`/libs/granite/configurations/content/edit.html/conf/mysite`) has a **Design tokens** section:
+(`/libs/granite/configurations/content/edit.html/conf/mysite`) has these fields under **Touch UI + Plus**:
 
 | Field | Stored in `/conf/mysite/settings/twu-design-tokens` |
 |-------|------------------------------------------------------|

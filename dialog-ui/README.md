@@ -8,8 +8,8 @@ design:
 - property search with breadcrumbs that lead back to each field
 - resizable dialogs that remember their size per component
 - a header that lays out Cancel/Done, the icons and the search box the same way in floating and fullscreen mode
-- a theme editor under **Tools > Touch X Widget - UI**: colours and spacing, the features, an on/off switch, and which
-  components (by resource type or component group) get the new dialog, with a live preview; globally or per site
+- named dialog designs under **Tools > Touch UI + Plus > Dialog Designs**, chosen per site: colours and spacing, the features, an on/off switch, and which
+  components (by resource type or component group) get the new dialog, with a live preview
 
 It works for any component. The markup it builds is what Granite renders on the server, so the editor's own dialog code
 (validation, submit, multifield, RTE, pickers, show/hide) runs unchanged.
@@ -21,10 +21,10 @@ hold references. Install it on author; publish does not need it.
 
 | Module      | Artifact                     | What it is |
 |-------------|------------------------------|------------|
-| `frontend`  | `touch-ui-plus.frontend`   | TypeScript + Vite + Tailwind v4. Builds `dist/touch-widget-ui.js` (the library, JS and CSS together) and `dist/touch-widget-ui-config.js` (the theme editor). |
-| `core`      | `touch-ui-plus.core`       | OSGi bundle: the dialog resolver servlet (`.twu.json`) and the settings servlet (`/bin/touch-widget-ui/*`). |
-| `ui.apps`   | `touch-ui-plus.ui.apps`    | The clientlibs and console page under `/apps/touch-widget-ui`, the Tools entry and the Configuration Browser section. |
-| `all`       | `touch-ui-plus.all`        | Container package with the two above. **This is what projects depend on.** |
+| `frontend`  | `touch-ui-plus.dialog-ui.frontend`   | TypeScript + Vite + Tailwind v4. Builds `dist/touch-widget-ui.js` (the library, JS and CSS together) and `dist/touch-widget-ui-config.js` (the theme editor). |
+| `core`      | `touch-ui-plus.dialog-ui.core`       | OSGi bundle: the dialog resolver servlet (`.twu.json`) and the settings servlet (`/bin/touch-widget-ui/*`). |
+| `ui.apps`   | `touch-ui-plus.dialog-ui.ui.apps`    | The clientlibs and console page under `/apps/touch-ui-plus/dialog-ui`, the Tools entry and the Configuration Browser section. |
+| `all`       | `touch-ui-plus.dialog-ui.all`        | Container package with the two above. **This is what projects depend on.** |
 
 ```
 frontend/src/
@@ -38,7 +38,7 @@ frontend/src/
   styles/                index.css (Tailwind setup), cards.css (Coral overrides), search.css, resize.css
 core/src/main/java/com/touchuiplus/core/
   dialog/                writes the resolved dialog JSON; runs render conditions and datasources the way Granite does
-  settings/              the settings (validation, storage), which site uses which, the component index
+  settings/              the dialog designs (validation, storage), which site uses which, the component index
   servlets/              DialogModelServlet, SettingsServlet
 ```
 
@@ -51,7 +51,7 @@ library) or `npm run dev:config` (the theme editor).
 <!-- root pom.xml, dependencyManagement -->
 <dependency>
   <groupId>com.touchuiplus</groupId>
-  <artifactId>touch-ui-plus.all</artifactId>
+  <artifactId>touch-ui-plus.dialog-ui.all</artifactId>
   <type>zip</type>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -59,7 +59,7 @@ library) or `npm run dev:config` (the theme editor).
 <!-- all/pom.xml, <embeddeds> (plus the same dependency without the version) -->
 <embedded>
   <groupId>com.touchuiplus</groupId>
-  <artifactId>touch-ui-plus.all</artifactId>
+  <artifactId>touch-ui-plus.dialog-ui.all</artifactId>
   <type>zip</type>
   <target>/apps/mysite-vendor-packages/application/install</target>
 </embedded>
@@ -76,25 +76,44 @@ proprietary code and can't be redistributed. Every author instance already ships
 to be upgraded by the editor's own copy of Coral. The page editor already loads them, so the clientlib only adds
 `cq.ui.coral.common.tagfield`, which the editor doesn't load.
 
-## Settings console (Tools > Touch X Widget - UI)
+## Dialog designs (Tools > Touch UI + Plus > Dialog Designs)
 
-`/aem/start.html` > **Tools** > **Touch X Widget - UI** > **Dialog Settings** opens
-`/apps/touch-widget-ui/content/config.html`. The **Settings for** picker at the top chooses what it edits:
+A dialog design is a named set of the settings below. `/apps/touch-ui-plus/dialog-ui/content/console.html` starts blank; **New
+dialog design** asks for a name and opens the design. The side panel lists every design, with how many sites use it, as the
+Design Tokens console lists its libraries; the open one is next to it, with **Save**, **Rename**, **Reset to defaults** and
+**Delete** in its header. A design can be renamed at any time, and deleted while no site uses it.
 
-- **Global (all sites)**: stored at `/conf/touch-widget-ui/settings`.
-- **A site configuration** (`?conf=/conf/mysite`): that configuration's own settings, stored at
-  `/conf/mysite/settings/touch-widget-ui/dialog`. Until it has some, the global ones are shown as a starting point;
-  saving creates them and switches them on. **Reset** deletes them.
+Designs are stored at `/conf/touch-widget-ui/dialog-designs/<id>`; the id is made from the first name and stays when the
+design is renamed.
 
-Which settings a page gets: its site configuration's (`cq:conf` on the page or an ancestor), when the
-configuration's **Dialog settings for this configuration** switch is on in the Configuration Browser (**Tools > General >
-Configuration Browser** > a configuration > **Properties**, stored as `dialogSettings` in
-`<conf>/settings/touch-widget-ui`) and it has some; otherwise the global ones. The page editor asks for them with
-`config.json?path=<page>`.
+### Choosing a site's design
+
+**Tools > General > Configuration Browser** > a configuration > **Properties** > **Touch UI + Plus** > **Dialog design**.
+The choice is stored as `dialogDesign` in `<conf>/settings/touch-widget-ui`. A page (through `cq:conf` on it or an ancestor)
+gets the first of these that is set:
+
+1. its configuration's design
+2. that of a configuration above it (`/conf/mysite` for `/conf/mysite/en`)
+3. that of the `global` configuration (`/conf/global`): choose one there to set a default for every site
+4. the built-in design
+
+### References in a design
+
+A design is shared, so a reference such as `${design:token.color.brand}` can have another value in each site. **Preview
+values from** at the top of the editor says whose values the fields and the preview show, and which can be inserted. It is
+only there with value contexts installed, and is not stored.
+
+### Settings from earlier versions
+
+Global settings (`/conf/touch-widget-ui/settings`) and a site's own (`<conf>/settings/touch-widget-ui/dialog`) are not read
+any more. The properties are the same: to keep them, copy the node to `/conf/touch-widget-ui/dialog-designs/<id>`
+(lower-case letters, digits, `-` and `_`), give it a `jcr:title`, and choose it for the site.
+
+### Settings
 
 | Section           | Settings |
 |-------------------|----------|
-| General           | **Use Touch X Widget - UI dialogs** (the on/off switch; off means AEM's standard dialogs everywhere), tabs as a side navigation, property search, resizable dialogs |
+| General           | **Use Touch UI + Plus dialogs** (the on/off switch; off means AEM's standard dialogs everywhere), tabs as a side navigation, property search, resizable dialogs |
 | Colours and spacing | accordions: **Whole dialog**, **Top section**, **Sidebar**, **Cards** and **Multifields** (see below) |
 | Components        | include and exclude rules, each by resource type (exact, or a prefix ending in `/`) and by component group |
 
@@ -142,10 +161,10 @@ component is included; an exclude rule always wins. The console lists each compo
 
 The right half is a **live preview**: the dialog is rendered by the same bundle the page editor uses, and every
 change shows immediately. It shows a sample dialog, or the real dialog of any component picked from the list.
-Nothing is stored until **Save**; **Reset to defaults** deletes the stored settings. Only values that differ
+Nothing is stored until **Save**; **Reset to defaults** deletes the design's stored settings. Only values that differ
 from the defaults are stored.
 
-The page editor loads the settings once, when it opens (`GET /bin/touch-widget-ui/config.json`; the server
+The page editor loads its site's design once, when it opens (`GET /bin/touch-widget-ui/config.json?path=<page>`; the server
 turns group rules into resource types). A dialog opened before they have arrived waits for them. Authors need
 read access to `/conf/touch-widget-ui`; saving needs write access there. Without read access, or without the core
 bundle, the built-in defaults apply.
@@ -153,23 +172,20 @@ bundle, the built-in defaults apply.
 The settings servlet:
 
 ```
-GET  /bin/touch-widget-ui/config.json      {"settings": {...stored values}, "editor": {"enabledResourceTypes": [...], "disabledResourceTypes": [...]}}
-POST /bin/touch-widget-ui/config.json      one form parameter per setting (empty: back to the default); reset=true deletes all
-GET  /bin/touch-widget-ui/components.json  {"components": [{resourceType, title, group, hasDialog}], "groups": [...]}
+GET  /bin/touch-widget-ui/designs.json                 {"designs": [{id, title, modified, modifiedBy, usedBy: [{path, title}]}]}
+POST /bin/touch-widget-ui/designs.json                 action=create, title | action=rename, design, title | action=delete, design
+GET  /bin/touch-widget-ui/config.json?design=brand     {"design": {...}, "settings": {...stored values}, "editor": {"enabledResourceTypes": [...], "disabledResourceTypes": [...]}}
+POST /bin/touch-widget-ui/config.json?design=brand     one form parameter per setting (empty: back to the default); reset=true deletes all
+GET  /bin/touch-widget-ui/config.json?path=/content/.. the settings a page uses (no "design": the built-in one)
+GET  /bin/touch-widget-ui/site.json[?conf=/conf/x]     the configurations and the design each has chosen; for one, also the designs to choose from
+POST /bin/touch-widget-ui/site.json                    conf, dialogDesign (empty: none of its own)
+GET  /bin/touch-widget-ui/components.json              {"components": [{resourceType, title, group, hasDialog}], "groups": [...]}
 ```
 
 Colours must be hex, `rgb()`/`rgba()` or `hsl()`/`hsla()`, and sizes whole pixels from 0 to 4000, or a whole value
 context reference (`${design:token.color.brand.primary}`). Anything else is rejected, because the values end up in a
 stylesheet. A reference is stored and served as it is; the browser asks value contexts for its value, both in the page
 editor and in the preview. Without value contexts, or when the reference has no value, the setting's default applies.
-
-```
-GET  /bin/touch-widget-ui/config.json?conf=/conf/mysite   a configuration's settings ("own": false = the global ones)
-GET  /bin/touch-widget-ui/config.json?path=/content/...   the settings a page uses
-POST /bin/touch-widget-ui/config.json?conf=/conf/mysite   save a configuration's settings (switches them on); reset=true deletes them
-GET  /bin/touch-widget-ui/site.json[?conf=]               the configurations, and whether each uses its own dialog settings
-POST /bin/touch-widget-ui/site.json                       conf, dialogSettings (true or false)
-```
 
 ## Configuration in code
 

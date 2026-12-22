@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     Configuration Browser > Properties (/libs/granite/configurations/content/edit.html/conf/<site>),
-    overlaid (Sling Resource Merger) to add a "Touch X Widget - UI" section: whether the site has its own dialog settings.
-    The package owns only its section; the nodes above it are shared with other overlays.
+    overlaid (Sling Resource Merger) to add the site's dialog design to a "Touch UI + Plus" section.
+    The section is shared: every Touch UI + Plus product installs on its own, so each package brings the section (the
+    same one) and its own fields in it; see filter.xml.
 
     The page's own form posts to <conf>.updateconf.json, which only knows its own fields, so these
     fields have no name: the confbrowser clientlib (loaded with the page's own category,
@@ -22,21 +23,33 @@
                                 jcr:primaryType="nt:unstructured"
                                 sling:orderBefore="actions"
                                 sling:resourceType="granite/ui/components/coral/foundation/form/fieldset"
-                                granite:id="twu-confbrowser"
-                                jcr:title="Touch X Widget - UI">
+                                jcr:title="Touch UI + Plus">
                                 <items jcr:primaryType="nt:unstructured">
-                                    <dialogSettings
+                                    <dialogDesign
                                         jcr:primaryType="nt:unstructured"
-                                        sling:resourceType="granite/ui/components/coral/foundation/form/switch"
-                                        granite:id="twu-confbrowser-dialog"
-                                        fieldLabel="Dialog settings for this configuration"
-                                        fieldDescription="On: pages of this site use this configuration's own dialog theme and rules (edit them with the link below). Off: the global settings."
-                                        onText="Own"
-                                        offText="Global"/>
-                                    <links
-                                        jcr:primaryType="nt:unstructured"
+                                        sling:orderBefore="designTokens"
                                         sling:resourceType="granite/ui/components/coral/foundation/container"
-                                        granite:class="twu-confbrowser-links"/>
+                                        granite:id="twu-confbrowser">
+                                        <items jcr:primaryType="nt:unstructured">
+                                            <design
+                                                jcr:primaryType="nt:unstructured"
+                                                sling:resourceType="granite/ui/components/coral/foundation/form/select"
+                                                granite:id="twu-confbrowser-design"
+                                                fieldLabel="Dialog design"
+                                                fieldDescription="How component dialogs look and work on this site's pages. Default: the design of the configuration above this one or of the global configuration, else the built-in one.">
+                                                <items jcr:primaryType="nt:unstructured">
+                                                    <none
+                                                        jcr:primaryType="nt:unstructured"
+                                                        text="Default"
+                                                        value=""/>
+                                                </items>
+                                            </design>
+                                            <links
+                                                jcr:primaryType="nt:unstructured"
+                                                sling:resourceType="granite/ui/components/coral/foundation/container"
+                                                granite:class="twu-confbrowser-links"/>
+                                        </items>
+                                    </dialogDesign>
                                 </items>
                             </touchWidgetUi>
                         </items>

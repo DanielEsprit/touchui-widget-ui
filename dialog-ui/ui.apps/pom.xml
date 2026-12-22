@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Content package: what the product adds under /apps/touch-widget-ui, and its overlays (see filter.xml).
+    Content package: what the product adds under /apps/touch-ui-plus/dialog-ui, and its overlays (see filter.xml).
 
     The JavaScript is not kept in src: it is copied from ../frontend/dist at build time, next to the
     files in src/main/content/jcr_root, into target/jcr_root, which is what gets packaged.
@@ -10,12 +10,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.touchuiplus</groupId>
-        <artifactId>touch-ui-plus</artifactId>
+        <artifactId>touch-ui-plus.dialog-ui</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>touch-ui-plus.ui.apps</artifactId>
+    <artifactId>touch-ui-plus.dialog-ui.ui.apps</artifactId>
     <packaging>content-package</packaging>
     <name>Dialog UI - UI apps</name>
 
@@ -51,7 +51,7 @@
                             <goal>copy-resources</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>${jcrRoot}/apps/touch-widget-ui/clientlibs/touch-widget-ui/js</outputDirectory>
+                            <outputDirectory>${jcrRoot}/apps/touch-ui-plus/dialog-ui/clientlibs/touch-widget-ui/js</outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>../frontend/dist</directory>
@@ -69,7 +69,7 @@
                             <goal>copy-resources</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>${jcrRoot}/apps/touch-widget-ui/clientlibs/config/js</outputDirectory>
+                            <outputDirectory>${jcrRoot}/apps/touch-ui-plus/dialog-ui/clientlibs/config/js</outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>../frontend/dist</directory>
@@ -87,14 +87,14 @@
                 <artifactId>filevault-package-maven-plugin</artifactId>
                 <configuration>
                     <group>touch-ui-plus</group>
-                    <name>touch-ui-plus.ui.apps</name>
+                    <name>touch-ui-plus.dialog-ui.ui.apps</name>
                     <packageType>application</packageType>
                     <jcrRootSourceDirectory>${jcrRoot}</jcrRootSourceDirectory>
                     <validatorsSettings>
                         <jackrabbit-filter>
                             <options>
-                                <!-- parents of the Tools navigation and Configuration Browser overlays (they exist in every AEM through /libs) -->
-                                <validRoots>/apps,/apps/cq,/apps/cq/core,/apps/cq/core/content,/apps/cq/core/content/nav,/apps/cq/core/content/nav/tools,/apps/granite,/apps/granite/configurations,/apps/granite/configurations/content,/apps/granite/configurations/content/edit,/apps/granite/configurations/content/edit/content,/apps/granite/configurations/content/edit/content/items,/apps/granite/configurations/content/edit/content/items/propertiesContainer,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items</validRoots>
+                                <!-- the folder the products share, and the parents of the Tools navigation and Configuration Browser overlays (they exist in every AEM through /libs) -->
+                                <validRoots>/apps,/apps/touch-ui-plus,/apps/cq,/apps/cq/core,/apps/cq/core/content,/apps/cq/core/content/nav,/apps/cq/core/content/nav/tools,/apps/cq/core/content/nav/tools/touch-widget-ui,/apps/granite,/apps/granite/configurations,/apps/granite/configurations/content,/apps/granite/configurations/content/edit,/apps/granite/configurations/content/edit/content,/apps/granite/configurations/content/edit/content/items,/apps/granite/configurations/content/edit/content/items/propertiesContainer,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/touchWidgetUi,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/touchWidgetUi/items</validRoots>
                             </options>
                         </jackrabbit-filter>
                     </validatorsSettings>
@@ -115,7 +115,7 @@
         <!-- build order only: the frontend module produces the bundle this package ships -->
         <dependency>
             <groupId>com.touchuiplus</groupId>
-            <artifactId>touch-ui-plus.frontend</artifactId>
+            <artifactId>touch-ui-plus.dialog-ui.frontend</artifactId>
             <type>pom</type>
             <scope>provided</scope>
         </dependency>

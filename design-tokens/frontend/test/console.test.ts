@@ -26,6 +26,12 @@ describe("design tokens console", () => {
         }
         expect(calls.length).toBeGreaterThan(0);
         expect(calls.every((u) => u.indexOf("/bin/twu-design-tokens/tokens.json") === 0)).toBe(true);
-        expect(document.getElementById("twu-tokens-app")!.textContent).toContain("Brand");
+        const root = document.getElementById("twu-tokens-app")!;
+        // the side panel: the library, open, with its version
+        expect(root.querySelector(".twu-Console-item.is-active .twu-Console-itemTitle")!.textContent).toBe("Brand");
+        expect(root.querySelector(".twu-Console-itemNote")!.textContent).toBe("brand · 1 version");
+        expect(root.querySelector(".twu-Console-child[aria-current]")!.textContent).toBe("v1latest");
+        expect(root.querySelector(".twu-Console-title")!.textContent).toContain("Brand v1");
+        expect(root.querySelector(".twu-Tokens-tree")).not.toBeNull();
     });
 });

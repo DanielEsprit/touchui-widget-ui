@@ -1,5 +1,5 @@
 /*
- * Configuration Browser > Properties: the "Design tokens" section
+ * Configuration Browser > Properties: the design tokens in the "Touch UI + Plus" section
  * (/apps/granite/configurations/content/edit).
  *
  * Fills the fields from GET /bin/twu-design-tokens/site.json?conf=<conf> (the libraries and their
@@ -12,7 +12,7 @@
 
     var SITE_URL = "/bin/twu-design-tokens/site.json";
     var CSRF_URL = "/libs/granite/csrf/token.json";
-    var TOKENS_CONSOLE = "/apps/twu-design-tokens/content/console.html";
+    var TOKENS_CONSOLE = "/apps/touch-ui-plus/design-tokens/content/console.html";
 
     var state = null; // what is stored: {library, version}
     var libraries = [];
@@ -124,7 +124,7 @@
                 library.addEventListener("change", function () { updateVersions(library.value || "", null); });
             })
             .catch(function (err) {
-                box.querySelector("coral-fieldset-content, .coral-Form-fieldset") && box.insertAdjacentHTML("beforeend",
+                box.insertAdjacentHTML("beforeend",
                     "<coral-alert variant='warning'><coral-alert-content>Design tokens not available (" +
                     String(err.message).replace(/</g, "&lt;") + "). Are the twu-design-tokens and twu-value-contexts bundles active?</coral-alert-content></coral-alert>");
                 Array.prototype.forEach.call(box.querySelectorAll("coral-select"), function (f) { f.disabled = true; });

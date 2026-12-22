@@ -1,10 +1,10 @@
 /*
- * Configuration Browser > Properties: the "Touch X Widget - UI" section
+ * Configuration Browser > Properties: the dialog design in the "Touch UI + Plus" section
  * (/apps/granite/configurations/content/edit).
  *
- * Fills the fields from GET /bin/touch-widget-ui/site.json?conf=<conf> (what the
- * configuration has now) and, when the page's form is saved, posts the
- * changed values to /bin/touch-widget-ui/site.json. The page leaves when it is saved, so the
+ * Fills the field from GET /bin/touch-widget-ui/site.json?conf=<conf> (the designs, and what
+ * the configuration has now) and, when the page's form is saved, posts a changed
+ * choice to /bin/touch-widget-ui/site.json. The page leaves when it is saved, so the
  * request is sent with keepalive.
  */
 (function (document, $) {
@@ -12,9 +12,10 @@
 
     var SITE_URL = "/bin/touch-widget-ui/site.json";
     var CSRF_URL = "/libs/granite/csrf/token.json";
-    var CONFIG_CONSOLE = "/apps/touch-widget-ui/content/config.html";
+    var CONFIG_CONSOLE = "/apps/touch-ui-plus/dialog-ui/content/console.html";
 
-    var state = null; // what is stored: {dialogSettings}
+    var state = null; // the design that is stored ("": none)
+    var designs = [];
     var token = "";
 
     function conf() {
@@ -32,14 +33,8 @@
             .then(function (t) { token = t.token || ""; }, function () { token = ""; });
     }
 
-    function current() {
-        var dialog = el("twu-confbrowser-dialog");
-        return {
-            dialogSettings: !!(dialog && dialog.checked)
-        };
-    }
-
-    function links(c, own) {
+    /* The design is passed in: a coral-select doesn't know the value of items that were just added. */
+    function links(c, design) {
         var box = document.querySelector("#twu-confbrowser .twu-confbrowser-links");
         if (!box) {
             return;
@@ -55,8 +50,10 @@
             a.textContent = text;
             box.appendChild(a);
         };
-        add(CONFIG_CONSOLE + "?conf=" + encodeURIComponent(c), "brush",
-            own ? "Edit this configuration's dialog settings" : "Create this configuration's dialog settings");
+        if (designs.some(function (d) { return d.id === design; })) {
+            add(CONFIG_CONSOLE + "?design=" + encodeURIComponent(design) + "&conf=" + encodeURIComponent(c), "edit", "Edit this design");
+        }
+        add(CONFIG_CONSOLE, "brush", "Manage dialog designs");
     }
 
     function init() {
@@ -79,34 +76,45 @@
                 return r.json();
             })
             .then(function (site) {
-                var dialog = el("twu-confbrowser-dialog");
-                if (dialog) {
-                    dialog.checked = !!site.dialogSettings;
+                var select = el("twu-confbrowser-design");
+                var stored = site.dialogDesign || "";
+                designs = site.designs || [];
+                var items = [{ value: "", text: "Default" }].concat(designs.map(function (d) {
+                    return { value: d.id, text: d.title };
+                }));
+                if (stored && !designs.some(function (d) { return d.id === stored; })) {
+                    items.push({ value: stored, text: stored + " (missing)" });
                 }
-                links(c, !!site.ownDialogSettings);
-                state = current();
+                select.items.clear();
+                items.forEach(function (item) {
+                    select.items.add({ value: item.value, content: { textContent: item.text }, selected: item.value === stored });
+                });
+                select.value = stored;
+                links(c, stored);
+                state = stored;
+                select.addEventListener("change", function () { links(c, select.value || ""); });
             })
             .catch(function (err) {
-                box.querySelector("coral-fieldset-content, .coral-Form-fieldset") && box.insertAdjacentHTML("beforeend",
-                    "<coral-alert variant='warning'><coral-alert-content>Touch X Widget - UI settings not available (" +
+                box.insertAdjacentHTML("beforeend",
+                    "<coral-alert variant='warning'><coral-alert-content>Dialog designs not available (" +
                     String(err.message).replace(/</g, "&lt;") + "). Is the core bundle installed?</coral-alert-content></coral-alert>");
-                Array.prototype.forEach.call(box.querySelectorAll("coral-switch"), function (f) { f.disabled = true; });
+                Array.prototype.forEach.call(box.querySelectorAll("coral-select"), function (f) { f.disabled = true; });
             });
     }
 
     function save() {
         var c = conf();
-        if (!state || !c) {
+        if (state === null || !c) {
             return;
         }
-        var now = current();
-        if (now.dialogSettings === state.dialogSettings) {
+        var now = el("twu-confbrowser-design").value || "";
+        if (now === state) {
             return;
         }
         var body = new URLSearchParams();
         body.append("_charset_", "utf-8");
         body.append("conf", c);
-        body.append("dialogSettings", String(now.dialogSettings));
+        body.append("dialogDesign", now);
         state = now;
         fetch(SITE_URL, {
             method: "POST",
@@ -121,7 +129,7 @@
         }).catch(function (err) {
             var ui = $(window).adaptTo("foundation-ui");
             if (ui) {
-                ui.notify("Error", "Touch X Widget - UI settings not saved: " + err.message, "error");
+                ui.notify("Error", "Dialog design not saved: " + err.message, "error");
             }
         });
     }

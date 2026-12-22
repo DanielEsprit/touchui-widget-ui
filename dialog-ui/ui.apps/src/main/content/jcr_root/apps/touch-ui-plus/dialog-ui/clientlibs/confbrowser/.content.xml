@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    The Touch X Widget - UI section of Configuration Browser > Properties (overlay:
+    The Touch UI + Plus section of Configuration Browser > Properties (overlay:
     /apps/granite/configurations/content/edit), loaded with that page's own category. No build step.
 -->
 <jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     The Tools > Design Tokens console (frontend/src/app.ts), loaded by
-    /apps/twu-design-tokens/content/console. Talks to /bin/twu-design-tokens/tokens.json.
+    /apps/touch-ui-plus/design-tokens/content/console. Talks to /bin/twu-design-tokens/tokens.json.
 -->
 <jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
     jcr:primaryType="cq:ClientLibraryFolder"

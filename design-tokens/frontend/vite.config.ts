@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => {
     return {
         // code the products share; compiled into each bundle
         resolve: { alias: { "@shared": fileURLToPath(new URL("../../shared/frontend", import.meta.url)) } },
+        // the tests read the shared stylesheet through the dev server, which only serves this folder by default
+        server: { fs: { allow: [".", "../../shared/frontend"] } },
         build: {
             outDir: "dist",
             emptyOutDir: key === "main",

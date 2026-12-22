@@ -2,19 +2,19 @@
 <!--
     A sample to copy: one value context and one transform, with their test. Built with the project so
     it stays correct, but not part of any package. In your own project these are two classes in your
-    core bundle and one provided dependency: com.touchuiplus:touch-ui-plus-value-contexts.core.
+    core bundle and one provided dependency: com.touchuiplus:touch-ui-plus.value-contexts.core.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.touchuiplus</groupId>
-        <artifactId>touch-ui-plus-value-contexts</artifactId>
+        <artifactId>touch-ui-plus.value-contexts</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>touch-ui-plus-value-contexts.sample</artifactId>
+    <artifactId>touch-ui-plus.value-contexts.sample</artifactId>
     <packaging>jar</packaging>
     <name>Value Contexts - Sample</name>
 
@@ -59,7 +59,7 @@ Bundle-Name: Sample value context and transform
     <dependencies>
         <dependency>
             <groupId>com.touchuiplus</groupId>
-            <artifactId>touch-ui-plus-value-contexts.core</artifactId>
+            <artifactId>touch-ui-plus.value-contexts.core</artifactId>
             <scope>provided</scope>
         </dependency>
         <dependency>

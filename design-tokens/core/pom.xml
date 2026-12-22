@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.touchuiplus</groupId>
-        <artifactId>touch-ui-plus-design-tokens</artifactId>
+        <artifactId>touch-ui-plus.design-tokens</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>touch-ui-plus-design-tokens.core</artifactId>
+    <artifactId>touch-ui-plus.design-tokens.core</artifactId>
     <packaging>jar</packaging>
     <name>Design Tokens - Core</name>
 
@@ -58,11 +58,11 @@ Import-Package: javax.annotation;version=0.0.0,*
     <dependencies>
         <dependency>
             <groupId>com.touchuiplus</groupId>
-            <artifactId>touch-ui-plus-shared</artifactId>
+            <artifactId>touch-ui-plus.shared</artifactId>
         </dependency>
         <dependency>
             <groupId>com.touchuiplus</groupId>
-            <artifactId>touch-ui-plus-value-contexts.core</artifactId>
+            <artifactId>touch-ui-plus.value-contexts.core</artifactId>
         </dependency>
         <dependency>
             <groupId>com.adobe.aem</groupId>
