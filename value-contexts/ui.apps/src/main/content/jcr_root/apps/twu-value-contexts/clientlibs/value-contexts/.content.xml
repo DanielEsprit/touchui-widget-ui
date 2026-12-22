@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The picker ("Insert value from context") and the values shown over fields that hold references,
+    built by ../frontend (script and styles in one file). Works on any AEM dialog; on other pages it
+    works in elements marked data-twu-tokens. Publishes window.ValueContexts.
+-->
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
+    jcr:primaryType="cq:ClientLibraryFolder"
+    allowProxy="{Boolean}true"
+    jsProcessor="[default:none,min:none]"
+    categories="[twu-value-contexts]"/>

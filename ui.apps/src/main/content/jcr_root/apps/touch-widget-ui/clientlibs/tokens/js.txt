@@ -1,2 +1,0 @@
-#base=js
-touch-widget-ui-tokens.js

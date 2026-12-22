@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tools navigation (/aem/start.html > Tools): a "Design Tokens" category, overlaying /libs/cq/core/content/nav/tools. -->
+<jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0"
+    jcr:primaryType="nt:unstructured"
+    jcr:title="Design Tokens"
+    id="twu-design-tokens">
+    <libraries
+        jcr:primaryType="nt:unstructured"
+        jcr:title="Design Tokens"
+        jcr:description="Design token libraries: versions, DTCG import and export, comparison"
+        id="twu-design-tokens-libraries"
+        icon="colorPalette"
+        href="/apps/twu-design-tokens/content/console.html"/>
+</jcr:root>

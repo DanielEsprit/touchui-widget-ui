@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Content package: what the product adds under /apps/touch-widget-ui, and its overlays (see filter.xml).
+
+    The JavaScript is not kept in src: it is copied from ../frontend/dist at build time, next to the
+    files in src/main/content/jcr_root, into target/jcr_root, which is what gets packaged.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.touchuiplus</groupId>
+        <artifactId>touch-ui-plus</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>touch-ui-plus.ui.apps</artifactId>
+    <packaging>content-package</packaging>
+    <name>Dialog UI - UI apps</name>
+
+    <properties>
+        <jcrRoot>${project.build.directory}/jcr_root</jcrRoot>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-content</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${jcrRoot}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>src/main/content/jcr_root</directory>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>copy-touch-widget-ui</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${jcrRoot}/apps/touch-widget-ui/clientlibs/touch-widget-ui/js</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>../frontend/dist</directory>
+                                    <includes>
+                                        <include>touch-widget-ui.js</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>copy-config</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${jcrRoot}/apps/touch-widget-ui/clientlibs/config/js</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>../frontend/dist</directory>
+                                    <includes>
+                                        <include>touch-widget-ui-config.js</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.jackrabbit</groupId>
+                <artifactId>filevault-package-maven-plugin</artifactId>
+                <configuration>
+                    <group>touch-ui-plus</group>
+                    <name>touch-ui-plus.ui.apps</name>
+                    <packageType>application</packageType>
+                    <jcrRootSourceDirectory>${jcrRoot}</jcrRootSourceDirectory>
+                    <validatorsSettings>
+                        <jackrabbit-filter>
+                            <options>
+                                <!-- parents of the Tools navigation and Configuration Browser overlays (they exist in every AEM through /libs) -->
+                                <validRoots>/apps,/apps/cq,/apps/cq/core,/apps/cq/core/content,/apps/cq/core/content/nav,/apps/cq/core/content/nav/tools,/apps/granite,/apps/granite/configurations,/apps/granite/configurations/content,/apps/granite/configurations/content/edit,/apps/granite/configurations/content/edit/content,/apps/granite/configurations/content/edit/content/items,/apps/granite/configurations/content/edit/content/items/propertiesContainer,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn,/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items</validRoots>
+                            </options>
+                        </jackrabbit-filter>
+                    </validatorsSettings>
+                    <properties>
+                        <cloudManagerTarget>none</cloudManagerTarget>
+                    </properties>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>com.day.jcr.vault</groupId>
+                <artifactId>content-package-maven-plugin</artifactId>
+                <extensions>true</extensions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+        <!-- build order only: the frontend module produces the bundle this package ships -->
+        <dependency>
+            <groupId>com.touchuiplus</groupId>
+            <artifactId>touch-ui-plus.frontend</artifactId>
+            <type>pom</type>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>

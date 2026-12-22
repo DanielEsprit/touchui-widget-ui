@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuration Browser > Properties (/libs/granite/configurations/content/edit.html/conf/<site>),
+    overlaid (Sling Resource Merger) to add a "Design tokens" section: the token library and version the site uses.
+    The package owns only its section; the nodes above it are shared with other overlays.
+
+    The page's own form posts to <conf>.updateconf.json, which only knows its own fields, so these
+    fields have no name: the confbrowser clientlib (loaded with the page's own category,
+    granite.conf.ui.edit.properties) fills them from
+    /bin/twu-design-tokens/site.json?conf=<conf> and saves them there when the form is saved.
+-->
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:granite="http://www.adobe.com/jcr/granite/1.0"
+    xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="nt:unstructured">
+    <content jcr:primaryType="nt:unstructured">
+        <items jcr:primaryType="nt:unstructured">
+            <propertiesContainer jcr:primaryType="nt:unstructured">
+                <items jcr:primaryType="nt:unstructured">
+                    <propColumn jcr:primaryType="nt:unstructured">
+                        <items jcr:primaryType="nt:unstructured">
+                            <twuDesignTokens
+                                jcr:primaryType="nt:unstructured"
+                                sling:orderBefore="actions"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/fieldset"
+                                granite:id="twu-tokens-confbrowser"
+                                jcr:title="Design tokens">
+                                <items jcr:primaryType="nt:unstructured">
+                                    <library
+                                        jcr:primaryType="nt:unstructured"
+                                        sling:resourceType="granite/ui/components/coral/foundation/form/select"
+                                        granite:id="twu-tokens-confbrowser-library"
+                                        fieldLabel="Design token library"
+                                        fieldDescription="The design tokens this site's pages and dialogs use: token references in content are replaced with their values.">
+                                        <items jcr:primaryType="nt:unstructured">
+                                            <none
+                                                jcr:primaryType="nt:unstructured"
+                                                text="None"
+                                                value=""/>
+                                        </items>
+                                    </library>
+                                    <version
+                                        jcr:primaryType="nt:unstructured"
+                                        sling:resourceType="granite/ui/components/coral/foundation/form/select"
+                                        granite:id="twu-tokens-confbrowser-version"
+                                        fieldLabel="Design token version"
+                                        fieldDescription="Latest follows new versions of the library; a fixed version stays as it is.">
+                                        <items jcr:primaryType="nt:unstructured">
+                                            <latest
+                                                jcr:primaryType="nt:unstructured"
+                                                text="Latest"
+                                                value="latest"/>
+                                        </items>
+                                    </version>
+                                    <links
+                                        jcr:primaryType="nt:unstructured"
+                                        sling:resourceType="granite/ui/components/coral/foundation/container"
+                                        granite:class="twu-confbrowser-links"/>
+                                </items>
+                            </twuDesignTokens>
+                        </items>
+                    </propColumn>
+                </items>
+            </propertiesContainer>
+        </items>
+    </content>
+</jcr:root>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Design Tokens: Versioned design token libraries for AEM sites, as a value context. See README.md. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.touchuiplus</groupId>
+        <artifactId>touch-ui-plus-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../parent/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>touch-ui-plus-design-tokens</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>Design Tokens</name>
+    <description>Versioned design token libraries for AEM sites, as a value context</description>
+
+    <modules>
+        <module>frontend</module>
+        <module>core</module>
+        <module>ui.apps</module>
+        <module>all</module>
+    </modules>
+
+    <properties>
+        <!-- the value contexts release these tokens are built against -->
+        <touch-ui-plus-value-contexts.version>1.0.0-SNAPSHOT</touch-ui-plus-value-contexts.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+                <dependency>
+                    <groupId>com.touchuiplus</groupId>
+                    <artifactId>touch-ui-plus-design-tokens.frontend</artifactId>
+                    <version>${project.version}</version>
+                    <type>pom</type>
+                </dependency>
+                <dependency>
+                    <groupId>com.touchuiplus</groupId>
+                    <artifactId>touch-ui-plus-design-tokens.core</artifactId>
+                    <version>${project.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.touchuiplus</groupId>
+                    <artifactId>touch-ui-plus-design-tokens.ui.apps</artifactId>
+                    <version>${project.version}</version>
+                    <type>zip</type>
+                </dependency>
+                <dependency>
+                    <groupId>com.touchuiplus</groupId>
+                    <artifactId>touch-ui-plus-value-contexts.core</artifactId>
+                    <version>${touch-ui-plus-value-contexts.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+                <dependency>
+                    <groupId>com.touchuiplus</groupId>
+                    <artifactId>touch-ui-plus-value-contexts.ui.apps</artifactId>
+                    <version>${touch-ui-plus-value-contexts.version}</version>
+                    <type>zip</type>
+                    <scope>provided</scope>
+                </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

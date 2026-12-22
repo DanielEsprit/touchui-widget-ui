@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workspaceFilter version="1.0">
+    <filter root="/apps/twu-design-tokens"/>
+    <!-- Tools navigation entry; only this node, the rest of the overlay tree is left alone -->
+    <filter root="/apps/cq/core/content/nav/tools/twu-design-tokens"/>
+    <!-- Configuration Browser > Properties: only this product's section -->
+    <filter root="/apps/granite/configurations/content/edit/content/items/propertiesContainer/items/propColumn/items/twuDesignTokens"/>
+</workspaceFilter>

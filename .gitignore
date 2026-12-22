@@ -1,7 +1,7 @@
 target/
-frontend/node/
-frontend/node_modules/
-frontend/dist/
+**/frontend/node/
+**/frontend/node_modules/
+**/frontend/dist/
 *.iml
 .idea/
 .vscode/
