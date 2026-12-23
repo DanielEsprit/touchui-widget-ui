@@ -6,7 +6,7 @@
  *
  * at the caret. The reference is what is saved; the server replaces it with the value when the
  * page is rendered (ContextValueFilter). Fields that hold references show the values
- * they stand for, as links laid over the field.
+ * they stand for, as links laid over the field, also while they are edited (editor.ts).
  *
  * The contexts are an open set: the server offers every OSGi service that implements
  * com.touchuiplus.contexts.ValueContext (design tokens are one of them), and this menu
@@ -16,6 +16,8 @@
  * Shift + right-click opens the browser's own menu.
  */
 import { log } from "./log";
+import { TextField, TokenEditor } from "./editor";
+import { attachRich, insertRich, isRichField, patchEditor, richSelection, richTokens, selectToken } from "./richtext";
 import { isColorValue, pagePath } from "@shared/values";
 import { baseReference, contextReference, isContextReference, isTransformChain, parseReferences, parseTransforms, referencePattern,
     transformText } from "@shared/references";
@@ -139,7 +141,9 @@ export function textControl(target: EventTarget | null): HTMLInputElement | HTML
     if (!el) {
         return null;
     }
-    const field = el.closest("input, textarea, [contenteditable='true'], [contenteditable='']") as HTMLElement | null;
+    // the text laid over a field stands for that field
+    const over = el.closest(".twu-Ctx-overlay");
+    const field = over ? overlayFields.get(over) || null : el.closest("input, textarea, [contenteditable='true'], [contenteditable='']") as HTMLElement | null;
     if (!field || !inScope(field)) {
         return null;
     }
@@ -183,26 +187,36 @@ export function contentPathOf(field: Element): string | null {
  * (fields that take a single value, such as a colour).
  */
 function insertText(field: HTMLElement, text: string): void {
-    field.focus();
-    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
-        const whole = isContextReference(field.value) || !!field.closest("[data-twu-tokens-replace]");
-        const start = whole ? 0 : field.selectionStart === null ? field.value.length : field.selectionStart;
-        const end = whole ? field.value.length : field.selectionEnd === null ? start : field.selectionEnd;
-        field.setRangeText(text, start, end, "end");
-        field.dispatchEvent(new Event("input", { bubbles: true }));
-        field.dispatchEvent(new Event("change", { bubbles: true }));
-        // the choice is made: show it as the token's value straight away (focusing the field edits it again)
-        field.blur();
-    } else {
-        document.execCommand("insertText", false, text);
+    if (!isTextField(field)) {
+        insertRich(field, text);
+        return;
     }
+    const whole = isContextReference(field.value) || !!field.closest("[data-twu-tokens-replace]");
+    const start = whole ? 0 : field.selectionStart === null ? field.value.length : field.selectionStart;
+    const end = whole ? field.value.length : field.selectionEnd === null ? start : field.selectionEnd;
+    const editor = liveEditor(field);
+    if (editor) {
+        editor.pull();
+        editor.replace(start, end, text);
+        editor.committed();
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+        return;
+    }
+    field.focus();
+    field.setRangeText(text, start, end, "end");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    // straight on as the token's value, with the caret after it
     showValues(field);
+    if (isFocused(field)) {
+        field.blur();
+    }
 }
 
 // ------------------------------------------------------------------ the menu
 
 let menu: HTMLElement | null = null;
-let lastSelection: { field: HTMLElement; start: number | null; end: number | null; range: Range | null } | null = null;
+let lastSelection: { field: HTMLElement; start: number | null; end: number | null; range: (() => void) | null } | null = null;
 
 function close(): void {
     hideTip();
@@ -219,9 +233,8 @@ function onKey(e: KeyboardEvent): void {
     if (e.key === "Escape" && menu) {
         e.preventDefault();
         e.stopPropagation();
-        const field = lastSelection && lastSelection.field;
         close();
-        field && field.focus();
+        restore();
     }
 }
 
@@ -249,11 +262,17 @@ function place(el: HTMLElement, x: number, y: number): void {
 }
 
 function remember(field: HTMLElement): void {
-    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+    if (isTextField(field)) {
+        const editor = liveEditor(field);
+        if (editor && editor.active) {
+            field.setSelectionRange(...editor.selection());
+        }
         lastSelection = { field, start: field.selectionStart, end: field.selectionEnd, range: null };
     } else {
         const sel = window.getSelection();
-        lastSelection = { field, start: null, end: null, range: sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null };
+        const range = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+        const again = range && (() => { sel!.removeAllRanges(); sel!.addRange(range); });
+        lastSelection = { field, start: null, end: null, range: isRichField(field) ? richSelection(field) : again };
     }
 }
 
@@ -262,14 +281,23 @@ function restore(): HTMLElement | null {
         return null;
     }
     const { field, start, end, range } = lastSelection;
+    if (isTextField(field) && start !== null) {
+        select(field, start, end === null ? start : end);
+        return field;
+    }
     field.focus();
-    if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && start !== null) {
-        field.setSelectionRange(start, end === null ? start : end);
-    } else if (range) {
-        const sel = window.getSelection();
-        sel && (sel.removeAllRanges(), sel.addRange(range));
+    if (range) {
+        range();
     }
     return field;
+}
+
+/**
+ * Keep the menu's clicks and keys from the page: a rich text editor listens on the document, ends
+ * at a click outside it, and would take the Enter that chose a value as its own.
+ */
+function keepEvents(el: HTMLElement): void {
+    ["click", "keydown", "keypress"].forEach((type) => el.addEventListener(type, (e) => e.stopPropagation()));
 }
 
 /** Step 1: the small menu at the pointer. */
@@ -283,6 +311,7 @@ export function openMenu(field: HTMLElement, x: number, y: number): void {
         "<coral-icon icon='brackets' size='XS'></coral-icon><span>Insert value from context</span>" +
         "<coral-icon icon='chevronRight' size='XS' class='twu-Ctx-chev'></coral-icon></button>" +
         "<div class='twu-Ctx-hint'>Shift + right-click: browser menu</div>";
+    keepEvents(menu);
     document.body.appendChild(menu);
     place(menu, x, y);
     const item = menu.querySelector<HTMLElement>("[data-ctx='open']")!;
@@ -316,6 +345,7 @@ export function openPicker(field: HTMLElement, x: number, y: number, contextId?:
         "<button type='button' class='twu-Ctx-close' aria-label='Close'><coral-icon icon='close' size='XS'></coral-icon></button></div>" +
         "<div class='twu-Ctx-body'><nav class='twu-Ctx-contexts' role='tablist'></nav>" +
         "<div class='twu-Ctx-pane'><div class='twu-Ctx-intro'><coral-wait size='S'></coral-wait></div></div></div>";
+    keepEvents(menu);
     document.body.appendChild(menu);
     place(menu, x, y);
     menu.querySelector(".twu-Ctx-close")!.addEventListener("click", () => {
@@ -650,8 +680,38 @@ function openTransformPanel(pane: HTMLElement, item: ContextItem, path: string |
 
 // ------------------------------------------------------------------ the values behind references
 
-/** A field that holds references -> the layer over it that shows their values. */
-const overlays = new WeakMap<HTMLElement, HTMLElement>();
+interface Overlay {
+    el: HTMLElement;
+    editor: TokenEditor;
+    /** The field's own tabindex, while the overlay takes its place in the tab order. */
+    tabindex: string | null;
+}
+
+/** A field that holds references -> the layer over it that shows (and edits) them as their values. */
+const overlays = new WeakMap<HTMLElement, Overlay>();
+const overlayFields = new WeakMap<Element, TextField>();
+
+function isTextField(field: unknown): field is TextField {
+    return field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement;
+}
+
+/** The editor over a field, while it is shown and can be edited. */
+function liveEditor(field: HTMLElement): TokenEditor | null {
+    const o = overlays.get(field);
+    return o && o.el.isConnected && !o.el.hidden && o.editor.editable ? o.editor : null;
+}
+
+/** Focus a field with a selection: in the editor over it, when there is one. */
+function select(field: TextField, start: number, end: number): void {
+    field.setSelectionRange(start, end);
+    const editor = liveEditor(field);
+    if (editor) {
+        editor.pull();
+        editor.select(start, end);
+    } else {
+        field.focus();
+    }
+}
 
 function fieldValue(field: HTMLElement): string {
     return field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement ? field.value : field.textContent || "";
@@ -679,70 +739,101 @@ function fit(field: HTMLInputElement | HTMLTextAreaElement, overlay: HTMLElement
     overlay.style.backgroundColor = !bg || bg === "transparent" || /rgba\(.*,\s*0\)$/.test(bg) ? "#ffffff" : bg;
 }
 
-function createOverlay(field: HTMLInputElement | HTMLTextAreaElement): HTMLElement {
-    const overlay = document.createElement("div");
-    overlay.className = "twu-Ctx-overlay" + (field instanceof HTMLTextAreaElement ? " is-multiline" : "");
-    // the field stays what assistive technology reads; the overlay is a visual layer
-    overlay.setAttribute("aria-hidden", "true");
+function createOverlay(field: TextField): Overlay {
+    const el = document.createElement("div");
+    el.className = "twu-Ctx-overlay" + (field instanceof HTMLTextAreaElement ? " is-multiline" : "");
+    const editor = new TokenEditor(field, resolvedHtml, () => showValues(field));
+    el.appendChild(editor.el);
     const parent = field.parentElement!;
     if (getComputedStyle(parent).position === "static") {
         parent.style.position = "relative";
     }
-    field.insertAdjacentElement("afterend", overlay);
-    // anywhere but a token: edit the text (the overlay gives way to the raw references)
-    overlay.addEventListener("mousedown", (e) => {
-        if ((e.target as Element).closest(".twu-Ctx-token")) {
+    const overlay: Overlay = { el, editor, tabindex: null };
+    el.hidden = true;
+    field.insertAdjacentElement("afterend", el);
+    bindTokenLinks(el, field);
+    // beside the text (the field's padding): the caret goes to the nearest place in it
+    el.addEventListener("mousedown", (e) => {
+        if (e.target !== el || !editor.editable) {
             return;
         }
         e.preventDefault();
-        field.focus();
+        const r = editor.el.getBoundingClientRect();
         const end = field.value.length;
-        field.setSelectionRange(end, end);
+        select(field, e.clientX < r.left ? 0 : end, e.clientX < r.left ? 0 : end);
     });
-    field.addEventListener("focus", () => { overlay.hidden = true; });
+    // inside a <label>: the click is for this text, not for the label's first control
+    el.addEventListener("click", (e) => e.preventDefault());
+    // whatever focuses the field (a label, the dialog, validation) edits the text over it
+    field.addEventListener("focus", () => handOver(field));
     if (typeof ResizeObserver === "function") {
         // fields in hidden tabs have no size until their tab is shown; dialogs are resized
-        new ResizeObserver(() => fit(field, overlay)).observe(field);
+        new ResizeObserver(() => fit(field, el)).observe(field);
     }
     overlays.set(field, overlay);
+    overlayFields.set(el, field);
     return overlay;
 }
 
+/** The focus, and the caret, from a field to the editor over it. */
+function handOver(field: TextField): void {
+    if (isFocused(field) && liveEditor(field)) {
+        const end = field.value.length;
+        select(field, field.selectionStart ?? end, field.selectionEnd ?? end);
+    }
+}
+
+function setShown(field: TextField, overlay: Overlay, shown: boolean): void {
+    if (overlay.el.hidden !== shown) {
+        return;
+    }
+    overlay.el.hidden = !shown;
+    // one stop in the tab order, and one field for assistive technology
+    if (shown && overlay.editor.editable) {
+        overlay.tabindex = field.getAttribute("tabindex");
+        field.setAttribute("tabindex", "-1");
+        field.setAttribute("aria-hidden", "true");
+    } else if (!shown && field.getAttribute("aria-hidden") === "true") {
+        overlay.tabindex === null ? field.removeAttribute("tabindex") : field.setAttribute("tabindex", overlay.tabindex);
+        field.removeAttribute("aria-hidden");
+    }
+}
+
 /**
- * Over a field that holds references, while it is not being edited: its text with each
- * reference shown as the token's value, as a link (hover: the reference; click: the picker at
- * that token). Focusing the field shows the references themselves, to edit.
+ * Over a field that holds references: its text with each reference shown as the token's value, as
+ * a link (hover: the reference; click: the picker at that token). The text around the tokens is
+ * edited there too (see TokenEditor), so a reference never shows as ${...}.
  */
 export function showValues(field: HTMLElement): void {
-    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || field.closest("[data-twu-values='off']")) {
+    // (the source view of a rich text field is for the references themselves)
+    if (!isTextField(field) || field.closest("[data-twu-values='off'], .rte-sourceEditor")) {
         return;
     }
     let overlay = overlays.get(field);
-    if (!hasReferences(field.value) || isFocused(field)) {
+    // the last token was deleted: the editor stays until the field is left
+    if (!hasReferences(field.value) && !(overlay && overlay.editor.active)) {
         if (overlay) {
-            overlay.hidden = true;
+            setShown(field, overlay, false);
         }
         return;
     }
-    if (!overlay || !overlay.isConnected) {
+    if (!overlay || !overlay.el.isConnected) {
         overlay = createOverlay(field);
     }
-    const target = overlay;
+    const { el, editor } = overlay;
+    editor.pull();
+    setShown(field, overlay, true);
+    fit(field, el);
+    handOver(field);
     const asked = field.value;
-    referenceValues(contentPathOf(field), parseReferences(asked).map((r) => r.raw)).then((values) => {
-        const text = field.value;
-        if (text !== asked) {
+    const refs = parseReferences(asked).map((r) => r.raw);
+    referenceValues(contentPathOf(field), refs).then((values) => {
+        if (field.value !== asked) {
             return; // changed meanwhile: a later call shows it
         }
-        if (!hasReferences(text) || isFocused(field)) {
-            target.hidden = true;
-            return;
-        }
-        target.innerHTML = "<span class='twu-Ctx-overlayText'>" + resolvedHtml(text, values) + "</span>";
-        target.classList.toggle("has-missing", !!target.querySelector(".is-missing"));
-        bindTokenLinks(target, field);
-        target.hidden = false;
-        fit(field, target);
+        editor.setValues(refs, values);
+        el.classList.toggle("has-missing", !!el.querySelector(".is-missing"));
+        fit(field, el);
     });
 }
 
@@ -797,7 +888,7 @@ function showTip(link: HTMLElement): void {
         document.body.appendChild(tip);
     }
     tip.innerHTML = "<code>" + esc(link.getAttribute("data-ref")) + "</code><span>" +
-        (link.classList.contains("is-missing") ? "No value for this content. " : link.classList.contains("is-empty") ? "The value is empty for this content: nothing is rendered. " : "") + "Click to change it. Click elsewhere in the field to edit the text.</span>";
+        (link.classList.contains("is-missing") ? "No value for this content. " : link.classList.contains("is-empty") ? "The value is empty for this content: nothing is rendered. " : "") + "Click to change it. Click beside it to edit the text.</span>";
     const r = link.getBoundingClientRect();
     tip.style.left = "0px";
     tip.style.top = "0px";
@@ -820,10 +911,25 @@ export function bindTokenLinks(container: HTMLElement, field: HTMLElement): void
         return;
     }
     (container as any).__twuLinks = true;
+    // typing moves tokens under a mouse that rests: no hint until the mouse moves
+    let resting: { x: number; y: number } | null = null;
+    let mouse = { x: 0, y: 0 };
+    container.addEventListener("keydown", () => {
+        hideTip();
+        resting = mouse;
+    });
+    container.addEventListener("mousemove", (e) => {
+        mouse = { x: e.clientX, y: e.clientY };
+        if (resting && (resting.x !== mouse.x || resting.y !== mouse.y)) {
+            resting = null;
+            const link = linkOf(e);
+            link && showTip(link);
+        }
+    });
     const linkOf = (e: Event) => (e.target as Element).closest<HTMLElement>(".twu-Ctx-token");
     container.addEventListener("mouseover", (e) => {
         const link = linkOf(e);
-        link && showTip(link);
+        link && !resting && showTip(link);
     });
     container.addEventListener("mouseout", (e) => {
         if (linkOf(e) && !(e.relatedTarget instanceof Node && linkOf(e)!.contains(e.relatedTarget))) {
@@ -837,15 +943,18 @@ export function bindTokenLinks(container: HTMLElement, field: HTMLElement): void
     container.addEventListener("focusout", hideTip);
     container.addEventListener("click", (e) => {
         const link = linkOf(e);
-        if (!link) {
-            return;
+        if (!link || (isRichField(container) && container.getAttribute("contenteditable") !== "true")) {
+            return; // (a click starts a rich text field's editor)
         }
         e.preventDefault();
         e.stopPropagation();
         hideTip();
         const target = (container as any).__twuField as HTMLElement;
+        if (isRichField(target)) {
+            selectToken(target, link);
+        }
         const ref = link.getAttribute("data-ref") || "";
-        // where the link is now: focusing the field hides the overlay
+        // where the link is now: focusing the field can draw it again
         const r = link.getBoundingClientRect();
         // select that reference in the field: the chosen value replaces it
         if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
@@ -855,8 +964,7 @@ export function bindTokenLinks(container: HTMLElement, field: HTMLElement): void
             let n = 0;
             while ((m = re.exec(target.value))) {
                 if (n++ === wanted) {
-                    target.focus();
-                    target.setSelectionRange(m.index, m.index + m[0].length);
+                    select(target, m.index, m.index + m[0].length);
                     break;
                 }
             }
@@ -873,6 +981,54 @@ export function scanValues(root: ParentNode): void {
             showValues(f);
         }
     });
+    root.querySelectorAll<HTMLElement>(".cq-RichText-editable").forEach(showRichValues);
+}
+
+/** A rich text field: its references as their values, in the editor and before it starts. */
+function showRichValues(field: HTMLElement): void {
+    if (!inScope(field) || field.closest("[data-twu-values='off']") || !patchEditor()) {
+        return;
+    }
+    bindTokenLinks(field, field);
+    let wanted = false;
+    const load = () => {
+        wanted = false;
+        const refs = richTokens(field).map((t) => t.getAttribute("data-ref") || "").filter((r, i, all) => r && all.indexOf(r) === i);
+        referenceValues(contentPathOf(field), refs).then((values) => {
+            richTokens(field).forEach((t) => {
+                const ref = t.getAttribute("data-ref") || "";
+                if (refs.indexOf(ref) >= 0) {
+                    paintToken(t, values[ref]);
+                }
+                known[ref] = values[ref];
+            });
+        });
+    };
+    const known: Record<string, string | undefined> = {};
+    attachRich(field, (token) => {
+        const ref = token.getAttribute("data-ref") || "";
+        if (ref in known) {
+            paintToken(token, known[ref]);
+        } else {
+            token.classList.add("is-pending");
+            token.setAttribute("data-value", parseReferences(ref)[0].key);
+        }
+        if (!wanted) {
+            wanted = true;
+            Promise.resolve().then(load);
+        }
+    });
+}
+
+function paintToken(token: HTMLElement, value: string | undefined): void {
+    const empty = value !== undefined && isEmptyValue(value);
+    const color = value !== undefined && isColorValue(value);
+    token.classList.remove("is-pending");
+    token.classList.toggle("is-missing", value === undefined);
+    token.classList.toggle("is-empty", empty);
+    token.classList.toggle("is-color", color);
+    color ? token.style.setProperty("--twu-color", value!) : token.style.removeProperty("--twu-color");
+    token.setAttribute("data-value", value === undefined ? token.getAttribute("data-ref") || "" : empty ? "\u2205\u00a0empty" : value);
 }
 
 let installed = false;
@@ -891,6 +1047,14 @@ export function installContextMenu(): void {
             return;
         }
         e.preventDefault();
+        // on a token: what is chosen replaces it
+        const token = (e.target as Element).closest<HTMLElement>(".twu-Ctx-token");
+        const at = token && isTextField(field) ? parseReferences(field.value)[Number(token.getAttribute("data-ref-n"))] : undefined;
+        if (at && isTextField(field)) {
+            select(field, at.index, at.index + at.raw.length);
+        } else if (token && isRichField(field)) {
+            selectToken(field, token);
+        }
         openMenu(field, e.clientX, e.clientY);
     }, true);
     // keyboard: Ctrl/Cmd + Shift + Space in a field opens the picker

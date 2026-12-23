@@ -92,6 +92,19 @@ dates. There, the server's transforms are chips (**Upper case**, **Default…**)
 Clicking a value link in a field opens the picker at that value. When the reference has transforms, choosing it
 again opens the step with its chain, to change the format.
 
+### In the field
+
+A field shows each reference as its value, a chip, and keeps it that way while the text is edited: click beside a
+chip and type. A chip is one unit: the arrow keys step over it, Backspace and Delete remove it, and copying it
+copies the reference. A reference typed or pasted in becomes a chip at once. The field itself always holds the
+`${...}` text, and gets the usual `input` and `change` events (`editor.ts`).
+
+The rich text fields of a dialog work the same way (`richtext.ts`). There the reference stays in the content as text,
+inside a `<twu-token>` that draws the value over it. The wrapper is for display only: it is taken off wherever AEM's
+editor reads the content (saving, the source view, undo steps, its commands, copy and cut), so only `${...}` is stored.
+Two cases show the reference as text: one that is split by formatting (half of it bold), and editing text directly on the
+page, outside a dialog. A reference in a link's address is left alone.
+
 ### Writing a transform
 
 One class, like a context. It works in every namespace and shows up in the picker:

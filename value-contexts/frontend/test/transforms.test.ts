@@ -196,7 +196,7 @@ describe("formatting a value from the picker", () => {
         showValues(field);
         await settle();
         const overlay = document.querySelector<HTMLElement>(".twu-Ctx-overlayText")!;
-        expect(overlay.textContent).toBe("Updated fmt[d MMM yyyy] by ENGLISH");
+        expect(overlay.textContent!.replace(/\u200b/g, "")).toBe("Updated fmt[d MMM yyyy] by ENGLISH");
 
         document.querySelectorAll<HTMLElement>("a.twu-Ctx-token")[0].click();
         await settle();

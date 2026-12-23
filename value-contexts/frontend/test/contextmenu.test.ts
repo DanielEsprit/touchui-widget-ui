@@ -47,6 +47,8 @@ function mockTokens(): ReturnType<typeof vi.fn> {
     return fetchMock;
 }
 
+/** What an element shows (without the caret placeholders beside tokens). */
+const shown = (el: Element | null) => (el!.textContent || "").replace(/\u200b/g, "");
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const settle = async () => { for (let i = 0; i < 6; i++) { await tick(); } };
 
@@ -129,10 +131,12 @@ describe("insert value from context", () => {
         await settle();
         const overlay = document.querySelector<HTMLElement>(".twu-Ctx-overlay")!;
         expect(overlay.hidden).toBe(false);
-        expect(overlay.textContent).toBe("pad: 16px");
+        expect(shown(overlay)).toBe("pad: 16px");
+        // the caret is after the new token, to go on typing
+        expect(document.activeElement).toBe(overlay.querySelector(".twu-Ctx-overlayText"));
     });
 
-    it("shows a reference typed into a field as the token's value once the field is left", async () => {
+    it("shows a reference typed into a field as the token's value straight away, and keeps it", async () => {
         mockTokens();
         installContextMenu();
         const field = dialog("");
@@ -140,14 +144,17 @@ describe("insert value from context", () => {
         field.value = "gap ${design:token.forms.title.padding}";
         field.dispatchEvent(new Event("input", { bubbles: true }));
         await settle();
-        expect(document.querySelector(".twu-Ctx-overlay:not([hidden])")).toBeNull(); // still editing
-        field.blur();
-        await settle();
         const overlay = document.querySelector<HTMLElement>(".twu-Ctx-overlay")!;
         expect(overlay.hidden).toBe(false);
-        expect(overlay.textContent).toBe("gap 16px");
+        expect(shown(overlay)).toBe("gap 16px");
+        const editor = overlay.querySelector<HTMLElement>(".twu-Ctx-overlayText")!;
+        expect(document.activeElement).toBe(editor);
+        editor.blur();
+        await settle();
+        expect(shown(overlay)).toBe("gap 16px");
         field.focus();
-        expect(overlay.hidden).toBe(true);
+        expect(overlay.hidden).toBe(false);
+        expect(document.activeElement).toBe(editor);
     });
 
     it("replaces a field that holds a single reference", async () => {
@@ -168,7 +175,7 @@ describe("insert value from context", () => {
         const chip = document.querySelector<HTMLElement>(".twu-Ctx-overlay")!;
         expect(chip.previousElementSibling).toBe(field); // laid over the field, not under it
         expect(chip.hidden).toBe(false);
-        expect(chip.querySelector(".twu-Ctx-overlayText")!.textContent).toBe("pad 16px in #1d4ed8 / ${design:token.nope}");
+        expect(shown(chip.querySelector(".twu-Ctx-overlayText"))).toBe("pad 16px in #1d4ed8 / ${design:token.nope}");
         const links = chip.querySelectorAll<HTMLElement>("a.twu-Ctx-token");
         expect(links.length).toBe(3);
         expect(links[1].getAttribute("data-ref")).toBe("${design:token.color.brand.primary}");
@@ -182,12 +189,9 @@ describe("insert value from context", () => {
         links[0].dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
         expect(document.querySelector(".twu-Ctx-tip")).toBeNull();
 
-        // editing: clicking the text (not a token) gives the field the focus, showing the references
-        chip.querySelector(".twu-Ctx-overlayText")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-        expect(document.activeElement).toBe(field);
-        expect(chip.hidden).toBe(true);
-        field.blur();
-        await settle();
+        // editing: clicking beside the text focuses it, with the values still shown
+        chip.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        expect(document.activeElement).toBe(chip.querySelector(".twu-Ctx-overlayText"));
         expect(chip.hidden).toBe(false);
 
         // click: the picker, at that token; the choice replaces that reference only
@@ -220,7 +224,7 @@ describe("insert value from context", () => {
         field.value = "${demo:hello} ${design:token.forms.title.padding}";
         showValues(field);
         await settle();
-        expect(document.querySelector(".twu-Ctx-overlayText")!.textContent).toBe("Hello! 16px");
+        expect(shown(document.querySelector(".twu-Ctx-overlayText"))).toBe("Hello! 16px");
     });
 
     it("shows an empty value as a placeholder, in the field and in the list", async () => {
