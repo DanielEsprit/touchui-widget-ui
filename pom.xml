@@ -5,13 +5,14 @@
       dialog-ui        client-side dialogs, the new dialog UI and its theme editor
       value-contexts   ${namespace:key|transform} references: the picker, and their values in pages
       design-tokens    design token libraries, as a value context (needs value-contexts)
-      all-in-one       one package with the three (instead of installing them one by one)
+      content-projects  copying dialog values, and collecting, comparing and applying them
+      all-in-one       one package with the four (instead of installing them one by one)
 
       parent           build settings
       shared           code compiled into the products; nothing to install
 
     mvn clean install                         build all
-    mvn clean install -PautoInstallPackage    build all, and install the three products on a local author
+    mvn clean install -PautoInstallPackage    build all, and install the four products on a local author
     mvn clean install -PautoInstallPackage -pl design-tokens/all -am    one product and what it needs
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -34,6 +35,7 @@
         <module>shared/java</module>
         <module>value-contexts</module>
         <module>design-tokens</module>
+        <module>content-projects</module>
         <module>dialog-ui</module>
         <module>all-in-one</module>
     </modules>

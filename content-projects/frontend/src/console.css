@@ -1,0 +1,70 @@
+/* The Content Projects console; the frame around it is shared (console.css of shared/frontend). */
+
+#twu-projects-app { position: absolute; inset: 0; overflow: hidden; }
+
+.twu-Projects-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 4px 24px 0; border-bottom: 1px solid #e1e1e1; }
+.twu-Projects-tools > input { width: 340px; margin: 0 0 8px auto; }
+.twu-Projects-tabs { display: flex; gap: 20px; align-self: flex-end; }
+
+.twu-Projects-tabs button {
+    padding: 8px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #4b4b4b;
+    font: inherit;
+    cursor: pointer;
+}
+
+.twu-Projects-tabs button span { color: #6e6e6e; font-size: 12px; }
+.twu-Projects-tabs button[aria-selected=true] { border-color: #1473e6; color: #2c2c2c; font-weight: 700; }
+.twu-Projects-tabs button:focus-visible, .twu-Projects-item summary:focus-visible, .twu-Projects-remove:focus-visible { outline: 2px solid #1473e6; outline-offset: -2px; }
+
+.twu-Projects-body { flex: 1; overflow: auto; padding: 16px 24px 32px; }
+.twu-Projects-none { max-width: 520px; margin: 48px auto; text-align: center; color: #6e6e6e; }
+
+.twu-Projects-page { margin-bottom: 24px; }
+.twu-Projects-page h3 { margin: 0; font-size: 16px; }
+.twu-Projects-page h3 span { font-size: 12px; font-weight: 400; color: #6e6e6e; }
+.twu-Projects-page > p { margin: 0 0 8px; font-size: 13px; }
+.twu-Projects-body a { color: #0d66d0; }
+
+.twu-Projects-item { margin-bottom: 8px; border: 1px solid #e1e1e1; border-radius: 6px; background: #fff; }
+.twu-Projects-item summary { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.twu-Projects-item summary::before { content: "›"; width: 10px; font-size: 18px; line-height: 1; color: #6e6e6e; transition: transform .12s; }
+.twu-Projects-item[open] summary::before { transform: rotate(90deg); }
+.twu-Projects-item summary:hover { background: #fafafa; }
+.twu-Projects-itemText { flex: 1; min-width: 0; }
+.twu-Projects-itemText > .twu-Projects-muted { display: block; font-size: 12px; }
+.twu-Projects-itemBody { padding: 0 14px 12px 36px; }
+.twu-Projects-itemBody > p { margin: 0 0 8px; font-size: 12px; }
+.twu-Projects-itemFoot { display: flex; gap: 8px; padding-top: 8px; }
+
+.twu-Projects-fields { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+.twu-Projects-fields th { padding: 6px 12px 6px 0; border-bottom: 1px solid #e1e1e1; text-align: left; font-size: 11px; color: #6e6e6e; }
+.twu-Projects-fields td { padding: 8px 12px 8px 0; border-bottom: 1px solid #ececec; vertical-align: top; }
+.twu-Projects-item .twu-Projects-fields { table-layout: fixed; }
+.twu-Projects-item th:first-child { width: 25%; }
+.twu-Projects-item th:nth-child(3) { width: 100px; }
+.twu-Projects-item th:last-child { width: 32px; }
+.twu-Projects-item td:first-child > * { display: block; }
+.twu-Projects-remove { width: 26px; height: 26px; border: 0; border-radius: 4px; background: none; color: #6e6e6e; font-size: 18px; line-height: 1; cursor: pointer; }
+.twu-Projects-remove:hover { background: #fde4e4; color: #b01717; }
+.twu-Projects-applied { margin: 0 0 12px; padding-left: 18px; font-size: 12px; }
+
+.twu-Projects-deploy { margin: 0; padding: 8px 24px 4px; border-bottom: 1px solid #e1e1e1; }
+.twu-Projects-roots { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: start; }
+.twu-Projects-roots > button { margin-top: 20px; }
+.twu-Projects-options { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.twu-Projects-deploy > .twu-Projects-help { margin: 4px 0 8px; }
+
+.twu-Projects-deployments td > .twu-Projects-muted, .twu-Projects-deployments td > .twu-Projects-kind { display: block; width: fit-content; margin-top: 2px; font-size: 12px; }
+.twu-Projects-deployments td:last-child { text-align: right; }
+.twu-Projects-deployments td:last-child > button + button { margin-left: 8px; }
+.twu-Projects-deployments td:last-child > .twu-Projects-muted { max-width: 200px; margin-left: auto; }
+.twu-Projects-deployments .twu-Projects-backup > td { padding: 12px 16px; background: #fafafa; text-align: left; }
+.twu-Projects-backup section + section { margin-top: 20px; }
+.twu-Projects-backup p { margin: 0 0 8px; }
+.twu-Projects-backup h4 { margin: 12px 0 4px; font-size: 13px; }
+.twu-Projects-backup .twu-Projects-change { background: #fff; }
+.twu-Projects-backup .twu-Projects-change th, .twu-Projects-backup .twu-Projects-change td, .twu-Projects-backup .twu-Projects-change td:last-child { padding: 8px 12px; text-align: left; }

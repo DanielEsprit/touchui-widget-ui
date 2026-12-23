@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Build settings the three products share (plugin and dependency versions, the local AEM to install
+    Build settings the products share (plugin and dependency versions, the local AEM to install
     on). No code: each product has its own version and its own modules.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

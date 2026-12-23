@@ -361,6 +361,23 @@ Other helpers: `ValueContexts.references` (`pattern`, `reference(ns, key, transf
 `base`, `parseTransforms`, `transformText`, `isTransformChain`, `replace`) and `ValueContexts.contexts` (`list`,
 `transforms`, `listing`, `resolve`, `clear`, the cached HTTP calls above).
 
+### Adding items to the right-click menu
+
+Before the menu opens, the event `twu-context-menu` is sent from the element that was clicked, in any field of a dialog. A
+listener can add items, which come after **Insert value from context**. In a field without text (a select, an image) the
+menu only opens when there are such items. [Content projects](../../content-projects/README.md) adds pasting this way.
+
+```js
+document.addEventListener("twu-context-menu", (e) => {
+    e.detail.items.push({
+        icon: "paste",                      // a Coral icon
+        title: "Paste my value",
+        disabled: "",                       // why it cannot be used now, if so
+        run: (x, y) => { /* e.target is the element that was clicked */ }
+    });
+});
+```
+
 ## Opting fields in and out
 
 - Every editable text field in a dialog (`.cq-dialog`) gets the menu.

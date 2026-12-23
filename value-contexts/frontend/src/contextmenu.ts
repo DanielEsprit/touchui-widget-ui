@@ -300,29 +300,68 @@ function keepEvents(el: HTMLElement): void {
     ["click", "keydown", "keypress"].forEach((type) => el.addEventListener(type, (e) => e.stopPropagation()));
 }
 
-/** Step 1: the small menu at the pointer. */
-export function openMenu(field: HTMLElement, x: number, y: number): void {
+/** An item another product adds to the menu. */
+export interface MenuItem {
+    icon: string;
+    title: string;
+    /** Why it cannot be used now; shown as its tooltip. */
+    disabled?: string;
+    /** It opens another window. */
+    more?: boolean;
+    run(x: number, y: number): void;
+}
+
+/** Ask the page for more items: "twu-context-menu" bubbles from the clicked element, and listeners add to detail.items. */
+function moreItems(target: Element): MenuItem[] {
+    const items: MenuItem[] = [];
+    if (inScope(target)) {
+        target.dispatchEvent(new CustomEvent("twu-context-menu", { bubbles: true, detail: { items } }));
+    }
+    return items;
+}
+
+/** Step 1: the small menu at the pointer. Without a text field there are only the added items. */
+export function openMenu(field: HTMLElement | null, x: number, y: number, more: MenuItem[] = []): void {
     close();
-    remember(field);
+    lastSelection = null;
+    if (field) {
+        remember(field);
+    }
     menu = document.createElement("div");
     menu.className = "twu-Ctx twu-Ctx-menu";
     menu.setAttribute("role", "menu");
-    menu.innerHTML = "<button type='button' role='menuitem' class='twu-Ctx-item' data-ctx='open'>" +
-        "<coral-icon icon='brackets' size='XS'></coral-icon><span>Insert value from context</span>" +
-        "<coral-icon icon='chevronRight' size='XS' class='twu-Ctx-chev'></coral-icon></button>" +
+    const chevron = "<coral-icon icon='chevronRight' size='XS' class='twu-Ctx-chev'></coral-icon>";
+    menu.innerHTML = (field ? "<button type='button' role='menuitem' class='twu-Ctx-item' data-ctx='open'>" +
+        "<coral-icon icon='brackets' size='XS'></coral-icon><span>Insert value from context</span>" + chevron + "</button>" : "") +
+        more.map((item, n) => "<button type='button' role='menuitem' class='twu-Ctx-item' data-more='" + n + "'" +
+            (item.disabled ? " disabled title='" + esc(item.disabled) + "'" : "") + "><coral-icon icon='" + esc(item.icon) + "' size='XS'></coral-icon><span>" +
+            esc(item.title) + "</span>" + (item.more ? chevron : "") + "</button>").join("") +
         "<div class='twu-Ctx-hint'>Shift + right-click: browser menu</div>";
     keepEvents(menu);
     document.body.appendChild(menu);
     place(menu, x, y);
-    const item = menu.querySelector<HTMLElement>("[data-ctx='open']")!;
-    const open = () => openPicker(field, x, y);
-    item.addEventListener("click", open);
-    item.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") {
-            open();
-        }
+    const buttons = Array.from(menu.querySelectorAll<HTMLButtonElement>(".twu-Ctx-item")).filter((b) => !b.disabled);
+    buttons.forEach((b, n) => {
+        const item = more[Number(b.dataset.more)];
+        const run = () => {
+            if (item) {
+                close();
+                item.run(x, y);
+            } else {
+                openPicker(field!, x, y);
+            }
+        };
+        b.addEventListener("click", run);
+        b.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" && (!item || item.more)) {
+                run();
+            } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                buttons[(n + (e.key === "ArrowDown" ? 1 : buttons.length - 1)) % buttons.length].focus();
+            }
+        });
     });
-    item.focus();
+    buttons[0]?.focus();
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("mousedown", onOutside, true);
     window.addEventListener("blur", close);
@@ -1043,10 +1082,15 @@ export function installContextMenu(): void {
             return;
         }
         const field = textControl(e.target);
-        if (!field) {
+        const more = e.target instanceof Element ? moreItems(e.target) : [];
+        if (!field && !more.length) {
             return;
         }
         e.preventDefault();
+        if (!field) {
+            openMenu(null, e.clientX, e.clientY, more);
+            return;
+        }
         // on a token: what is chosen replaces it
         const token = (e.target as Element).closest<HTMLElement>(".twu-Ctx-token");
         const at = token && isTextField(field) ? parseReferences(field.value)[Number(token.getAttribute("data-ref-n"))] : undefined;
@@ -1055,7 +1099,7 @@ export function installContextMenu(): void {
         } else if (token && isRichField(field)) {
             selectToken(field, token);
         }
-        openMenu(field, e.clientX, e.clientY);
+        openMenu(field, e.clientX, e.clientY, more);
     }, true);
     // keyboard: Ctrl/Cmd + Shift + Space in a field opens the picker
     document.addEventListener("keydown", (e) => {

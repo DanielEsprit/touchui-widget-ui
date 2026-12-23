@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Copy mode in dialogs and the Content Projects panel of the page editor (frontend/src/editor.ts).
+-->
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
+    jcr:primaryType="cq:ClientLibraryFolder"
+    allowProxy="{Boolean}true"
+    jsProcessor="[default:none,min:none]"
+    categories="[twu-content-projects.editor]"/>

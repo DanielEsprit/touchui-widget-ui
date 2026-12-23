@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Tools > Content Projects: /apps/touch-ui-plus/content-projects/content/console.html
+
+    A Granite shell page. The console is built in the browser by the "twu-content-projects.console" clientlib into
+    #twu-projects-app: the content projects (/content/touch-ui-plus/content-projects), what is in them, and applying them.
+-->
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:granite="http://www.adobe.com/jcr/granite/1.0"
+    xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="nt:unstructured"
+    jcr:title="Content Projects"
+    sling:resourceType="granite/ui/components/shell/page"
+    consoleId="twu-content-projects">
+    <head jcr:primaryType="nt:unstructured">
+        <clientlibs
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="granite/ui/components/coral/foundation/includeclientlibs"
+            categories="[coralui3,granite.ui.coral.foundation,twu-content-projects.console]"/>
+    </head>
+    <title
+        jcr:primaryType="nt:unstructured"
+        sling:resourceType="granite/ui/components/shell/title"
+        jcr:title="Content Projects"/>
+    <actions jcr:primaryType="nt:unstructured">
+        <primary jcr:primaryType="nt:unstructured">
+            <newproject
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="granite/ui/components/coral/foundation/button"
+                granite:id="twu-projects-new"
+                icon="add"
+                text="New project"
+                variant="actionBar"/>
+            <importproject
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="granite/ui/components/coral/foundation/button"
+                granite:id="twu-projects-import"
+                icon="import"
+                text="Import"
+                variant="actionBar"/>
+            <pasteproject
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="granite/ui/components/coral/foundation/button"
+                granite:id="twu-projects-paste"
+                icon="paste"
+                text="Paste"
+                variant="actionBar"/>
+        </primary>
+    </actions>
+    <content
+        jcr:primaryType="nt:unstructured"
+        sling:resourceType="granite/ui/components/coral/foundation/container"
+        granite:id="twu-projects-app"/>
+</jcr:root>

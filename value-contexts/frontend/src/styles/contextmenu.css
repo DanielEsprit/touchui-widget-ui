@@ -35,6 +35,7 @@
 }
 
 .twu-Ctx-item:hover, .twu-Ctx-item:focus-visible { background: #e5efff; outline: none; }
+.twu-Ctx-item:disabled { background: none; color: #8a8a8a; cursor: default; }
 .twu-Ctx-chev { margin-left: auto; }
 .twu-Ctx-hint { padding: 4px 10px 2px; font-size: 11px; color: #8a8a8a; }
 

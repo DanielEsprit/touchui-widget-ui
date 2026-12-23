@@ -1,6 +1,6 @@
 # touch-widget-ui
 
-Three products for AEM's page editor, in one repository. Each has its own version, package and README, and installs
+Four products for AEM's page editor, in one repository. Each has its own version, package and README, and installs
 without the others, except where the table says so.
 
 | Product | What it gives you | Needs | Install on | Package |
@@ -8,8 +8,9 @@ without the others, except where the table says so.
 | [Dialog UI](dialog-ui/README.md) | Component dialogs loaded as JSON and rendered in the browser, the new dialog design, and the theme editor for it | nothing | author | `touch-ui-plus.dialog-ui.all` |
 | [Value contexts](value-contexts/README.md) | "Insert value from context" in dialog fields, values and transforms rendered into pages, and an API to add your own | nothing | author **and publish** | `touch-ui-plus.value-contexts.all` |
 | [Design tokens](design-tokens/README.md) | Versioned token libraries, chosen per site, inserted as `${design:token.path}` | **value contexts** | author **and publish** | `touch-ui-plus.design-tokens.all` |
+| [Content projects](content-projects/README.md) | Copy values from dialogs, collect them in projects, compare them with other pages, sites and environments and apply them there | nothing | author | `touch-ui-plus.content-projects.all` |
 
-`touch-ui-plus.all-in-one` is one package with all three. Install either that or the separate packages, not both.
+`touch-ui-plus.all-in-one` is one package with all four. Install either that or the separate packages, not both.
 
 Targets AEM 6.5 (Adobe Managed Services / on-prem). Java 11.
 
@@ -25,13 +26,14 @@ Targets AEM 6.5 (Adobe Managed Services / on-prem). Java 11.
   installed, then installs it by itself, so the order does not matter.
 - **Dialog UI** uses value contexts when it is there: theme colours and sizes can then hold references such as
   `${design:token.color.brand}`. Without it, a setting that holds a reference uses its default.
+- **Content projects** works on AEM's standard dialogs and stands on its own.
 
 ## Build and install
 
 ```
 mvn clean install                                          # build and test everything (add -T 3 to build in parallel)
-mvn clean install -PautoInstallPackage                     # ... and install the three packages on localhost:4502
-mvn clean install -PautoInstallPackage -pl :touch-ui-plus.dialog-ui.all -am      # one product: also :touch-ui-plus.value-contexts.all, :touch-ui-plus.design-tokens.all
+mvn clean install -PautoInstallPackage                     # ... and install the four packages on localhost:4502
+mvn clean install -PautoInstallPackage -pl :touch-ui-plus.dialog-ui.all -am      # one product: also :touch-ui-plus.value-contexts.all, :touch-ui-plus.design-tokens.all, :touch-ui-plus.content-projects.all
 mvn clean install -DskipFrontendTests                      # skip vitest
 ```
 
@@ -47,7 +49,8 @@ shared/           code used by more than one product, compiled into each (nothin
 dialog-ui/        core, frontend, ui.apps, all
 value-contexts/   core, frontend, ui.apps, all, sample (a context and a transform to copy), docs
 design-tokens/    core, frontend, ui.apps, all
-all-in-one/       the three together in one package
+content-projects/ core, frontend, ui.apps, all
+all-in-one/       the four together in one package
 ```
 
 A product never imports another product's internals. The one link between bundles is the exported package
@@ -62,6 +65,7 @@ Everything the products run from is under one folder, with a subfolder for each:
   dialog-ui/        content/console  (Dialog Designs console), clientlibs
   design-tokens/    content/console  (Design Tokens console), clientlibs
   value-contexts/   clientlibs
+  content-projects/ content/console  (Content Projects console), clientlibs
 ```
 
 Each package owns only its own subfolder, so products can be installed, updated and removed separately. Outside it are only
@@ -72,7 +76,7 @@ and the `/apps/touch-ui-plus*-packages` folders AEM installs the embedded packag
 ## Coming from the single package
 
 The project used to be one package, `touch-widget-ui.all` (`groupId` `com.touchwidgetui`), with everything in it. It is
-now three products named `touch-ui-plus`. The Maven, package and Java names changed, and the folders under `/apps`. The
+now separate products named `touch-ui-plus`. The Maven, package and Java names changed, and the folders under `/apps`. The
 `/bin/...` and `/conf/...` paths, clientlib categories and CSS classes keep their names, so saved settings and content
 keep working.
 

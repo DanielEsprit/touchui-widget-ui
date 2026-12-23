@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    One container package with the three products, for projects that want them all: install or embed
+    One container package with the four products, for projects that want them all: install or embed
     this instead of the products' own "all" packages (com.touchuiplus:touch-ui-plus.all-in-one, type zip).
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -63,6 +63,17 @@
                             <type>zip</type>
                             <target>/apps/touch-ui-plus-all-in-one-packages/application/install</target>
                         </embedded>
+                        <embedded>
+                            <groupId>com.touchuiplus</groupId>
+                            <artifactId>touch-ui-plus.content-projects.core</artifactId>
+                            <target>/apps/touch-ui-plus-all-in-one-packages/application/install</target>
+                        </embedded>
+                        <embedded>
+                            <groupId>com.touchuiplus</groupId>
+                            <artifactId>touch-ui-plus.content-projects.ui.apps</artifactId>
+                            <type>zip</type>
+                            <target>/apps/touch-ui-plus-all-in-one-packages/application/install</target>
+                        </embedded>
                     </embeddeds>
                 </configuration>
             </plugin>
@@ -100,6 +111,17 @@
         <dependency>
             <groupId>com.touchuiplus</groupId>
             <artifactId>touch-ui-plus.design-tokens.ui.apps</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+            <type>zip</type>
+        </dependency>
+        <dependency>
+            <groupId>com.touchuiplus</groupId>
+            <artifactId>touch-ui-plus.content-projects.core</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.touchuiplus</groupId>
+            <artifactId>touch-ui-plus.content-projects.ui.apps</artifactId>
             <version>1.0.0-SNAPSHOT</version>
             <type>zip</type>
         </dependency>

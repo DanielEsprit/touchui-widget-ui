@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The Tools > Content Projects console (frontend/src/console.ts), loaded by
+    /apps/touch-ui-plus/content-projects/content/console. Talks to /bin/twu-content-projects/projects.json.
+-->
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
+    jcr:primaryType="cq:ClientLibraryFolder"
+    allowProxy="{Boolean}true"
+    jsProcessor="[default:none,min:none]"
+    categories="[twu-content-projects.console]"/>

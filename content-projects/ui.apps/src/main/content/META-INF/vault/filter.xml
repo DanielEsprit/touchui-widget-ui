@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The projects themselves (/content/touch-ui-plus) are not in the package: installing it never touches them. -->
+<workspaceFilter version="1.0">
+    <filter root="/apps/touch-ui-plus/content-projects"/>
+    <!--
+        Its entry in the "Touch UI + Plus" Tools category. The category is shared by the products: every package brings
+        the same parent node, which is created when it is not there yet and otherwise left alone.
+    -->
+    <filter root="/apps/cq/core/content/nav/tools/touch-widget-ui/contentProjects"/>
+</workspaceFilter>

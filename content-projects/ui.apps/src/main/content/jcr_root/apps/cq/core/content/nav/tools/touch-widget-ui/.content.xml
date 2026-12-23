@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Tools navigation (/aem/start.html > Tools): this product's card in the "Touch UI + Plus" category, overlaying
+    /libs/cq/core/content/nav/tools. Every Touch UI + Plus product installs on its own, so each package brings the
+    category node (the same one) and its own card; see filter.xml.
+-->
+<jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+    jcr:primaryType="nt:unstructured"
+    jcr:title="Touch UI + Plus"
+    id="touch-widget-ui">
+    <contentProjects
+        jcr:primaryType="nt:unstructured"
+        jcr:title="Content Projects"
+        jcr:description="Component changes collected for a feature: search, compare and apply them to other pages and environments"
+        id="twu-content-projects"
+        icon="collection"
+        href="/apps/touch-ui-plus/content-projects/content/console.html"/>
+</jcr:root>
